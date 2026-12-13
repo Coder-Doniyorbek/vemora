@@ -115,6 +115,15 @@ class Settings(BaseSettings):
     SENTRY_DSN: str = ""
     HEALTH_DETAILS_TOKEN: str = ""  # required to see detailed health info
 
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _psycopg_driver(cls, v: str) -> str:
+        # Hosting panels hand out postgres:// or postgresql:// URLs; SQLAlchemy needs the psycopg 3 driver named.
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
+
     @field_validator("AI_DAILY_BUDGET")
     @classmethod
     def _budget_decimal(cls, v: str) -> str:
