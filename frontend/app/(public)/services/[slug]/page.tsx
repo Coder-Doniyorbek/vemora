@@ -24,7 +24,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const { t, locale } = await getServerDict();
   const s = await serverGet<Service>(`/catalog/services/${encodeURIComponent(slug)}?lang=${locale}`, { revalidate: 30 });
   if (!s) notFound();
-  const jsonLd = { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short_description, provider: { "@type": "Organization", name: "VIMORA" } };
+  const jsonLd = { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short_description, provider: { "@type": "Organization", name: "VEMORA" } };
   return (
     <div className="mx-auto max-w-[1240px] px-5 pb-14 pt-8 sm:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />

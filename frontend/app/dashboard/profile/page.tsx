@@ -49,7 +49,7 @@ export default function ProfilePage() {
             <h1 className="display truncate text-[30px] sm:text-[36px]">{me.user.full_name || me.user.email}</h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] text-muted">
               <span className="inline-flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" aria-hidden />{me.user.email}</span>
-              <span>{t.pf.since.replace("{date}", date(me.user.created_at, locale))}</span>
+              <span>{(me.user.is_staff ? t.pf.sinceStaff : t.pf.since).replace("{date}", date(me.user.created_at, locale))}</span>
             </p>
           </div>
           <span className={`inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1.5 text-[12.5px] font-medium sm:self-center ${me.user.email_verified ? "bg-tint-1 text-ok" : "bg-tint-5 text-warn"}`}>

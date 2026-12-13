@@ -77,6 +77,26 @@ def handover_complete(order_id: int, db: DB = Depends(get_db), auth: Auth = Depe
     return build_detail(db, o, staff=True, lang="uz")
 
 
+NEEDS_ACTION = [S.SUBMITTED, S.UNDER_REVIEW, S.QUEUED, S.AI_REVIEW_REQUIRED, S.MANUAL_PROCESSING, S.REVISION_REQUESTED, S.READY_FOR_DELIVERY, S.REFUND_PENDING]
+ORDER_GROUPS: dict[str, list[str]] = {
+    "new": ["SUBMITTED", "UNDER_REVIEW"],
+    "quote": ["QUOTATION_PENDING", "QUOTATION_ACCEPTED", "DEPOSIT_PENDING"],
+    "work": ["PARTIALLY_PAID", "PAID", "QUEUED", "AI_PROCESSING", "AI_REVIEW_REQUIRED", "MANUAL_PROCESSING", "REVISION_REQUESTED"],
+    "delivery": ["COMPLETED_PENDING_FINAL_PAYMENT", "FINAL_PAYMENT_PENDING", "READY_FOR_DELIVERY"],
+    "done": ["DELIVERED", "CLOSED"],
+    "cancelled": ["CANCELLED", "REFUND_PENDING", "REFUNDED", "FAILED"],
+}
+
+
+@router.get("/counts")
+def order_counts(db: DB = Depends(get_db), auth: Auth = Depends(require("orders.view"))):
+    """Order numbers per tab of the admin order list."""
+    by_status = dict(db.execute(select(Order.status, func.count()).where(Order.status != "DRAFT").group_by(Order.status)).all())
+    out = {g: sum(by_status.get(st, 0) for st in sts) for g, sts in ORDER_GROUPS.items()}
+    out["all"] = sum(by_status.values())
+    return out
+
+
 @router.get("")
 def list_orders(
     q: str | None = Query(None, max_length=100),
@@ -90,6 +110,8 @@ def list_orders(
     local_stage: Literal["new", "awaiting_quote", "awaiting_payment", "in_progress", "ready", "arranging", "completed", "cancelled"] | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
+    lang: str = Query("uz", pattern="^(uz|en|ru)$"),
+    group: Literal["new", "quote", "work", "delivery", "done", "cancelled"] | None = None,
     db: DB = Depends(get_db),
     auth: Auth = Depends(require("orders.view")),
 ):
@@ -99,8 +121,10 @@ def list_orders(
         stmt = stmt.where(or_(Order.order_number.ilike(like), Order.title.ilike(like), User.email.ilike(like)))
     if status:
         stmt = stmt.where(Order.status.in_(status.split(",")))
+    if group:
+        stmt = stmt.where(Order.status.in_(ORDER_GROUPS[group]))
     if needs_action:
-        stmt = stmt.where(Order.status.in_([S.SUBMITTED, S.UNDER_REVIEW, S.QUEUED, S.AI_REVIEW_REQUIRED, S.MANUAL_PROCESSING, S.REVISION_REQUESTED, S.READY_FOR_DELIVERY, S.REFUND_PENDING]))
+        stmt = stmt.where(Order.status.in_(NEEDS_ACTION))
     if customer_id:
         stmt = stmt.where(Order.customer_id == customer_id)
     if service_id:
@@ -118,14 +142,14 @@ def list_orders(
             stmt = stmt.where(Order.status.in_(LOCAL_STAGES[local_stage]))
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     rows = db.execute(stmt.order_by(Order.id.desc()).offset((page - 1) * page_size).limit(page_size)).all()
-    names = {s.id: s.name.get("en") for s in db.scalars(select(Service).where(Service.id.in_({o.service_id for o, _ in rows if o.service_id})))}
+    names = {s.id: s.name.get(lang) or s.name.get("uz") or s.name.get("en") for s in db.scalars(select(Service).where(Service.id.in_({o.service_id for o, _ in rows if o.service_id})))}
     return {"items": [order_summary(o, service_name=names.get(o.service_id), customer_email=email, staff=True) for o, email in rows], "total": total, "page": page, "page_size": page_size}
 
 
 @router.get("/{order_id}")
-def get_order(order_id: int, db: DB = Depends(get_db), auth: Auth = Depends(require("orders.view"))):
+def get_order(order_id: int, db: DB = Depends(get_db), auth: Auth = Depends(require("orders.view")), lang: str = "uz"):
     o = svc.get_order(db, order_id)
-    detail = build_detail(db, o, staff=True, lang="en")
+    detail = build_detail(db, o, staff=True, lang=lang if lang in ("uz", "en", "ru") else "uz")
     customer = db.get(User, o.customer_id)
     detail["customer"] = {"id": customer.id, "email": customer.email, "full_name": customer.profile.full_name if customer.profile else "", "is_active": customer.is_active}
     detail["allowed_transitions"] = order_state.allowed_targets(o.status, A.ADMIN)

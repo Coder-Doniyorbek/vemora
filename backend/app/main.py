@@ -28,7 +28,7 @@ def create_app() -> FastAPI:
             raise RuntimeError("Production configuration invalid:\n- " + "\n- ".join(problems))
 
     app = FastAPI(
-        title="VIMORA API",
+        title="VEMORA API",
         version="1.0.0",
         docs_url=None if settings.is_production else "/api/docs",
         redoc_url=None,

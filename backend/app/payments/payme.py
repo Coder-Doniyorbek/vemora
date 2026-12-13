@@ -65,6 +65,16 @@ def check_auth(header: str | None) -> bool:
     return hmac.compare_digest(login, "Paycom") & hmac.compare_digest(password, settings.PAYME_SECRET_KEY)
 
 
+def _int(value, default: int = -1) -> int:
+    """Provider numbers arrive as JSON; anything non-integer becomes `default` instead of a 500."""
+    if isinstance(value, bool):
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
 def _now_ms() -> int:
     return int(time.time() * 1000)
 
@@ -100,7 +110,7 @@ def handle(db: DB, body: dict) -> dict:
         if p is None:
             return err(req_id, ERR_ACCOUNT, "Payment not found", "payment_ref")
         try:
-            verify_payable(db, p, int(params.get("amount", -1)), "UZS")
+            verify_payable(db, p, _int(params.get("amount")), "UZS")
         except PaymentVerificationError as e:
             if e.code == "AMOUNT_MISMATCH":
                 return err(req_id, ERR_AMOUNT, "Incorrect amount")
@@ -127,7 +137,7 @@ def handle(db: DB, body: dict) -> dict:
         if p.status == PaymentStatus.PROCESSING and p.provider_transaction_id != txn_id:
             return err(req_id, ERR_ACCOUNT - 2, "Another transaction is in progress", "payment_ref")
         try:
-            verify_payable(db, p, int(params.get("amount", -1)), "UZS")
+            verify_payable(db, p, _int(params.get("amount")), "UZS")
         except PaymentVerificationError as e:
             if e.code == "AMOUNT_MISMATCH":
                 return err(req_id, ERR_AMOUNT, "Incorrect amount")
@@ -188,8 +198,10 @@ def handle(db: DB, body: dict) -> dict:
         return ok(req_id, _state(p))
 
     if method == "GetStatement":
-        frm, to = int(params.get("from", 0)), int(params.get("to", 0))
-        rows = db.scalars(select(Payment).where(Payment.provider == PaymentProvider.PAYME, Payment.provider_transaction_id.is_not(None)))
+        frm, to = _int(params.get("from"), 0), _int(params.get("to"), 0)
+        create_time = Payment.provider_state["create_time"].as_integer()
+        rows = db.scalars(select(Payment).where(Payment.provider == PaymentProvider.PAYME, Payment.provider_transaction_id.is_not(None),
+                                                create_time.between(frm, to)).order_by(create_time))
         txns = []
         for p in rows:
             st = _state(p)

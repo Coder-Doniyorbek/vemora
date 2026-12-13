@@ -65,7 +65,7 @@ SERVICE_DRAFTS = [
 ]
 
 FAQ = [
-    (T("VIMORA qanday ishlaydi?", "How does VIMORA work?", "Как работает VIMORA?"),
+    (T("VEMORA qanday ishlaydi?", "How does VEMORA work?", "Как работает VEMORA?"),
      T("Xizmatni tanlang yoki vazifangizni tasvirlab bering. Biz narx taklifini yuboramiz, siz oldindan to'lov qilasiz, ish bajariladi va tekshiriladi, so'ng qolgan summani to'lab natijani olasiz.",
        "Choose a service or describe your task. We send a quotation, you pay a deposit, the work is completed and reviewed, then you pay the remaining balance and receive the result.",
        "Выберите услугу или опишите задачу. Мы отправим предложение, вы внесёте предоплату, работа будет выполнена и проверена, затем вы оплатите остаток и получите результат.")),

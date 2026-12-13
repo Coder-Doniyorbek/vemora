@@ -4,18 +4,24 @@ import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { AlertTriangle, Inbox, X } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, Inbox, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/client";
 import { Button } from "./button";
 
-export function Panel({ children, className, title, actions }: { children: ReactNode; className?: string; title?: ReactNode; actions?: ReactNode }) {
+export function Panel({ children, className, title, actions, icon, sub }: { children: ReactNode; className?: string; title?: ReactNode; actions?: ReactNode; icon?: ReactNode; sub?: ReactNode }) {
   return (
-    <section className={cn("card", className)}>
+    <section className={cn("overflow-hidden rounded-[20px] border border-border bg-surface shadow-[var(--shadow-soft)]", className)}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
-          {title && <h2 className="text-[14px] font-semibold">{title}</h2>}
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+          <div className="flex min-w-0 items-center gap-3">
+            {icon && <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-tint-0 text-accent [&>svg]:h-[18px] [&>svg]:w-[18px]">{icon}</span>}
+            <div className="min-w-0">
+              {title && <h2 className="text-[14.5px] font-semibold">{title}</h2>}
+              {sub && <p className="text-[12.5px] text-muted">{sub}</p>}
+            </div>
+          </div>
           {actions}
         </header>
       )}
@@ -24,15 +30,19 @@ export function Panel({ children, className, title, actions }: { children: React
   );
 }
 
-export function PageHeader({ title, sub, actions }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode }) {
+/** Page title block shared by the customer dashboard and the admin panel. */
+export function PageHeader({ title, sub, actions, icon }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="display text-[30px] sm:text-[38px]">{title}</h1>
-        {sub && <p className="mt-2 max-w-[62ch] text-muted">{sub}</p>}
+    <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        {icon && <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-tint-0 text-accent [&>svg]:h-5 [&>svg]:w-5">{icon}</span>}
+        <div className="min-w-0">
+          <h1 className="display text-[26px] leading-tight sm:text-[28px]">{title}</h1>
+          {sub && <p className="mt-0.5 max-w-[62ch] text-[13.5px] text-muted">{sub}</p>}
+        </div>
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-    </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </header>
   );
 }
 
@@ -50,11 +60,11 @@ export function LoadingRows({ rows = 4 }: { rows?: number }) {
 
 export function EmptyState({ title, body, action, icon }: { title: ReactNode; body?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-[18px] border border-dashed border-border bg-surface/60 px-6 py-10">
-      <span className="text-muted">{icon ?? <Inbox className="h-5 w-5" aria-hidden />}</span>
-      <p className="font-medium">{title}</p>
-      {body && <p className="max-w-[56ch] text-[14px] text-muted">{body}</p>}
-      {action}
+    <div className="flex flex-col items-center rounded-[20px] border border-dashed border-border bg-surface/60 px-6 py-12 text-center">
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-tint-0 text-accent [&>svg]:h-5 [&>svg]:w-5">{icon ?? <Inbox aria-hidden />}</span>
+      <p className="mt-3 font-semibold">{title}</p>
+      {body && <p className="mt-1 max-w-[46ch] text-[13.5px] text-muted">{body}</p>}
+      {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   );
 }
@@ -74,7 +84,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 
 export function Notice({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "accent" | "warn" }) {
   return (
-    <div className={cn("rounded-[8px] border px-4 py-3 text-[14px]", tone === "accent" ? "border-accent/60 bg-accent/10" : tone === "warn" ? "border-warn/50 bg-warn/10" : "border-border bg-raised/40")}>
+    <div className={cn("rounded-[14px] border px-4 py-3 text-[14px]", tone === "accent" ? "border-accent/60 bg-accent/10" : tone === "warn" ? "border-warn/50 bg-warn/10" : "border-border bg-raised/40")}>
       {children}
     </div>
   );
@@ -92,7 +102,7 @@ export function Dialog({ open, onOpenChange, title, children, footer, wide }: { 
           </div>
           <DialogPrimitive.Description className="sr-only">{typeof title === "string" ? title : ""}</DialogPrimitive.Description>
           {children}
-          {footer && <div className="mt-6 flex justify-end gap-2">{footer}</div>}
+          {footer && <div className="sticky -bottom-6 -mx-6 -mb-6 mt-6 flex justify-end gap-2 border-t border-border bg-surface px-6 py-4">{footer}</div>}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
@@ -171,7 +181,7 @@ export function Table({ head, children, empty }: { head: ReactNode[]; children: 
     <div className="overflow-x-auto rounded-[16px] border border-border bg-surface shadow-[var(--shadow-soft)]">
       <table className="w-full min-w-[640px] text-left text-[14px]">
         <thead className="border-b border-border bg-raised/30 text-[12.5px] text-muted">
-          <tr>{head.map((h, i) => <th key={i} className="px-4 py-2.5 font-medium">{h}</th>)}</tr>
+          <tr>{head.map((h, i) => <th key={i} className="whitespace-nowrap px-4 py-2.5 font-medium">{h}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-border">{children}</tbody>
       </table>
@@ -184,11 +194,22 @@ export function Pager({ page, total, size, onPage }: { page: number; total: numb
   const { t } = useI18n();
   const pages = Math.max(1, Math.ceil(total / size));
   if (pages <= 1) return null;
+  const nums: (number | "…")[] = [];
+  for (let i = 1; i <= pages; i++) {
+    if (i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i);
+    else if (nums[nums.length - 1] !== "…") nums.push("…");
+  }
+  const btn = "grid h-9 min-w-9 place-items-center rounded-full px-2 text-[13px] tabular-nums transition-colors";
   return (
-    <div className="mt-4 flex items-center justify-end gap-2 text-[13px]">
-      <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>{t.common.prev}</Button>
-      <span className="px-2 text-muted tabular-nums">{page} / {pages}</span>
-      <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>{t.common.next}</Button>
-    </div>
+    <nav aria-label="pagination" className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <p className="text-[13px] text-muted tabular-nums">{t.ax.showing.replace("{a}", String((page - 1) * size + 1)).replace("{b}", String(Math.min(page * size, total))).replace("{n}", String(total))}</p>
+      <div className="flex items-center gap-1 rounded-full border border-border bg-surface p-1 shadow-[var(--shadow-soft)]">
+        <button type="button" className={cn(btn, "text-muted hover:bg-bg hover:text-fg disabled:opacity-40")} disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label={t.common.prev}><ChevronLeft className="h-4 w-4" aria-hidden /></button>
+        {nums.map((n, i) => n === "…" ? <span key={`e${i}`} className="px-1 text-muted">…</span> : (
+          <button key={n} type="button" aria-current={n === page ? "page" : undefined} onClick={() => onPage(n)} className={cn(btn, n === page ? "bg-ink text-ink-fg" : "hover:bg-bg")}>{n}</button>
+        ))}
+        <button type="button" className={cn(btn, "text-muted hover:bg-bg hover:text-fg disabled:opacity-40")} disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label={t.common.next}><ChevronRight className="h-4 w-4" aria-hidden /></button>
+      </div>
+    </nav>
   );
 }

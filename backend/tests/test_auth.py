@@ -151,8 +151,13 @@ def test_mfa_enroll_and_login(admin, db):
     assert r.json()["mfa_required"] is True
     assert api2.get("/api/v1/admin/overview").status_code == 401
     assert api2.post("/api/v1/auth/mfa/verify", json={"code": "000000"}).status_code == 401
-    assert api2.post("/api/v1/auth/mfa/verify", json={"code": pyotp.TOTP(setup["secret"]).now()}).status_code == 200
+    used = pyotp.TOTP(setup["secret"]).now()
+    assert api2.post("/api/v1/auth/mfa/verify", json={"code": used}).status_code == 200
     assert api2.get("/api/v1/admin/overview").status_code == 200
+    # the same TOTP code cannot be replayed on another session
+    replay = Api()
+    replay.post("/api/v1/auth/login", json={"email": u.email, "password": PASSWORD})
+    assert replay.post("/api/v1/auth/mfa/verify", json={"code": used}).status_code == 401
     # recovery code works once
     api3 = Api()
     api3.post("/api/v1/auth/login", json={"email": u.email, "password": PASSWORD})

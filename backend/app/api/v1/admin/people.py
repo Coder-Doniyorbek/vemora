@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DB
@@ -36,7 +38,14 @@ def list_customers(q: str | None = Query(None, max_length=100), page: int = Quer
     ids = [u.id for u in users]
     counts = dict(db.execute(select(Order.customer_id, func.count()).where(Order.customer_id.in_(ids)).group_by(Order.customer_id)).all()) if ids else {}
     spent = dict(db.execute(select(Order.customer_id, func.sum(Order.paid_minor)).where(Order.customer_id.in_(ids)).group_by(Order.customer_id)).all()) if ids else {}
-    return {"items": [_customer_row(u, counts.get(u.id, 0), int(spent.get(u.id) or 0)) for u in users], "total": total, "page": page}
+    alive = User.deleted_at.is_(None)
+    stats = {
+        "all": db.scalar(select(func.count()).select_from(User).where(alive)) or 0,
+        "new_30d": db.scalar(select(func.count()).select_from(User).where(alive, User.created_at >= utcnow() - timedelta(days=30))) or 0,
+        "with_orders": db.scalar(select(func.count(func.distinct(Order.customer_id))).where(Order.status != "DRAFT")) or 0,
+        "staff": db.scalar(select(func.count(func.distinct(UserRole.user_id))).join(Role).where(Role.name.in_(["SUPER_ADMIN", "ADMIN", "SUPPORT"]))) or 0,
+    }
+    return {"items": [_customer_row(u, counts.get(u.id, 0), int(spent.get(u.id) or 0)) for u in users], "total": total, "page": page, "stats": stats}
 
 
 @router.get("/{uid}")

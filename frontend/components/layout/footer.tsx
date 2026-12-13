@@ -25,7 +25,7 @@ export async function Footer() {
           </div>
         ))}
       </div>
-      <div className="mx-auto max-w-[1240px] border-t border-border px-5 py-5 text-[12.5px] text-muted sm:px-8">© {new Date().getFullYear()} VIMORA. {t.footer.rights}</div>
+      <div className="mx-auto max-w-[1240px] border-t border-border px-5 py-5 text-[12.5px] text-muted sm:px-8">© {new Date().getFullYear()} VEMORA. {t.footer.rights}</div>
     </footer>
   );
 }

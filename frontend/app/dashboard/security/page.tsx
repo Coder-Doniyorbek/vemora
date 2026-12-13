@@ -1,7 +1,9 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { KeyRound, LogOut, Monitor, ShieldCheck, Smartphone, UserX } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { Pill } from "@/components/admin/kit";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -15,6 +17,15 @@ import { api, errorMessage } from "@/lib/api";
 import { date } from "@/lib/format";
 import { PasswordChecklist } from "@/features/auth/forms";
 import { useI18n } from "@/lib/i18n/client";
+
+/** "Mozilla/5.0 (Windows NT 10.0…) Chrome/…" → { browser: "Chrome", os: "Windows", mobile: false } */
+function parseAgent(ua: string | null) {
+  if (!ua) return null;
+  const browser = /Edg\//.test(ua) ? "Edge" : /OPR\/|Opera/.test(ua) ? "Opera" : /YaBrowser/.test(ua) ? "Yandex" : /Firefox\//.test(ua) ? "Firefox"
+    : /Chrome\/|CriOS/.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : /Telegram/i.test(ua) ? "Telegram" : null;
+  const os = /Windows/.test(ua) ? "Windows" : /Android/.test(ua) ? "Android" : /iPhone|iPad|iOS/.test(ua) ? "iOS" : /Mac OS X|Macintosh/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : null;
+  return browser || os ? { browser: browser ?? "Browser", os: os ?? "—", mobile: /Mobile|Android|iPhone/.test(ua) } : null;
+}
 
 type Sess = { id: number; current: boolean; ip_address: string | null; user_agent: string | null; created_at: string; last_seen_at: string };
 
@@ -38,10 +49,10 @@ function Security() {
   if (!me) return null;
   return (
     <>
-      <PageHeader title={t.dash.security} />
+      <PageHeader icon={<ShieldCheck />} title={t.dash.security} sub={t.ui.securitySub} />
       {(required || me.mfa_enrollment_required) && <div className="mb-6"><Notice tone="warn">{t.auth.mfaEnrollRequired}</Notice></div>}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title={t.dash.mfa} actions={<span className={me.user.mfa_enabled ? "text-ok" : "text-muted"}>{me.user.mfa_enabled ? t.dash.mfaOn : t.dash.mfaOff}</span>}>
+        <Panel icon={<ShieldCheck />} title={t.dash.mfa} actions={<Pill tone={me.user.mfa_enabled ? "ok" : "muted"}>{me.user.mfa_enabled ? t.dash.mfaOn : t.dash.mfaOff}</Pill>}>
           {codes ? (
             <div className="space-y-3">
               <p className="font-medium">{t.dash.recoveryCodes}</p>
@@ -51,7 +62,10 @@ function Security() {
               {me.user.is_staff && <Button size="sm" className="ml-2" onClick={() => router.push("/admin")}>{t.nav.admin}</Button>}
             </div>
           ) : me.user.mfa_enabled ? (
-            <Button variant="danger" onClick={() => setDisableOpen("mfa")}>{t.dash.mfaDisable}</Button>
+            <div className="space-y-4">
+              <p className="text-[13.5px] text-muted">{t.ui.mfaOnHint}</p>
+              <Button variant="danger" onClick={() => setDisableOpen("mfa")}>{t.dash.mfaDisable}</Button>
+            </div>
           ) : setup ? (
             <div className="space-y-4">
               <p className="text-[14px] text-muted">{t.dash.mfaScan}</p>
@@ -66,10 +80,16 @@ function Security() {
               </div>
             </div>
           ) : (
-            <Button onClick={async () => { try { setSetup(await api("/account/mfa/setup", { method: "POST" })); } catch (e) { toast.error(errorMessage(e, t)); } }}>{t.dash.mfaEnable}</Button>
+            <div className="space-y-4">
+              <div className="flex items-start gap-3 rounded-[14px] bg-raised/50 p-4">
+                <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
+                <p className="text-[13.5px] text-muted">{t.ui.mfaHint}</p>
+              </div>
+              <Button onClick={async () => { try { setSetup(await api("/account/mfa/setup", { method: "POST" })); } catch (e) { toast.error(errorMessage(e, t)); } }}>{t.dash.mfaEnable}</Button>
+            </div>
           )}
         </Panel>
-        <Panel title={t.dash.changePassword}>
+        <Panel icon={<KeyRound />} title={t.dash.changePassword}>
           <form className="space-y-4" onSubmit={pw.handleSubmit(async (v) => {
             try { await api("/account/change-password", { body: v }); pw.reset(); toast.success(t.dash.passwordChanged); void sessions.refetch(); } catch (e) { toast.error(errorMessage(e, t)); }
           })}>
@@ -81,21 +101,28 @@ function Security() {
             <Button type="submit" loading={pw.formState.isSubmitting}>{t.dash.changePassword}</Button>
           </form>
         </Panel>
-        <Panel title={t.dash.sessions} className="lg:col-span-2" actions={<Button variant="ghost" size="sm" onClick={async () => { await api("/account/sessions/revoke-others", { method: "POST" }); void sessions.refetch(); }}>{t.dash.revokeOthers}</Button>}>
-          <ul className="divide-y divide-border text-[14px]">
-            {sessions.data?.items.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <p className="truncate">{s.user_agent ?? "—"}</p>
-                  <p className="text-[12.5px] text-muted">{s.ip_address} · {date(s.last_seen_at, locale, true)}</p>
-                </div>
-                {s.current ? <span className="text-[13px] text-accent">{t.dash.current}</span> : <Button variant="ghost" size="sm" onClick={async () => { await api(`/account/sessions/${s.id}`, { method: "DELETE" }); void sessions.refetch(); }}>{t.dash.revoke}</Button>}
-              </li>
-            ))}
+        <Panel icon={<Monitor />} title={t.dash.sessions} sub={t.ui.sessionsHint} className="lg:col-span-2"
+          actions={(sessions.data?.items.length ?? 0) > 1 ? <Button variant="outline" size="sm" onClick={async () => { await api("/account/sessions/revoke-others", { method: "POST" }); void sessions.refetch(); }}><LogOut className="h-4 w-4" aria-hidden />{t.dash.revokeOthers}</Button> : undefined}>
+          <ul className="-my-2 divide-y divide-border text-[14px]">
+            {sessions.data?.items.map((s) => {
+              const a = parseAgent(s.user_agent);
+              return (
+                <li key={s.id} className="flex items-center gap-3 py-3">
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[12px] ${s.current ? "bg-tint-1 text-ok" : "bg-raised text-muted"}`}>
+                    {a?.mobile ? <Smartphone className="h-[18px] w-[18px]" aria-hidden /> : <Monitor className="h-[18px] w-[18px]" aria-hidden />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium" title={s.user_agent ?? undefined}>{a ? t.ui.device.replace("{b}", a.browser).replace("{os}", a.os) : t.ui.unknown}</p>
+                    <p className="truncate text-[12.5px] tabular-nums text-muted">{s.ip_address ?? "—"} · {t.ui.lastSeen}: {date(s.last_seen_at, locale, true)}</p>
+                  </div>
+                  {s.current ? <Pill tone="ok">{t.dash.current}</Pill> : <Button variant="ghost" size="sm" onClick={async () => { await api(`/account/sessions/${s.id}`, { method: "DELETE" }); void sessions.refetch(); }}>{t.dash.revoke}</Button>}
+                </li>
+              );
+            })}
           </ul>
         </Panel>
         {!me.user.roles.includes("SUPER_ADMIN") && (
-          <Panel title={t.dash.deactivate} className="lg:col-span-2">
+          <Panel icon={<UserX />} title={t.dash.deactivate} className="lg:col-span-2">
             <p className="mb-4 text-[14px] text-muted">{t.dash.deactivateHint}</p>
             <Button variant="danger" onClick={() => setDisableOpen("deactivate")}>{t.dash.deactivate}</Button>
           </Panel>

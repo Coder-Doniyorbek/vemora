@@ -57,7 +57,7 @@ def admin_reply(db: DB, cmd: str) -> str:
         active = db.scalar(select(func.count()).select_from(Order).where(Order.status.in_(PENDING_STATES + [S.QUEUED, S.AI_PROCESSING]))) or 0
         rev = db.execute(select(Order.currency, func.sum(Order.paid_minor - Order.refunded_minor)).group_by(Order.currency)).all()
         rev_s = ", ".join(format_money(int(v or 0), c) for c, v in rev) or "0"
-        return f"<b>VIMORA stats</b>\n\nOrders total: <b>{total}</b>\nLast 30 days: <b>{recent}</b>\nActive: <b>{active}</b>\nNet received: <b>{esc(rev_s)}</b>\n\n{esc(_link('/admin'))}"
+        return f"<b>VEMORA stats</b>\n\nOrders total: <b>{total}</b>\nLast 30 days: <b>{recent}</b>\nActive: <b>{active}</b>\nNet received: <b>{esc(rev_s)}</b>\n\n{esc(_link('/admin'))}"
     if cmd == "/ai_status":
         from app.ai.manager import ai_available, spent_today
 
@@ -75,10 +75,10 @@ def admin_reply(db: DB, cmd: str) -> str:
 def _link_account(db: DB, code: str, tg_user: dict, chat_id: int) -> str:
     row = db.scalar(select(TelegramLinkCode).where(TelegramLinkCode.code_hash == sha256_hex(code)).with_for_update())
     if row is None or row.used_at is not None or row.expires_at < utcnow():
-        return "This link code is invalid or expired. Generate a new one in your VIMORA dashboard."
+        return "This link code is invalid or expired. Generate a new one in your VEMORA dashboard."
     existing = db.scalar(select(TelegramAccount).where(TelegramAccount.telegram_user_id == int(tg_user["id"])))
     if existing and existing.user_id != row.user_id:
-        return "This Telegram account is already linked to another VIMORA account."
+        return "This Telegram account is already linked to another VEMORA account."
     acct = db.scalar(select(TelegramAccount).where(TelegramAccount.user_id == row.user_id))
     if acct is None:
         acct = TelegramAccount(user_id=row.user_id, telegram_user_id=int(tg_user["id"]), chat_id=chat_id, linked_at=utcnow())
@@ -90,7 +90,7 @@ def _link_account(db: DB, code: str, tg_user: dict, chat_id: int) -> str:
     row.used_at = utcnow()
     audit(db, "telegram.linked", actor_id=row.user_id, actor_type=A.CUSTOMER, entity_type="user", entity_id=row.user_id)
     db.commit()
-    return "✅ Your Telegram account is linked. You will receive VIMORA order updates here. You can turn them off in your dashboard."
+    return "✅ Your Telegram account is linked. You will receive VEMORA order updates here. You can turn them off in your dashboard."
 
 
 def handle_update(db: DB, update: dict) -> None:
@@ -116,10 +116,10 @@ def handle_update(db: DB, update: dict) -> None:
         elif is_admin(uid):
             reply = "Welcome, administrator. Commands: /orders /pending /stats /ai_status /maintenance /help"
         else:
-            reply = "Welcome to VIMORA. To receive order updates, open your dashboard → Profile → Telegram and press “Link Telegram”."
+            reply = "Welcome to VEMORA. To receive order updates, open your dashboard → Profile → Telegram and press “Link Telegram”."
     elif cmd == "/help":
         reply = ("Admin commands:\n/orders — latest orders\n/pending — orders needing action\n/stats — key numbers\n/ai_status — AI system\n/maintenance — maintenance mode"
-                 if is_admin(uid) else "Link your account from the VIMORA dashboard to receive order notifications.")
+                 if is_admin(uid) else "Link your account from the VEMORA dashboard to receive order notifications.")
     elif cmd in ADMIN_COMMANDS:
         if not is_admin(uid):
             audit(db, "telegram.command_denied", actor_type=A.SYSTEM, success=False, data={"tg_user_id": uid, "command": cmd})

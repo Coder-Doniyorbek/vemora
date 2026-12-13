@@ -5,7 +5,10 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query
+from pydantic import Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DB
 
@@ -16,17 +19,17 @@ from app.ai.providers.base import AIProviderError
 from app.api.deps import Auth, RequestCtx, get_ctx, get_db, require
 from app.core.config import settings
 from app.core.db import utcnow
-from app.core.errors import Conflict, NotFound
-from app.models import AIExecution, AIExecutionStep, AIModelConfiguration, AIProvider, AIReview, AIUsageRecord, Attachment, Deliverable, Order
+from app.core.errors import AppError, Conflict, NotFound
+from app.models import AIExecution, AIExecutionStep, AIModelConfiguration, AIProvider, AIReview, AIUsageRecord, Attachment, Deliverable, Order, Service
 from app.models.enums import ActorType as A
 from app.models.enums import AIExecutionStatus as X
 from app.models.enums import AttachmentPurpose
 from app.models.enums import OrderStatus as S
-from app.schemas.inputs import AIModelIn, AIProviderIn, AIReviewIn, AIStartIn
+from app.schemas.inputs import AIModelIn, AIProviderIn, AIReviewIn, AIStartIn, Strict
 from app.schemas.serializers import attachment_out, execution_out, iso
 from app.services import order_state
 from app.services.audit import audit
-from app.services.settings_service import get_setting
+from app.services.settings_service import get_setting, set_setting
 from app.security.crypto import decrypt_secret, encrypt_secret
 
 router = APIRouter(prefix="/admin/ai", tags=["admin:ai"])
@@ -65,7 +68,26 @@ def overview(db: DB = Depends(get_db), auth: Auth = Depends(require("ai.view")))
                          "fallback_rate": round(fin.get(X.FAILED, 0) / total_fin, 3) if total_fin else None},
         "capabilities": {k: {"description": c.description, "outputs": c.output_extensions} for k, c in CAPABILITIES.items()},
         "sandbox_enabled": settings.SANDBOX_ENABLED and bool(settings.SANDBOX_DOCKER_HOST),
+        "support_enabled": bool(get_setting(db, "ai.support_enabled")), "support_daily_limit_per_ip": get_setting(db, "ai.support_daily_limit_per_ip"),
+        "assistant_enabled": bool(get_setting(db, "ai.assistant_enabled")),
+        "auto_start": bool(get_setting(db, "ai.auto_start")), "auto_start_custom": bool(get_setting(db, "ai.auto_start_custom")),
+        "delivery_mode": get_setting(db, "ai.delivery_mode"), "self_fix_rounds": int(get_setting(db, "ai.self_fix_rounds") or 0),
+        "ai_services": {
+            "eligible": db.scalar(select(func.count()).select_from(Service).where(Service.ai_eligible.is_(True), Service.archived_at.is_(None))) or 0,
+            "total": db.scalar(select(func.count()).select_from(Service).where(Service.archived_at.is_(None))) or 0,
+        },
     }
+
+
+@router.post("/enable-recommended")
+def enable_recommended(db: DB = Depends(get_db), auth: Auth = Depends(require("ai.configure")), ctx: RequestCtx = Depends(get_ctx)):
+    """Switch AI on for catalog services it can genuinely deliver. Prices and texts are not touched."""
+    from app.ai.automation import enable_recommended as run
+
+    changed = run(db)
+    audit(db, "ai.services_enabled", actor_id=auth.user.id, actor_type=A.ADMIN, ip=ctx.ip, data={"services": changed})
+    db.commit()
+    return {"changed": changed}
 
 
 @router.get("/providers")
@@ -98,8 +120,10 @@ def test_provider(pid: int, db: DB = Depends(get_db), auth: Auth = Depends(requi
         raise NotFound("Provider not found")
     key = decrypt_secret(p.api_key_encrypted)
     model = db.scalar(select(AIModelConfiguration).where(AIModelConfiguration.provider_id == p.id, AIModelConfiguration.is_active.is_(True)))
-    if not key or model is None:
-        raise Conflict("Configure an API key and at least one model first", code="CONFIGURATION_REQUIRED")
+    if not key:
+        raise Conflict("Enter the provider's API key first", code="AI_KEY_MISSING")
+    if model is None:
+        raise Conflict("Add at least one model for this provider first", code="AI_MODEL_MISSING")
     try:
         res = build_adapter(p.key, key, p.base_url).complete(model=model.model_identifier, system="Reply with the single word OK.", user="ping", max_tokens=16, temperature=0, timeout=30)
         p.last_health_ok, p.last_error = True, None
@@ -113,6 +137,54 @@ def test_provider(pid: int, db: DB = Depends(get_db), auth: Auth = Depends(requi
     p.last_health_at = utcnow()
     db.commit()
     return result
+
+
+class QuickSetupIn(Strict):
+    key: Literal["anthropic", "openai", "openai_compatible"]
+    api_key: str = Field(min_length=8, max_length=500)
+    model_identifier: str = Field(min_length=2, max_length=120)
+    base_url: str | None = Field(None, max_length=300, pattern=r"^https://")
+    input_cost_per_mtok: Decimal = Field(Decimal(0), ge=0, le=1000)
+    output_cost_per_mtok: Decimal = Field(Decimal(0), ge=0, le=1000)
+
+
+@router.post("/quick-setup")
+def quick_setup(body: QuickSetupIn, db: DB = Depends(get_db), auth: Auth = Depends(require("ai.configure")), ctx: RequestCtx = Depends(get_ctx)):
+    """One step: save the provider and key, set the default model, test it and switch AI on if the test passes."""
+    names = {"anthropic": "Anthropic", "openai": "OpenAI", "openai_compatible": "OpenAI-compatible"}
+    if body.key == "openai_compatible" and not body.base_url:
+        raise AppError("A base URL is required for compatible providers", code="AI_BASE_URL_REQUIRED")
+    p = db.scalar(select(AIProvider).where(AIProvider.key == body.key))
+    if p is None:
+        p = AIProvider(key=body.key, display_name=names[body.key])
+        db.add(p)
+    p.base_url = body.base_url if body.key == "openai_compatible" else None
+    p.is_enabled = True
+    p.api_key_encrypted = encrypt_secret(body.api_key)
+    p.api_key_last4 = body.api_key[-4:]
+    db.flush()
+    m = db.scalar(select(AIModelConfiguration).where(AIModelConfiguration.provider_id == p.id, AIModelConfiguration.purpose == "default"))
+    if m is None:
+        m = AIModelConfiguration(provider_id=p.id, purpose="default", model_identifier=body.model_identifier, max_tokens=16000, temperature=Decimal("0.2"), is_active=True,
+                                 input_cost_per_mtok=body.input_cost_per_mtok, output_cost_per_mtok=body.output_cost_per_mtok)
+        db.add(m)
+    else:
+        m.model_identifier, m.is_active = body.model_identifier, True
+        m.input_cost_per_mtok, m.output_cost_per_mtok = body.input_cost_per_mtok, body.output_cost_per_mtok
+    db.flush()
+    try:
+        res = build_adapter(p.key, body.api_key, p.base_url).complete(model=m.model_identifier, system="Reply with the single word OK.", user="ping", max_tokens=16, temperature=0, timeout=30)
+        p.last_health_ok, p.last_error = True, None
+        ok, error, latency = True, None, res.latency_ms
+    except AIProviderError as e:
+        p.last_health_ok, p.last_error = False, str(e)[:500]
+        ok, error, latency = False, str(e)[:500], None
+    p.last_health_at = utcnow()
+    if ok:
+        set_setting(db, "ai.enabled", True, actor_id=auth.user.id)
+    audit(db, "ai.quick_setup", actor_id=auth.user.id, actor_type=A.ADMIN, entity_type="ai_provider", entity_id=p.id, ip=ctx.ip, data={"key": p.key, "model": m.model_identifier, "ok": ok})
+    db.commit()
+    return {"ok": ok, "error": error, "latency_ms": latency, "provider_id": p.id}
 
 
 @router.post("/models", status_code=201)
@@ -167,8 +239,8 @@ def execution_detail(eid: int, db: DB = Depends(get_db), auth: Auth = Depends(re
     steps = db.scalars(select(AIExecutionStep).where(AIExecutionStep.execution_id == eid).order_by(AIExecutionStep.seq)).all()
     reviews = db.scalars(select(AIReview).where(AIReview.execution_id == eid).order_by(AIReview.id)).all()
     usage = db.scalars(select(AIUsageRecord).where(AIUsageRecord.execution_id == eid).order_by(AIUsageRecord.id)).all()
-    file_ids = [f["attachment_id"] for s in steps if s.stage == "EXECUTOR" for f in (s.detail or {}).get("files", [])]
-    files = db.scalars(select(Attachment).where(Attachment.id.in_(file_ids))).all() if file_ids else []
+    file_ids = [f["attachment_id"] for s in steps if s.stage in ("EXECUTOR", "FIX") for f in (s.detail or {}).get("files", [])]
+    files = db.scalars(select(Attachment).where(Attachment.id.in_(file_ids), Attachment.deleted_at.is_(None))).all() if file_ids else []
     promoted = set(db.scalars(select(Deliverable.attachment_id).where(Deliverable.attachment_id.in_(file_ids)))) if file_ids else set()
     retries = db.scalars(select(AIExecution).where(AIExecution.order_id == ex.order_id).order_by(AIExecution.id)).all()
     return {
@@ -294,6 +366,15 @@ def preview_output(attachment_id: int, db: DB = Depends(get_db), auth: Auth = De
     att = db.get(Attachment, attachment_id)
     if att is None or att.purpose not in (AttachmentPurpose.AI_OUTPUT, AttachmentPurpose.DELIVERABLE) or att.size_bytes > 2_000_000:
         raise NotFound("Preview not available")
+    from app.ai import documents
+
     with get_storage().open(att.storage_key) as fh:
-        text = fh.read(200_000).decode("utf-8", errors="replace")
+        raw = fh.read(2_000_001)
+    if documents.ext_of(att.original_name) in documents.BINARY_EXTENSIONS:
+        try:
+            text = documents.extract_text(att.original_name, raw, limit=200_000)
+        except ValueError as e:
+            text = f"[{e}]"
+        return {"name": att.original_name, "content": text, "truncated": len(text) >= 200_000, "converted": True}
+    text = raw[:200_000].decode("utf-8", errors="replace")
     return {"name": att.original_name, "content": text, "truncated": att.size_bytes > 200_000}

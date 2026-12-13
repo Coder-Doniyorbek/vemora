@@ -3,6 +3,7 @@
 import { Check, FileCode2, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Dict } from "@/lib/i18n";
+import { DeviceHero, type HeroDevice } from "@/features/home/hero-devices";
 import { cn } from "@/lib/format";
 
 const STEP_MS = 1700;
@@ -13,7 +14,12 @@ const LAST = 5;
  * the progress bar fills, the status chip changes, a message and the checked files appear.
  * It floats gently; with reduced motion it shows one still frame.
  */
-export function HeroVisual({ t }: { t: Dict }) {
+export function HeroVisual({ t, device = "laptop" }: { t: Dict; device?: HeroDevice }) {
+  if (device !== "phone") return <DeviceHero t={t} variant={device} />;
+  return <PhoneHero t={t} />;
+}
+
+function PhoneHero({ t }: { t: Dict }) {
   const stages = t.stage;
   const [step, setStep] = useState(3);
   const [still, setStill] = useState(false);
@@ -37,7 +43,7 @@ export function HeroVisual({ t }: { t: Dict }) {
         <div className="rotate-[4deg] rounded-[46px] bg-[#17201d] p-3 ring-1 ring-black/5 dark:bg-[#0f0d0b] dark:ring-white/10 shadow-[0_40px_80px_-30px_rgb(24_33_30/0.55)]">
           <div className="overflow-hidden rounded-[36px] bg-bg">
             <div className="flex items-center justify-between px-6 pb-3 pt-5 text-[11px] text-muted">
-              <span className="font-[family-name:var(--font-display)] font-semibold tracking-[0.2em] text-ink">VIMORA</span>
+              <span className="font-[family-name:var(--font-display)] font-semibold tracking-[0.2em] text-ink">VEMORA</span>
               <span className="rounded-full bg-raised px-2 py-0.5">{t.home.mockSample}</span>
             </div>
             <div className="space-y-4 px-5 pb-6">

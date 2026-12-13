@@ -1,4 +1,4 @@
-/* Drawing kit for VIMORA service illustrations (320 x 200 canvas, flat warm style). */
+/* Drawing kit for VEMORA service illustrations (320 x 200 canvas, flat warm style). */
 import type { ReactNode } from "react";
 
 export const C = {

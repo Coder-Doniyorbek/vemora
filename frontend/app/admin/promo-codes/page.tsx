@@ -5,7 +5,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
-import { Dialog, PageHeader, Switch, Table } from "@/components/ui/misc";
+import { CalendarClock, Copy, Plus, Tag, Users } from "lucide-react";
+import { AdminHeader, Empty, Pill } from "@/components/admin/kit";
+import { Dialog, LoadingRows, Switch } from "@/components/ui/misc";
+import { cn } from "@/lib/format";
 import { MoneyInput } from "@/features/admin/money-input";
 import { api, errorMessage } from "@/lib/api";
 import { date } from "@/lib/format";
@@ -27,18 +30,40 @@ export default function Promos() {
   }
   return (
     <>
-      <PageHeader title={t.admin.promos} actions={<Button onClick={() => { setKind("pct"); setP(blank); }}>{t.admin.newPromo}</Button>} />
-      <Table head={[t.admin.code, t.dash.discount, t.admin.uses, t.admin.validUntil, t.common.status]}>
-        {q.data?.items.map((x) => (
-          <tr key={x.id} className="cursor-pointer hover:bg-surface" onClick={() => { setKind(x.percent_off ? "pct" : "amt"); setP(x); }}>
-            <td className="px-4 py-3 font-medium">{x.code}</td>
-            <td className="px-4 py-3">{x.percent_off ? `${x.percent_off}%` : `${(x.amount_off_minor ?? 0) / 100} ${x.currency}`}</td>
-            <td className="px-4 py-3 tabular-nums">{x.uses}{x.max_uses ? ` / ${x.max_uses}` : ""}</td>
-            <td className="px-4 py-3">{date(x.valid_until, locale)}</td>
-            <td className="px-4 py-3">{x.is_active ? <span className="text-ok">{t.admin.active}</span> : "off"}</td>
-          </tr>
-        ))}
-      </Table>
+      <AdminHeader icon={<Tag />} title={t.admin.promos} sub={t.ad.pm.sub}
+        actions={<Button onClick={() => { setKind("pct"); setP(blank); }}><Plus className="h-4 w-4" aria-hidden />{t.admin.newPromo}</Button>} />
+      {q.isLoading ? <LoadingRows /> : !q.data?.items.length ? (
+        <Empty icon={<Tag />} title={t.ad.pm.empty} sub={t.ad.pm.emptySub} action={<Button size="sm" onClick={() => { setKind("pct"); setP(blank); }}><Plus className="h-4 w-4" />{t.admin.newPromo}</Button>} />
+      ) : (
+        <ul className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+          {q.data.items.map((x) => {
+            const expired = !!x.valid_until && new Date(x.valid_until) < new Date();
+            const live = x.is_active && !expired;
+            const used = x.max_uses ? Math.min(100, Math.round((x.uses / x.max_uses) * 100)) : null;
+            return (
+              <li key={x.id}>
+                <button type="button" onClick={() => { setKind(x.percent_off ? "pct" : "amt"); setP(x); }}
+                  className={cn("relative flex w-full overflow-hidden rounded-[20px] border bg-surface text-left shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]", live ? "border-accent/40" : "border-border opacity-75")}>
+                  <span className={cn("flex w-[104px] shrink-0 flex-col items-center justify-center border-r border-dashed px-3 py-4", live ? "border-accent/40 bg-tint-0/60" : "border-border bg-raised/50")}>
+                    <span className="text-[26px] font-semibold leading-none tabular-nums">{x.percent_off ? `${x.percent_off}%` : Math.round((x.amount_off_minor ?? 0) / 100).toLocaleString("ru-RU")}</span>
+                    <span className="mt-1 text-[11px] text-muted">{x.percent_off ? t.ad.pm.off : x.currency}</span>
+                  </span>
+                  <span className="min-w-0 flex-1 p-4">
+                    <span className="flex items-center gap-2"><code className="truncate text-[15px] font-bold tracking-wider">{x.code}</code><Copy className="h-3.5 w-3.5 text-muted" aria-hidden /></span>
+                    <span className="mt-1.5 flex flex-wrap gap-1.5">
+                      <Pill tone={live ? "ok" : expired ? "danger" : "muted"}>{live ? t.admin.active : expired ? t.ad.pm.expired : t.ad.pm.paused}</Pill>
+                      {x.valid_until && <Pill><CalendarClock />{date(x.valid_until, locale)}</Pill>}
+                      <Pill><Users />{x.max_uses_per_user}×</Pill>
+                    </span>
+                    <span className="mt-3 block text-[12px] text-muted">{t.admin.uses}: <b className="tabular-nums text-fg">{x.uses}{x.max_uses ? ` / ${x.max_uses}` : ""}</b></span>
+                    {used !== null && <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-raised"><span className="block h-full rounded-full bg-accent" style={{ width: `${used}%` }} /></span>}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {p && (
         <Dialog open onOpenChange={(o) => !o && setP(null)} title={p.id ? p.code : t.admin.newPromo} footer={<Button onClick={save}>{t.common.save}</Button>}>
           <div className="grid gap-4 sm:grid-cols-2">

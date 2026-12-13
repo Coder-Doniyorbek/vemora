@@ -6,8 +6,22 @@ import os
 from functools import lru_cache
 from pathlib import Path
 from typing import BinaryIO, Protocol
+from urllib.parse import quote
 
 from app.core.config import settings
+
+
+def content_disposition(filename: str) -> str:
+    """RFC 6266 attachment header. HTTP headers are latin-1 only, so non-ASCII names (Cyrillic,
+    o'zbekcha) go in the UTF-8 `filename*` parameter with an ASCII fallback."""
+    name = "".join(ch for ch in (filename or "file") if ch >= " " and ch not in '"\\') or "file"
+    ascii_name = name.encode("ascii", "ignore").decode().strip()
+    stem, dot, ext = ascii_name.rpartition(".")
+    if not (stem if dot else ascii_name).strip(" ._-"):
+        ascii_name = f"file.{ext}" if dot and ext else "file"
+    if ascii_name == name:
+        return f'attachment; filename="{name}"'
+    return f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(name, safe='')}"
 
 
 class StorageBackend(Protocol):
@@ -81,13 +95,12 @@ class S3Storage:
         self.client.delete_object(Bucket=self.bucket, Key=key)
 
     def presigned_url(self, key: str, *, filename: str, content_type: str, ttl: int) -> str | None:
-        safe = filename.replace('"', "")
         return self.client.generate_presigned_url(
             "get_object",
             Params={
                 "Bucket": self.bucket,
                 "Key": key,
-                "ResponseContentDisposition": f'attachment; filename="{safe}"',
+                "ResponseContentDisposition": content_disposition(filename),
                 "ResponseContentType": "application/octet-stream",
             },
             ExpiresIn=ttl,

@@ -114,7 +114,7 @@ export function AdminHandoverPanel({ order, onDone }: { order: OrderDetail; onDo
         <StatusLine h={h} admin />
         {h.method === "PICKUP" && h.pickup_address && <p className="text-[13px] text-muted">{t.biz.h.address}: {h.pickup_address}</p>}
         {h.agreed && <ProposalView p={h.agreed} label={t.biz.h.agreed} />}
-        {h.proposal && h.status !== "CONFIRMED" && <ProposalView p={h.proposal} label={`${t.biz.h.proposal} (${h.proposal.by === "admin" ? "VIMORA" : order.customer?.full_name || "—"})`} />}
+        {h.proposal && h.status !== "CONFIRMED" && <ProposalView p={h.proposal} label={`${t.biz.h.proposal} (${h.proposal.by === "admin" ? "VEMORA" : order.customer?.full_name || "—"})`} />}
         {open && (
           <div className="flex flex-wrap gap-2">
             {h.status === "PROPOSED_BY_CUSTOMER" && <Button size="sm" onClick={() => call("confirm")} loading={busy}>{t.biz.h.confirm}</Button>}

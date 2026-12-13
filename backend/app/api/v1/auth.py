@@ -143,11 +143,23 @@ def login(body: LoginIn, response: Response, db: DB = Depends(get_db), ctx: Requ
     return {"user": user_public(user), "mfa_required": user.mfa_enabled, "mfa_enrollment_required": user.is_staff and not user.mfa_enabled and settings.admin_mfa_required}
 
 
+def _totp_first_use(user_id: int, code: str) -> bool:
+    """A TOTP code is accepted once: replaying a seen code inside its ~90 s validity window fails."""
+    import redis
+
+    from app.core.redis import get_redis
+
+    try:
+        return bool(get_redis().set(f"totp-used:{user_id}:{code}", "1", ex=120, nx=True))
+    except redis.RedisError:
+        return True  # /mfa/verify is already fail-closed on Redis via its rate limit
+
+
 def _verify_totp_or_recovery(user: User, code: str) -> bool:
     secret = decrypt_secret(user.mfa_secret_encrypted)
     code = code.replace(" ", "")
     if secret and code.isdigit() and len(code) == 6 and pyotp.TOTP(secret).verify(code, valid_window=1):
-        return True
+        return _totp_first_use(user.id, code)
     hashes = list(user.mfa_recovery_hashes or [])
     h = sha256_hex(code.upper())
     if h in hashes:

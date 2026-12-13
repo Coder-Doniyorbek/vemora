@@ -60,7 +60,12 @@ def _fernet() -> Fernet:
             raise RuntimeError("SETTINGS_ENCRYPTION_KEY is not configured")
         # deterministic dev-only key derived from SECRET_KEY
         key = base64.urlsafe_b64encode(hashlib.sha256(b"dev-fernet:" + _secret_key()).digest()).decode()
-    return Fernet(key.encode() if isinstance(key, str) else key)
+    raw = key.encode() if isinstance(key, str) else key
+    try:
+        return Fernet(raw)
+    except (ValueError, TypeError):
+        # Not a Fernet key (e.g. a random password was put in .env): derive a valid, stable key from it instead of failing.
+        return Fernet(base64.urlsafe_b64encode(hashlib.sha256(b"fernet-from-setting:" + raw.strip()).digest()))
 
 
 def encrypt_secret(plaintext: str) -> str:
@@ -92,10 +97,10 @@ def hmac_verify(token: str) -> dict | None:
         if not hmac.compare_digest(expected, sig):
             return None
         body = json.loads(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)))
-        if int(body.get("exp", 0)) < int(time.time()):
+        if not isinstance(body, dict) or int(body.get("exp", 0)) < int(time.time()):
             return None
         return body
-    except (ValueError, json.JSONDecodeError):
+    except (ValueError, TypeError, json.JSONDecodeError):
         return None
 
 

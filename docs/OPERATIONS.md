@@ -1,6 +1,6 @@
 # Operations — daily owner workflow
 
-1. **Telegram notification** "NEW VIMORA ORDER" arrives (or check Admin → Overview → *Awaiting review*). `/pending` in the bot lists orders needing action.
+1. **Telegram notification** "NEW VEMORA ORDER" arrives (or check Admin → Overview → *Awaiting review*). `/pending` in the bot lists orders needing action.
 2. **Open the order** (Admin → Orders → order). Read the request, requirements, attachments; message the customer if something is missing.
 3. **Quotation.** Fixed / per-unit / tiered services are priced automatically. For custom or "starting from" requests use *Create quotation* (line items, discount, deposit %, delivery days). The customer accepts or declines in their dashboard.
 4. **Wait for the deposit.** The order moves to *Queued* only after the payment provider confirms to the server (or after you record a verified bank transfer with *Record manual payment* — audited).

@@ -255,3 +255,16 @@ def test_prices_page_needs_permission(db, customer, support):
     assert c.post("/api/v1/admin/pricing/apply-suggested", json={}).status_code in (401, 403)
     _, s = support  # staff without services.manage may look but not change prices
     assert s.post("/api/v1/admin/pricing/apply-suggested", json={}).status_code == 403
+
+
+def test_admin_order_tabs_and_audit_paging(db, admin):
+    _, api = admin
+    counts = api.get("/api/v1/admin/orders/counts").json()
+    assert set(counts) == {"all", "new", "quote", "work", "delivery", "done", "cancelled"}
+    assert counts["all"] == sum(v for k, v in counts.items() if k != "all")
+    assert api.get("/api/v1/admin/orders?group=work&lang=ru").status_code == 200
+    assert api.get("/api/v1/admin/orders?group=nope").status_code == 422
+    r = api.get("/api/v1/admin/audit-logs?page_size=5").json()
+    assert r["page_size"] == 5 and len(r["items"]) <= 5 and r["total"] >= len(r["items"])
+    assert all("actor_email" in i for i in r["items"])
+    assert all(not i["success"] for i in api.get("/api/v1/admin/audit-logs?success=false").json()["items"])

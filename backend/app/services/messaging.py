@@ -36,7 +36,7 @@ def list_messages(db: DB, order: Order, *, viewer_is_staff: bool, before_id: int
     for m in rows:
         atts = db.scalars(select(Attachment).where(Attachment.message_id == m.id, Attachment.deleted_at.is_(None))).all()
         sender = db.get(User, m.sender_id) if m.sender_id else None
-        name = "VIMORA" if m.sender_is_staff else (sender.profile.full_name if sender and sender.profile else None)
+        name = "VEMORA" if m.sender_is_staff else (sender.profile.full_name if sender and sender.profile else None)
         out.append(message_out(m, atts, name))
     return out
 
@@ -61,7 +61,7 @@ def post_message(db: DB, order: Order, sender: User, *, as_staff: bool, body: st
             a.message_id = m.id
             a.order_id = order.id
     conv.last_message_at = m.created_at
-    out = message_out(m, atts, "VIMORA" if as_staff else (sender.profile.full_name if sender.profile else None))
+    out = message_out(m, atts, "VEMORA" if as_staff else (sender.profile.full_name if sender.profile else None))
     publish_realtime(db, f"order:{order.id}", {"type": "message", "message": out})
     if as_staff:
         customer = db.get(User, order.customer_id)

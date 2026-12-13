@@ -2,11 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
-import { Confirm, Dialog, PageHeader, Panel, Switch, Tabs, TabsContent, TabsList } from "@/components/ui/misc";
+import { FileText, HelpCircle, Plus, Star } from "lucide-react";
+import { AdminHeader, Chips, Empty, Pill } from "@/components/admin/kit";
+import { Confirm, Dialog, Switch } from "@/components/ui/misc";
 import { TInput, emptyT } from "@/features/admin/translatable";
 import { useMe } from "@/hooks/queries";
 import { api, errorMessage } from "@/lib/api";
@@ -25,71 +27,76 @@ export default function Content() {
   const pages = useQuery({ queryKey: ["pages"], queryFn: () => api<{ items: Page[] }>("/admin/pages"), enabled: canSettings });
   const faq = useQuery({ queryKey: ["faq-admin"], queryFn: () => api<{ items: Faq[] }>("/admin/faq"), enabled: canSettings });
   const reviews = useQuery({ queryKey: ["reviews"], queryFn: () => api<{ items: { order_id: number; order_number: string; rating: number; text: string; public: boolean; customer_email: string; reviewed_at: string }[] }>("/admin/reviews") });
-  const inbox = useQuery({ queryKey: ["inbox"], queryFn: () => api<{ items: { id: number; name: string; email: string; subject: string; message: string; handled_at: string | null; created_at: string }[] }>("/admin/contact-requests") });
   const [page, setPage] = useState<Page | null>(null);
   const [f, setF] = useState<Faq | null>(null);
   const run = async (fn: () => Promise<unknown>, after?: () => void) => { try { await fn(); toast.success(t.common.saved); after?.(); } catch (e) { toast.error(errorMessage(e, t)); } };
-  const tabs = [...(canSettings ? [{ value: "pages", label: t.admin.pages }, { value: "faq", label: t.admin.faqItems }] : []), { value: "reviews", label: t.admin.reviews }, { value: "inbox", label: t.admin.inbox }];
+  const tabs = [...(canSettings ? [{ value: "pages", label: t.admin.pages, icon: <FileText />, count: undefined }, { value: "faq", label: t.admin.faqItems, icon: <HelpCircle />, count: undefined }] : []), { value: "reviews", label: t.admin.reviews, icon: <Star />, count: undefined }];
+  const [tab, setTab] = useState(canSettings ? "pages" : "reviews");
+  useEffect(() => { const v = new URLSearchParams(window.location.search).get("tab"); if (v) setTab(v); }, []);
   return (
     <>
-      <PageHeader title={t.admin.content} />
-      <Tabs defaultValue={tabs[0]!.value}>
-        <TabsList items={tabs} />
-        <TabsContent value="pages">
-          <p className="mb-4 max-w-[70ch] text-[14px] text-muted">Write and approve legal texts yourself (or with a lawyer). Markdown is supported; raw HTML is not rendered.</p>
-          <ul className="divide-y divide-border rounded-[10px] border border-border">
+      <AdminHeader icon={<FileText />} title={t.admin.content} sub={t.ad.ct2.sub2} />
+      <div className="mb-4">
+        <Chips label={t.admin.content} value={tab} onChange={setTab} items={tabs.map((x) => ({ key: x.value, label: x.label, icon: x.icon, count: x.count, tone: x.count ? "accent" as const : undefined }))} />
+      </div>
+      {tab === "pages" && (
+        <>
+          <p className="mb-3 max-w-[75ch] text-[13px] text-muted">{t.ad.ct.pagesHint}</p>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {SLUGS.map((slug) => {
               const p = pages.data?.items.find((x) => x.slug === slug);
               return (
-                <li key={slug} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <span><span className="font-medium">{slug}</span> <span className={p?.is_published ? "text-ok" : "text-muted"}>· {p?.is_published ? t.admin.publish : "draft"}</span></span>
-                  <Button size="sm" variant="outline" onClick={() => setPage(p ?? { slug, title: emptyT(), body: emptyT(), is_published: false, updated_at: "" })}>{t.common.edit}</Button>
+                <li key={slug}>
+                  <button type="button" onClick={() => setPage(p ?? { slug, title: emptyT(), body: emptyT(), is_published: false, updated_at: "" })}
+                    className="flex w-full items-center gap-3 rounded-[18px] border border-border bg-surface p-4 text-left shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:border-accent/50">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-tint-0 text-accent"><FileText className="h-[18px] w-[18px]" /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-medium">{(p && (p.title[locale] || p.title.uz)) || slug}</span>
+                      <span className="block text-[12px] text-muted">/{slug}{p?.updated_at ? ` · ${date(p.updated_at, locale)}` : ""}</span>
+                    </span>
+                    <Pill tone={p?.is_published ? "ok" : "muted"}>{p?.is_published ? t.ad.ct.published : t.ad.ct.draft}</Pill>
+                  </button>
                 </li>
               );
             })}
           </ul>
-        </TabsContent>
-        <TabsContent value="faq">
-          <Button className="mb-4" size="sm" onClick={() => setF({ id: 0, question: emptyT(), answer: emptyT(), sort_order: (faq.data?.items.length ?? 0), is_published: true })}>{t.admin.addFaq}</Button>
-          <ul className="divide-y divide-border rounded-[10px] border border-border">
-            {faq.data?.items.map((x) => (
-              <li key={x.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                <span>{x.question[locale] || x.question.en}{!x.is_published && <span className="text-muted"> · draft</span>}</span>
-                <span className="flex gap-1">
+        </>
+      )}
+      {tab === "faq" && (
+        <>
+          <div className="mb-3 flex justify-end"><Button size="sm" onClick={() => setF({ id: 0, question: emptyT(), answer: emptyT(), sort_order: (faq.data?.items.length ?? 0), is_published: true })}><Plus className="h-4 w-4" aria-hidden />{t.admin.addFaq}</Button></div>
+          {!faq.data?.items.length ? <Empty icon={<HelpCircle />} title={t.common.empty} /> : (
+            <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-surface shadow-[var(--shadow-soft)]">
+              {faq.data.items.map((x, i) => (
+                <li key={x.id} className="flex items-center gap-3 px-5 py-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-raised text-[12px] tabular-nums text-muted">{i + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13.5px] font-medium">{x.question[locale] || x.question.uz || x.question.en}</span>
+                    <span className="block truncate text-[12px] text-muted">{x.answer[locale] || x.answer.uz || x.answer.en}</span>
+                  </span>
+                  {!x.is_published && <Pill>{t.ad.ct.draft}</Pill>}
                   <Button size="sm" variant="ghost" onClick={() => setF(x)}>{t.common.edit}</Button>
                   <Confirm danger title={t.common.delete} confirmLabel={t.common.delete} onConfirm={() => run(() => api(`/admin/faq/${x.id}`, { method: "DELETE" }), () => faq.refetch())} trigger={<Button size="sm" variant="ghost">{t.common.delete}</Button>} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </TabsContent>
-        <TabsContent value="reviews">
-          <ul className="space-y-3">
-            {reviews.data?.items.length === 0 && <p className="text-muted">{t.common.empty}</p>}
-            {reviews.data?.items.map((r) => (
-              <li key={r.order_id}><Panel>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div><p className="text-accent">{"★".repeat(r.rating)}</p><p className="mt-1">{r.text}</p><p className="mt-1 text-[12.5px] text-muted"><Link href={`/admin/orders/${r.order_id}`} className="hover:underline">#{r.order_number}</Link> · {r.customer_email} · {date(r.reviewed_at, locale)}</p></div>
-                  <Button size="sm" variant={r.public ? "secondary" : "outline"} onClick={() => run(() => api(`/admin/orders/${r.order_id}/review-visibility`, { body: { public: !r.public } }), () => reviews.refetch())}>{r.public ? t.admin.hide : t.admin.makePublic}</Button>
-                </div>
-              </Panel></li>
-            ))}
-          </ul>
-        </TabsContent>
-        <TabsContent value="inbox">
-          <ul className="space-y-3">
-            {inbox.data?.items.length === 0 && <p className="text-muted">{t.common.empty}</p>}
-            {inbox.data?.items.map((c) => (
-              <li key={c.id}><Panel>
-                <div className="flex flex-wrap justify-between gap-3">
-                  <div className="min-w-0"><p className="font-medium">{c.subject}</p><p className="text-[13px] text-muted">{c.name} · <a className="underline" href={`mailto:${c.email}`}>{c.email}</a> · {date(c.created_at, locale, true)}</p><p className="mt-2 whitespace-pre-line text-[14px]">{c.message}</p></div>
-                  {c.handled_at ? <span className="text-[13px] text-ok">✓</span> : <Button size="sm" variant="outline" onClick={() => run(() => api(`/admin/contact-requests/${c.id}/handled`, { method: "POST" }), () => inbox.refetch())}>{t.admin.handled}</Button>}
-                </div>
-              </Panel></li>
-            ))}
-          </ul>
-        </TabsContent>
-      </Tabs>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      {tab === "reviews" && (!reviews.data?.items.length ? <Empty icon={<Star />} title={t.ad.ct.noReviews} /> : (
+        <ul className="grid gap-3 lg:grid-cols-2">
+          {reviews.data.items.map((r) => (
+            <li key={r.order_id} className="rounded-[18px] border border-border bg-surface p-4 shadow-[var(--shadow-soft)]">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-[15px] tracking-wider text-accent" aria-label={`${r.rating}/5`}>{"★".repeat(r.rating)}<span className="text-border">{"★".repeat(5 - r.rating)}</span></p>
+                <Button size="sm" variant={r.public ? "secondary" : "outline"} onClick={() => run(() => api(`/admin/orders/${r.order_id}/review-visibility`, { body: { public: !r.public } }), () => reviews.refetch())}>{r.public ? t.admin.hide : t.admin.makePublic}</Button>
+              </div>
+              <p className="mt-2 text-[13.5px] leading-relaxed">{r.text || "—"}</p>
+              <p className="mt-2 text-[12px] text-muted"><Link href={`/admin/orders/${r.order_id}`} className="hover:underline">#{r.order_number}</Link> · {r.customer_email} · {date(r.reviewed_at, locale)}</p>
+            </li>
+          ))}
+        </ul>
+      ))}
       {page && (
         <Dialog wide open onOpenChange={(o) => !o && setPage(null)} title={page.slug}
           footer={<Button onClick={() => run(() => api(`/admin/pages/${page.slug}`, { method: "PUT", body: { title: page.title, body: page.body, is_published: page.is_published } }), () => { setPage(null); void pages.refetch(); })}>{t.common.save}</Button>}>

@@ -1,8 +1,8 @@
-# VIMORA
+# VEMORA
 
 **Every task. One intelligent platform.**
 
-VIMORA is a digital services marketplace: customers order a predefined service or describe a custom task, receive a quotation, pay a deposit, follow progress, chat with the operator and download reviewed results. Eligible tasks are produced by an AI pipeline; **every AI result is reviewed and approved by a person** before a customer can see it, and anything AI cannot do well goes to manual processing.
+VEMORA is a digital services marketplace: customers order a predefined service or describe a custom task, receive a quotation, pay a deposit, follow progress, chat with the operator and download reviewed results. Eligible tasks are produced by an AI pipeline; **every AI result is reviewed and approved by a person** before a customer can see it, and anything AI cannot do well goes to manual processing.
 
 | Layer | Technology |
 |---|---|

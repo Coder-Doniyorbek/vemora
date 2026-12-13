@@ -55,6 +55,9 @@ async def order_socket(websocket: WebSocket, order_id: int):
         if user.mfa_enabled and not session.mfa_verified:
             await websocket.close(code=4401)
             return
+        if user.is_staff and settings.admin_mfa_required and not session.mfa_verified:
+            await websocket.close(code=4403)  # same rule as get_staff: admins must enroll and verify MFA
+            return
         try:
             if user.is_staff and "orders.view" in permissions_for(user.role_names):
                 order_svc.get_order(db, order_id)

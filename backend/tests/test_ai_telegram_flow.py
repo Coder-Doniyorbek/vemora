@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 from sqlalchemy import text
@@ -9,7 +10,9 @@ from app.models import AIExecution, Order
 from app.services.settings_service import set_setting
 from tests.conftest import Api, accept_quote, place_fixed_order
 
-GOOD_FILES = {"files": [{"filename": "bot.py", "content": "import os\n\ndef main():\n    print('hello')\n"}, {"filename": "README.md", "content": "# FlowerBot\nRun python bot.py"}], "notes": "done"}
+GOOD_FILES = {"bot.py": "import os\n\ndef main():\n    print('hello')\n", "README.md": "# FlowerBot\nRun python bot.py"}
+GOOD_PLAN = {"feasible": True, "steps": [{"title": "Write bot", "detail": "x"}], "deliverables": [{"filename": "bot.py", "description": "the bot"}, {"filename": "README.md", "description": "how to run"}]}
+GOOD_REVIEW = {"overall_pass": True, "requirements": [{"requirement": "bot", "met": True, "comment": ""}], "issues": [], "suggested_next_steps": ["Test with real token"]}
 
 
 class FakeAdapter:
@@ -17,20 +20,32 @@ class FakeAdapter:
 
     key = "fake"
     calls: list = []
+    validations = 0
 
     def __init__(self, script):
         self.script = script
 
-    def complete(self, *, model, system, user, max_tokens, temperature, timeout):
-        FakeAdapter.calls.append({"system": system, "user": user})
+    def complete(self, *, model, system, user, max_tokens, temperature, timeout, images=None, json_mode=False):
+        FakeAdapter.calls.append({"system": system, "user": user, "images": images or [], "json_mode": json_mode})
         if "classify a customer request" in system:
             out = self.script.get("router", {"capability": "code_generation", "automatable": True, "complexity": "low", "policy_flag": False, "automation_reason": "ok"})
         elif "execution plan" in system:
-            out = self.script.get("planner", {"feasible": True, "steps": [{"title": "Write bot", "detail": "x"}], "deliverables": [{"filename": "bot.py"}]})
-        elif "carry out the approved plan" in system:
-            out = self.script.get("executor", GOOD_FILES)
+            out = self.script.get("planner", GOOD_PLAN)
+        elif "write ONE deliverable file" in system:
+            files = self.script.get("executor", GOOD_FILES)
+            if isinstance(files, Exception):
+                raise files
+            name = re.search(r'for capability "[^"]+": (\S+)', system).group(1)
+            fixing = "found problems" in system
+            content = files.get(("fix", name) if fixing and ("fix", name) in files else name, "content of " + name)
+            return AIResult(text=content, input_tokens=100, output_tokens=50, model=model, latency_ms=5)
         elif "satisfy the customer's requirements" in system:
-            out = {"overall_pass": True, "requirements": [{"requirement": "bot", "met": True, "comment": ""}], "issues": [], "suggested_next_steps": ["Test with real token"]}
+            seq = self.script.get("validator")
+            if isinstance(seq, list):
+                FakeAdapter.validations += 1
+                out = seq[min(FakeAdapter.validations - 1, len(seq) - 1)]
+            else:
+                out = seq or GOOD_REVIEW
         else:
             out = self.script.get("assistant", {"reply": "Sounds like a Telegram bot.", "suggested_service_slug": "telegram-bot", "complexity": "low", "clarifying_questions": ["What should it do?"]})
         if isinstance(out, Exception):
@@ -44,8 +59,10 @@ def ai_on(db, monkeypatch):
     monkeypatch.setattr(settings, "AI_API_KEY", "test-key-xxxxxxxx")
     monkeypatch.setattr(settings, "AI_MODEL", "test-model")
     set_setting(db, "ai.enabled", True, actor_id=None)
+    set_setting(db, "ai.auto_start", False, actor_id=None)  # these tests start the AI by hand
     db.commit()
     FakeAdapter.calls = []
+    FakeAdapter.validations = 0
 
     def use(script=None):
         monkeypatch.setattr("app.ai.manager.build_adapter", lambda *a, **k: FakeAdapter(script or {}))
@@ -78,7 +95,7 @@ def test_ai_pipeline_requires_human_approval(ai_on, customer, admin, catalog, db
     eid = r.json()["execution_id"]  # eager Celery: pipeline already ran
     db.expire_all()
     ex = db.get(AIExecution, eid)
-    assert ex.status == "REVIEW_REQUIRED" and ex.input_tokens == 400
+    assert ex.status == "REVIEW_REQUIRED" and ex.input_tokens == 500  # router, planner, 2 files, validator
     assert db.get(Order, o["id"]).status == "AI_REVIEW_REQUIRED"
     # customer sees no deliverables and no AI output files
     d = api.get(f"/api/v1/orders/{o['id']}").json()
@@ -116,7 +133,7 @@ def test_ai_unsafe_output_rejected(ai_on, customer, admin, catalog, db):
     _, api = customer
     _, adm = admin
     o = queued_order(api, adm, db)
-    ai_on({"executor": {"files": [{"filename": "../../etc/cron.d/x.sh", "content": "rm -rf /"}]}})
+    ai_on({"planner": {"feasible": True, "steps": [], "deliverables": [{"filename": "../../etc/cron.d/x.sh", "description": "rm -rf /"}]}})
     eid = adm.post(f"/api/v1/admin/orders/{o['id']}/ai/start", json={}).json()["execution_id"]
     db.expire_all()
     assert db.get(AIExecution, eid).status == "FAILED"

@@ -19,7 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DB
 
 from app.ai.providers.adapters import build_adapter
-from app.ai.providers.base import AIProviderError, AIResult
+from app.ai.providers.base import AIProviderError, AIResult, ImagePart, Transcript
 from app.core.config import settings
 from app.core.db import SessionLocal, utcnow
 from app.core.errors import ConfigurationRequired
@@ -119,6 +119,8 @@ def call(
     max_tokens: int | None = None,
     require_enabled: bool = True,
     retries: int = 2,
+    images: list[ImagePart] | None = None,
+    json_mode: bool = False,
 ) -> AIResult:
     if require_enabled and not get_setting(db, "ai.enabled"):
         raise AIDisabled("AI processing is disabled by the administrator")
@@ -130,7 +132,12 @@ def call(
     while True:
         attempt += 1
         try:
-            res = adapter.complete(model=choice.model, system=system, user=user, max_tokens=mt, temperature=choice.temperature, timeout=settings.AI_REQUEST_TIMEOUT_SECONDS)
+            extra: dict = {}
+            if images:
+                extra["images"] = images
+            if json_mode:
+                extra["json_mode"] = True
+            res = adapter.complete(model=choice.model, system=system, user=user, max_tokens=mt, temperature=choice.temperature, timeout=settings.AI_REQUEST_TIMEOUT_SECONDS, **extra)
             cost = cost_of(choice, res)
             _record_usage(execution_id=execution.id if execution else None, order_id=order_id, user_id=user_id, purpose=purpose, provider_key=choice.provider_key,
                           model_identifier=res.model, input_tokens=res.input_tokens, output_tokens=res.output_tokens, cost_usd=cost, success=True, latency_ms=res.latency_ms)
@@ -146,6 +153,51 @@ def call(
             if not exc.retryable or attempt > retries:
                 raise
             time.sleep(min(2**attempt, 10))
+
+
+def call_long(db: DB, *, purpose: str, system: str, user: str, max_continuations: int = 3, **kw) -> AIResult:
+    """Like call(), but when the model stops at max_tokens it is asked to continue where it stopped,
+    so long deliverables (big documents, multi-hundred-line code files) are not cut off."""
+    res = call(db, purpose=purpose, system=system, user=user, **kw)
+    text, total_in, total_out = res.text, res.input_tokens, res.output_tokens
+    n = 0
+    while res.truncated and n < max_continuations:
+        n += 1
+        cont = (user + "\n\nYour previous answer was cut off because of the length limit. This is the END of what you already wrote:\n"
+                "<<<\n" + text[-6000:] + "\n>>>\nContinue EXACTLY from the point where it stopped. Do not repeat anything, do not add any introduction or code fences.")
+        res = call(db, purpose=purpose, system=system, user=cont, **kw)
+        text += res.text
+        total_in += res.input_tokens
+        total_out += res.output_tokens
+    return AIResult(text=text, input_tokens=total_in, output_tokens=total_out, model=res.model, latency_ms=res.latency_ms, truncated=res.truncated)
+
+
+def transcribe(db: DB, *, data: bytes, filename: str, language: str | None, execution: AIExecution | None = None, order_id: int | None = None) -> Transcript:
+    """Speech-to-text for customer audio/video inputs. Needs an OpenAI provider (any purpose)."""
+    if not get_setting(db, "ai.enabled"):
+        raise AIDisabled("AI processing is disabled by the administrator")
+    check_budget(db, execution)
+    choice = resolve_model(db, "transcription")
+    if choice.provider_key != "openai":
+        rows = db.execute(select(AIProvider).where(AIProvider.key == "openai", AIProvider.is_enabled.is_(True))).scalars().all()
+        key = next((decrypt_secret(p.api_key_encrypted) for p in rows if p.api_key_encrypted), None)
+        if not key:
+            raise AIProviderError("Audio transcription needs an OpenAI provider")
+        choice = ModelChoice("openai", key, None, "whisper-1", Decimal(0), Decimal(0), 0, 0)
+    adapter = build_adapter(choice.provider_key, choice.api_key, choice.base_url)
+    try:
+        tr = adapter.transcribe(data=data, filename=filename, language=language, timeout=max(settings.AI_REQUEST_TIMEOUT_SECONDS, 300))
+    except AIProviderError as exc:
+        _record_usage(execution_id=execution.id if execution else None, order_id=order_id, purpose="transcription", provider_key=choice.provider_key,
+                      model_identifier="whisper-1", success=False, error=str(exc)[:500])
+        raise
+    minutes = Decimal(str(max((s["end"] for s in tr.segments), default=0))) / 60
+    cost = (minutes * Decimal("0.006")).quantize(Decimal("0.000001"))  # whisper-1 list price per minute
+    _record_usage(execution_id=execution.id if execution else None, order_id=order_id, purpose="transcription", provider_key=choice.provider_key,
+                  model_identifier=tr.model, input_tokens=0, output_tokens=0, cost_usd=cost, success=True, latency_ms=tr.latency_ms)
+    if execution is not None:
+        execution.cost_usd = Decimal(str(execution.cost_usd or 0)) + cost
+    return tr
 
 
 _JSON_BLOCK = re.compile(r"\{.*\}", re.S)

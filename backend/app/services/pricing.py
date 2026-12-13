@@ -206,6 +206,8 @@ def build_manual_quote(line_items: list[dict], *, currency: str, discount_minor:
     total = subtotal + extra_charges_minor - discount_minor
     if total < 0:
         raise AppError("Discount exceeds the quotation total", code="INVALID_AMOUNT")
+    if total == 0:
+        raise AppError("A quotation must have a total above zero", code="ZERO_QUOTE")
     if deposit_minor is not None:
         if not 0 <= deposit_minor <= total:
             raise AppError("Deposit must be between 0 and the total", code="INVALID_AMOUNT")

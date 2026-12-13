@@ -1,4 +1,4 @@
-"""Default VIMORA catalog: computer-related services people actually look for.
+"""Default VEMORA catalog: computer-related services people actually look for.
 
 Prices are not set here: new services get the owner's suggested starting prices from
 app/catalog_prices.py (or stay an individual quote), editable in Admin -> Prices.

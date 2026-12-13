@@ -1,4 +1,4 @@
-# VIMORA xato kodlari
+# VEMORA xato kodlari
 
 Har bir xato xabari oxirida kod ko'rsatiladi, masalan: *(Xato kodi: E7003 · SERVICE_NOT_IN_AREA)*.
 Server xatolarida qo'shimcha `ID` ham chiqadi — u bilan server jurnalidan aynan shu so'rovni topish mumkin (`docker compose logs backend-api | findstr <ID>`).
@@ -16,7 +16,7 @@ Server xatolarida qo'shimcha `ID` ham chiqadi — u bilan server jurnalidan ayna
 | E1005 | `CONFLICT` | Amalni hozir bajarib bo'lmaydi — ma'lumot o'zgargan bo'lishi mumkin. Sahifani yangilang. |
 | E1006 | `RATE_LIMITED` | Juda ko'p urinish. Biroz kuting. |
 | E1007 | `CSRF_FAILED` | Seans muddati tugadi. Sahifani yangilab, qayta urinib ko'ring. |
-| E1008 | `MAINTENANCE` | VIMORA da texnik ishlar olib borilmoqda. Birozdan keyin urinib ko'ring. |
+| E1008 | `MAINTENANCE` | VEMORA da texnik ishlar olib borilmoqda. Birozdan keyin urinib ko'ring. |
 | E1009 | `PAYLOAD_TOO_LARGE` | Yuborilgan ma'lumot juda katta. |
 | E1010 | `METHOD_NOT_ALLOWED` | Bu amal qo'llab-quvvatlanmaydi. |
 | E1011 | `HTTP_ERROR` | So'rovni bajarib bo'lmadi. |

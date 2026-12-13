@@ -36,9 +36,9 @@ def render_html(subject: str, body_text: str, *, cta_url: str | None = None, cta
     return f"""<!doctype html><html><body style="margin:0;background:#F5F1E8;font-family:Inter,Segoe UI,Arial,sans-serif;color:#11110F">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid #E4DFD2">
-<tr><td style="background:#11110F;padding:20px 28px"><span style="color:#F5F1E8;font-size:18px;letter-spacing:.18em;font-weight:700">VIMORA</span><span style="display:inline-block;width:8px;height:8px;background:#D6F36A;margin-left:6px"></span></td></tr>
+<tr><td style="background:#11110F;padding:20px 28px"><span style="color:#F5F1E8;font-size:18px;letter-spacing:.18em;font-weight:700">VEMORA</span><span style="display:inline-block;width:8px;height:8px;background:#D6F36A;margin-left:6px"></span></td></tr>
 <tr><td style="padding:28px"><h1 style="font-size:20px;margin:0 0 18px">{html.escape(subject)}</h1>{paras}{cta}</td></tr>
-<tr><td style="padding:16px 28px;border-top:1px solid #EEE9DC;color:#77766d;font-size:12px">VIMORA — Every task. One intelligent platform.</td></tr>
+<tr><td style="padding:16px 28px;border-top:1px solid #EEE9DC;color:#77766d;font-size:12px">VEMORA — Every task. One intelligent platform.</td></tr>
 </table></td></tr></table></body></html>"""
 
 

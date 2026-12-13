@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
   const { t } = await getServerDict();
   return (
-    <AuthShell title={t.auth.signInTitle} sub={t.auth.signInSub}>
+    <AuthShell mode="login" title={t.auth.signInTitle} sub={t.auth.signInSub}>
       <Suspense><LoginForm /></Suspense>
     </AuthShell>
   );

@@ -70,6 +70,7 @@ class Service(IdMixin, TimestampMixin, Base):
     is_featured: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     ai_eligible: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     ai_capability: Mapped[str | None] = mapped_column(String(60))  # allowlisted capability key
+    ai_auto_deliver: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)  # used when ai.delivery_mode = PER_SERVICE
     revision_limit: Mapped[int] = mapped_column(Integer, default=2, nullable=False)
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

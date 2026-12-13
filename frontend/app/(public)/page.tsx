@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Composer } from "@/features/home/composer";
 import { FaqList } from "@/features/home/faq";
 import { HeroVisual } from "@/features/home/hero-visual";
+import { HowItWorks } from "@/features/home/how-it-works";
 import { TypewriterHeadline } from "@/features/home/typewriter";
 import { ServiceCard } from "@/features/service-card";
 import { fmt } from "@/lib/i18n";
@@ -104,20 +105,7 @@ export default async function Home() {
       )}
 
       {/* HOW IT WORKS */}
-      <section id="how" className="mt-24 scroll-mt-24 bg-raised/60 py-20">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-          <h2 className="display text-[34px] text-ink sm:text-[42px]">{t.home.processTitle}</h2>
-          <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {t.home.steps.map((s, i) => (
-              <li key={s.t} className="card p-6">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-accent font-[family-name:var(--font-display)] text-[17px] text-accent-fg">{i + 1}</span>
-                <h3 className="mt-5 font-[family-name:var(--font-display)] text-[21px] text-ink">{s.t}</h3>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{s.d}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <HowItWorks t={t} variant="bento" />
 
       {/* AI + HUMAN */}
       <section className="mx-auto max-w-[1240px] px-5 pt-24 sm:px-8">

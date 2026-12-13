@@ -98,7 +98,7 @@ def service_out(s: Service, lang: str | None = None, *, full: bool = False, imag
         out["required_fields"] = [{**f, "label": tr(f.get("label", {}))} for f in (s.required_fields or [])]
         out["examples"] = [{"title": tr(e.get("title", {})), "text": tr(e.get("text", {}))} for e in (s.examples or [])]
     if full:
-        out.update(ai_capability=s.ai_capability, sort_order=s.sort_order, image_attachment_id=s.image_attachment_id,
+        out.update(ai_capability=s.ai_capability, ai_auto_deliver=s.ai_auto_deliver, sort_order=s.sort_order, image_attachment_id=s.image_attachment_id,
                    cover_image_url=s.cover_image_url, cover_image_credit=s.cover_image_credit, service_mode=s.service_mode,
                    service_area_id=s.service_area_id, archived_at=iso(s.archived_at), category_id=s.category_id)
     return out

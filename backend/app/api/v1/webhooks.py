@@ -58,8 +58,10 @@ async def payme_rpc(request: Request, db: DB = Depends(get_db)):
     raw = await request.body()
     try:
         body = json.loads(raw) if len(raw) <= MAX_BODY else {}
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
         return JSONResponse(payme.err(None, payme.ERR_PARSE, "Parse error"))
+    if not isinstance(body, dict):
+        return JSONResponse(payme.err(None, payme.ERR_RPC, "Invalid request"))
     if not payme.check_auth(request.headers.get("authorization")):
         audit(db, "webhook.signature_invalid", success=False, ip=request.client.host if request.client else None, data={"provider": "PAYME"})
         db.commit()

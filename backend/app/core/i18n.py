@@ -6,13 +6,13 @@ SUPPORTED = ("uz", "en", "ru")
 
 MESSAGES: dict[str, dict[str, str]] = {
     # ---- email subjects / bodies ----
-    "email.verify.subject": {"uz": "VIMORA: elektron pochtangizni tasdiqlang", "en": "VIMORA: verify your email", "ru": "VIMORA: подтвердите email"},
+    "email.verify.subject": {"uz": "VEMORA: elektron pochtangizni tasdiqlang", "en": "VEMORA: verify your email", "ru": "VEMORA: подтвердите email"},
     "email.verify.body": {
-        "uz": "Assalomu alaykum!\n\nVIMORA hisobingizni faollashtirish uchun quyidagi havolani oching:\n{link}\n\nHavola {hours} soat davomida amal qiladi. Agar siz ro'yxatdan o'tmagan bo'lsangiz, bu xatni e'tiborsiz qoldiring.",
-        "en": "Hello!\n\nOpen the link below to verify your VIMORA account:\n{link}\n\nThe link is valid for {hours} hours. If you did not register, ignore this email.",
-        "ru": "Здравствуйте!\n\nОткройте ссылку ниже, чтобы подтвердить аккаунт VIMORA:\n{link}\n\nСсылка действительна {hours} ч. Если вы не регистрировались, проигнорируйте это письмо.",
+        "uz": "Assalomu alaykum!\n\nVEMORA hisobingizni faollashtirish uchun quyidagi havolani oching:\n{link}\n\nHavola {hours} soat davomida amal qiladi. Agar siz ro'yxatdan o'tmagan bo'lsangiz, bu xatni e'tiborsiz qoldiring.",
+        "en": "Hello!\n\nOpen the link below to verify your VEMORA account:\n{link}\n\nThe link is valid for {hours} hours. If you did not register, ignore this email.",
+        "ru": "Здравствуйте!\n\nОткройте ссылку ниже, чтобы подтвердить аккаунт VEMORA:\n{link}\n\nСсылка действительна {hours} ч. Если вы не регистрировались, проигнорируйте это письмо.",
     },
-    "email.reset.subject": {"uz": "VIMORA: parolni tiklash", "en": "VIMORA: password reset", "ru": "VIMORA: сброс пароля"},
+    "email.reset.subject": {"uz": "VEMORA: parolni tiklash", "en": "VEMORA: password reset", "ru": "VEMORA: сброс пароля"},
     "email.reset.body": {
         "uz": "Parolni tiklash uchun so'rov qabul qilindi. Yangi parol o'rnatish uchun havola:\n{link}\n\nHavola {minutes} daqiqa amal qiladi va faqat bir marta ishlatiladi. Agar so'rovni siz yubormagan bo'lsangiz, bu xatni e'tiborsiz qoldiring.",
         "en": "We received a password reset request. Set a new password here:\n{link}\n\nThe link is valid for {minutes} minutes and can be used once. If you did not request this, ignore this email.",
@@ -35,7 +35,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "n.local.ready.pickup": {"uz": "Olib ketishingiz mumkin. Manzil buyurtma sahifasida.", "en": "You can pick it up. The address is on the order page.", "ru": "Можно забрать. Адрес на странице заказа."},
     "n.local.ready.meetup": {"uz": "Kelishilgan joy va vaqtda topshiramiz.", "en": "We will hand it over at the agreed place and time.", "ru": "Передадим в согласованном месте и время."},
     "n.local.handed.title": {"uz": "Buyurtma topshirildi: {order}", "en": "Order handed over: {order}", "ru": "Заказ передан: {order}"},
-    "n.local.handed.body": {"uz": "Xizmatimizdan foydalanganingiz uchun rahmat.", "en": "Thank you for using VIMORA.", "ru": "Спасибо, что пользуетесь VIMORA."},
+    "n.local.handed.body": {"uz": "Xizmatimizdan foydalanganingiz uchun rahmat.", "en": "Thank you for using VEMORA.", "ru": "Спасибо, что пользуетесь VEMORA."},
     "n.handover.proposed.title": {"uz": "Uchrashuv uchun yangi taklif: {order}", "en": "New meeting proposal: {order}", "ru": "Новое предложение встречи: {order}"},
     "n.handover.proposed.body": {"uz": "Taklif qilingan joy: {place}. Buyurtma sahifasida tasdiqlang.", "en": "Proposed place: {place}. Please confirm on the order page.", "ru": "Предложенное место: {place}. Подтвердите на странице заказа."},
     "n.handover.confirmed.title": {"uz": "Uchrashuv tasdiqlandi: {order}", "en": "Meeting confirmed: {order}", "ru": "Встреча подтверждена: {order}"},

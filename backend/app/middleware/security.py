@@ -74,5 +74,5 @@ class MaintenanceMiddleware(BaseHTTPMiddleware):
             except Exception:
                 on = False
             if on:
-                return JSONResponse(_body("MAINTENANCE", "VIMORA is under maintenance. Please try again shortly."), status_code=503)
+                return JSONResponse(_body("MAINTENANCE", "VEMORA is under maintenance. Please try again shortly."), status_code=503)
         return await call_next(request)
