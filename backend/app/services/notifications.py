@@ -149,7 +149,7 @@ def deliver(db: DB, notification_id: int) -> str:
                 n.status = NS.SKIPPED
             else:
                 link = n.data.get("link")
-                res = send_email(user.email, n.title, n.body, cta_url=f"{settings.APP_URL.rstrip('/')}{link}" if link and link.startswith("/") else link, cta_label="VIMORA")
+                res = send_email(user.email, n.title, n.body, cta_url=f"{settings.APP_URL.rstrip('/')}{link}" if link and link.startswith("/") else link, cta_label="VEMORA")
                 n.status = NS.LOGGED_DEV if res == "LOGGED_DEV" else NS.SENT
         elif n.channel == Ch.TELEGRAM:
             if n.data.get("admin"):

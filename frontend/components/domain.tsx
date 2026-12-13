@@ -34,7 +34,7 @@ export function StatusBadge({ status, staff }: { status: string; staff?: boolean
   );
 }
 
-/** The VIMORA stage rail: six real stages of an order. Lime marks completed stages and the current one. */
+/** The VEMORA stage rail: six real stages of an order. Lime marks completed stages and the current one. */
 export function StageRail({ status, compact }: { status?: string; compact?: boolean }) {
   const { t } = useI18n();
   const current = status ? STAGE_OF[status] ?? -1 : -1;

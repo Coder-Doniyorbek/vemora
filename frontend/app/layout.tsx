@@ -26,9 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getServerDict();
   return {
     metadataBase: new URL(SITE),
-    title: { default: t.meta.title, template: "%s — VIMORA" },
+    title: { default: t.meta.title, template: "%s — VEMORA" },
     description: t.meta.description,
-    openGraph: { title: t.meta.title, description: t.meta.description, siteName: "VIMORA", type: "website" },
+    openGraph: { title: t.meta.title, description: t.meta.description, siteName: "VEMORA", type: "website" },
     alternates: { canonical: "/" },
     icons: { icon: "/icon.svg" },
   };

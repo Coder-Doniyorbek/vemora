@@ -210,7 +210,7 @@ def create_order(
         lines.append(("Handover", f"{order.handover_method} · {area.slug if area else ''}"))
     lines.append(("Status", order.status.replace("_", " ")))
     notify_admins(db, "custom_request.created" if order.is_custom else "order.created", key_suffix=str(order.id),
-                  title="NEW VIMORA CUSTOM REQUEST" if order.is_custom else "NEW VIMORA ORDER", lines=lines, order=order)
+                  title="NEW VEMORA CUSTOM REQUEST" if order.is_custom else "NEW VEMORA ORDER", lines=lines, order=order)
     notify_customer(db, customer, "order.created", key_suffix=str(order.id), title_key="n.order.created.title", body_key="n.order.created.body",
                     params={"order": order.order_number}, order=order, link=f"/dashboard/orders/{order.id}")
     return order

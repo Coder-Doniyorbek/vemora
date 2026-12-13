@@ -1,4 +1,4 @@
-# VIMORA — biznes modeli va xizmatlar auditi (2026-11)
+# VEMORA — biznes modeli va xizmatlar auditi (2026-11)
 
 **Tamoyil:** har bir mijoz o'z hududida mavjud xizmatlardan foydalanadi. Raqamli xizmatlar esa butun O'zbekiston uchun ochiq.
 

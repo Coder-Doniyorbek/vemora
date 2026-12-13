@@ -14,7 +14,7 @@ from app.models import SystemSetting
 from app.security.crypto import decrypt_secret, encrypt_secret
 
 DEFAULTS: dict[str, Any] = {
-    "platform.name": "VIMORA",
+    "platform.name": "VEMORA",
     "platform.tagline": {"uz": "Har bir vazifa. Bitta aqlli platforma.", "en": "Every task. One intelligent platform.", "ru": "Любая задача. Одна умная платформа."},
     "platform.logo_attachment_id": None,
     "platform.brand_accent": "#D6F36A",

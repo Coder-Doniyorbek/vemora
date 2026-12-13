@@ -29,7 +29,7 @@ export function AuthShell({ title, sub, children, mode }: { title: string; sub?:
         <aside className="relative hidden overflow-hidden bg-[#18201d] p-8 text-white lg:flex lg:flex-col dark:bg-[#120f0d]">
           <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/30 blur-3xl" aria-hidden />
           <div className="pointer-events-none absolute -bottom-28 -left-16 h-64 w-64 rounded-full bg-[#7fb069]/15 blur-3xl" aria-hidden />
-          <span className="relative inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[12px] text-white/80"><span className="h-1.5 w-1.5 rounded-full bg-[#7fb069]" />VIMORA</span>
+          <span className="relative inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[12px] text-white/80"><span className="h-1.5 w-1.5 rounded-full bg-[#7fb069]" />VEMORA</span>
           <h2 className="display relative mt-5 text-[32px] leading-[1.1]">{A.side.title}</h2>
           <p className="relative mt-3 max-w-[38ch] text-[14px] leading-relaxed text-white/65">{A.side.sub}</p>
           <ul className="relative mt-6 space-y-3">

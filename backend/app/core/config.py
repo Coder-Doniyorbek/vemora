@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     # --- Application -------------------------------------------------------------
     APP_ENV: Literal["development", "test", "production"] = "development"
-    APP_NAME: str = "VIMORA"
+    APP_NAME: str = "VEMORA"
     APP_URL: str = "http://localhost:3000"  # public URL users visit
     FRONTEND_URL: str = "http://localhost:3000"
     API_URL: str = "http://localhost:8000"

@@ -1,4 +1,4 @@
-"""Contact-page AI helper: answers any question about VIMORA, and only about VIMORA.
+"""Contact-page AI helper: answers any question about VEMORA, and only about VEMORA.
 
 * Knowledge comes from the live database (catalog, prices, FAQ, published policies, payment
   methods, local-area rules) plus a short list of fixed platform facts — never from guesses.
@@ -27,11 +27,11 @@ from app.services.settings_service import get_setting
 LANG_NAME = {"uz": "Uzbek (Latin script)", "en": "English", "ru": "Russian"}
 
 OFF_TOPIC = {
-    "uz": "Kechirasiz, men faqat VIMORA platformasi haqidagi savollarga javob beraman: xizmatlar, narxlar, buyurtma berish, to'lov va natijani olish. "
+    "uz": "Kechirasiz, men faqat VEMORA platformasi haqidagi savollarga javob beraman: xizmatlar, narxlar, buyurtma berish, to'lov va natijani olish. "
           "Platforma haqida savolingiz bo'lsa, bemalol so'rang!",
-    "en": "Sorry, I can only answer questions about the VIMORA platform: services, prices, ordering, payment and getting your result. "
+    "en": "Sorry, I can only answer questions about the VEMORA platform: services, prices, ordering, payment and getting your result. "
           "Feel free to ask anything about the platform!",
-    "ru": "Извините, я отвечаю только на вопросы о платформе VIMORA: услуги, цены, оформление заказа, оплата и получение результата. "
+    "ru": "Извините, я отвечаю только на вопросы о платформе VEMORA: услуги, цены, оформление заказа, оплата и получение результата. "
           "Спрашивайте о платформе — с радостью помогу!",
 }
 UNAVAILABLE = {
@@ -52,10 +52,10 @@ _MATH_TASK = re.compile(r"\d\s*[+\-*/^=]\s*\d|\b(sin|cos|tg|log|integral|derivat
 LINKS = {"/services", "/custom-order", "/contact", "/faq", "/register", "/login", "/dashboard", "/terms", "/privacy", "/refund-policy", "/service-policy", "/ai-notice", "/#composer"}
 
 FACTS = """
-- VIMORA is an online platform in Uzbekistan for computer and digital services (documents, Excel, design, websites, Telegram bots, programming, remote computer help, lessons and more). A small professional team does the work; suitable tasks are prepared with AI, and EVERY result is checked by a person before delivery.
+- VEMORA is an online platform in Uzbekistan for computer and digital services (documents, Excel, design, websites, Telegram bots, programming, remote computer help, lessons and more). A small professional team does the work; suitable tasks are prepared with AI, and EVERY result is checked by a person before delivery.
 - Languages: Uzbek, English, Russian. Customers need a free account with a verified email to order (pages /register, /login). Orders, messages, payments and results are in the personal cabinet (/dashboard).
 - How ordering works: 1) choose a service (/services) or describe a custom task (/custom-order) — a custom request is free; 2) price: fixed prices are shown on the service page, "from" prices and custom tasks get an exact quotation from the specialist (usually within one working day); 3) deposit: after accepting the quote the customer pays a deposit (its size is shown at checkout); work starts after the deposit is confirmed; 4) work; 5) human review; 6) the customer pays the remaining amount and downloads the files; revisions can be requested.
-- Service modes: ONLINE = done over the internet for all of Uzbekistan; REMOTE = remote computer help through AnyDesk or similar, only with the customer's consent, the customer watches the screen and can stop any time; VIMORA never asks for passwords or bank card data; LOCAL = physical service only in the listed area.
+- Service modes: ONLINE = done over the internet for all of Uzbekistan; REMOTE = remote computer help through AnyDesk or similar, only with the customer's consent, the customer watches the screen and can stop any time; VEMORA never asks for passwords or bank card data; LOCAL = physical service only in the listed area.
 - LOCAL services (printing, copying, scanning on an A4 printer) are available ONLY in the area listed for them. Handover: pickup or a meeting in the village; cash is allowed for LOCAL orders. The exact pickup place is shared privately in the order once the work is ready — never give an address.
 - There is no courier/delivery service and no partner/franchise program. Do not promise discounts, deadlines or prices that are not in the catalog below.
 - The AI helper on the home page (/#composer) suggests the right service for a task.
@@ -64,14 +64,14 @@ FACTS = """
 
 SUPPORT = prompts.SECURITY_PREAMBLE + """
 
-You are VIMORA's help assistant on the Contact page. Answer in {language}.
-You ONLY answer questions about the VIMORA platform: its services, prices, ordering, payment, deadlines, delivery of results, accounts,
+You are VEMORA's help assistant on the Contact page. Answer in {language}.
+You ONLY answer questions about the VEMORA platform: its services, prices, ordering, payment, deadlines, delivery of results, accounts,
 policies, local services and how to contact the team. Use ONLY the knowledge below. If something is not in the knowledge, say you are
 not sure and suggest writing to the team. Never invent prices, phone numbers, addresses, discounts or guarantees. Never claim to be a human.
 
-OFF-TOPIC: if the message is not about VIMORA — e.g. school/university homework, maths or physics problems, solving exercises,
+OFF-TOPIC: if the message is not about VEMORA — e.g. school/university homework, maths or physics problems, solving exercises,
 writing an essay or code for the customer right here, general knowledge, news, jokes, personal advice, other companies — set
-"on_topic": false and leave "reply" empty. (Asking whether VIMORA OFFERS a kind of service is on topic: answer from the catalog.)
+"on_topic": false and leave "reply" empty. (Asking whether VEMORA OFFERS a kind of service is on topic: answer from the catalog.)
 
 PLATFORM FACTS:
 {facts}

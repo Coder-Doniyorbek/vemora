@@ -171,7 +171,7 @@ def customer_propose(db: DB, order: Order, customer: User, *, place: str, time: 
 def customer_accept(db: DB, order: Order, customer: User) -> None:
     _require_local(order)
     if order.handover_status != HS.PROPOSED_BY_ADMIN:
-        raise Conflict("There is no proposal from VIMORA to accept", code="INVALID_STATE")
+        raise Conflict("There is no proposal from VEMORA to accept", code="INVALID_STATE")
     agreed = order.handover["proposal"]
     _save(order, None, HS.CONFIRMED, agreed=agreed)
     order_state.add_event(db, order, "HANDOVER_CONFIRMED", actor_type=A.CUSTOMER, actor_id=customer.id, data={"place": agreed["place"], "time": agreed["time"]})

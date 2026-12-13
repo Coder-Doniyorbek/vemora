@@ -130,7 +130,7 @@ function ChatForm({ c, bare }: { c: ReturnType<typeof useContact>; bare?: boolea
     <form onSubmit={submit} noValidate className={bare ? "space-y-4" : "space-y-4 rounded-[28px] border border-border bg-[radial-gradient(120%_80%_at_100%_0%,var(--glow),transparent)] bg-raised/40 p-5 sm:p-7"}>
       <div className={cn("flex items-center gap-3 border-b border-border pb-4", bare && "hidden")}>
         <span className="relative grid h-11 w-11 place-items-center rounded-full bg-ink font-[family-name:var(--font-display)] text-[17px] text-ink-fg">V<span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-bg bg-ok" /></span>
-        <div><p className="font-semibold">VIMORA</p><p className="flex items-center gap-1 text-[12.5px] text-muted"><Clock3 className="h-3 w-3" aria-hidden />{t.ct.reply}</p></div>
+        <div><p className="font-semibold">VEMORA</p><p className="flex items-center gap-1 text-[12.5px] text-muted"><Clock3 className="h-3 w-3" aria-hidden />{t.ct.reply}</p></div>
       </div>
       <Them>{t.ct.chatHello}</Them>
       <Them>{t.ct.chatName}</Them>
@@ -245,7 +245,7 @@ function SupportPanel({ c }: { c: ReturnType<typeof useContact> }) {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="relative grid h-10 w-10 place-items-center rounded-full bg-ink text-ink-fg">{tab === "ai" ? <Sparkles className="h-4 w-4" aria-hidden /> : <span className="font-[family-name:var(--font-display)] text-[16px]">V</span>}<span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-bg bg-ok" /></span>
-          <div><p className="text-[14.5px] font-semibold leading-tight">{tab === "ai" ? t.ct.aiName : "VIMORA"}</p><p className="flex items-center gap-1 text-[12px] text-muted"><Clock3 className="h-3 w-3" aria-hidden />{tab === "ai" ? t.ct.aiStatus : t.ct.reply}</p></div>
+          <div><p className="text-[14.5px] font-semibold leading-tight">{tab === "ai" ? t.ct.aiName : "VEMORA"}</p><p className="flex items-center gap-1 text-[12px] text-muted"><Clock3 className="h-3 w-3" aria-hidden />{tab === "ai" ? t.ct.aiStatus : t.ct.reply}</p></div>
         </div>
         <div className="grid grid-cols-2 gap-1 rounded-full border border-border bg-surface p-1" role="tablist">
           {([["ai", t.ct.aiTab, Sparkles], ["team", t.ct.teamTab, UserRound]] as const).map(([k, label, Icon]) => (

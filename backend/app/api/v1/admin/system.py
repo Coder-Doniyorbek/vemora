@@ -215,7 +215,7 @@ def telegram_test(db: DB = Depends(get_db), auth: Auth = Depends(require("settin
     if not chat:
         raise ConfigurationRequired("Set TELEGRAM_ADMIN_ID or TELEGRAM_NOTIFICATION_CHAT_ID")
     try:
-        send_message(chat, "✅ VIMORA test notification")
+        send_message(chat, "✅ VEMORA test notification")
         return {"ok": True}
     except (TelegramError, TelegramNotConfigured) as e:
         return {"ok": False, "error": str(e)}
@@ -226,7 +226,7 @@ def email_test(db: DB = Depends(get_db), auth: Auth = Depends(require("settings.
     from app.services.email import EmailDeliveryError, EmailNotConfigured, send_email
 
     try:
-        res = send_email(auth.user.email, "VIMORA test email", "This is a test message from your VIMORA installation.")
+        res = send_email(auth.user.email, "VEMORA test email", "This is a test message from your VEMORA installation.")
         return {"ok": res == "SENT", "result": res}
     except (EmailNotConfigured, EmailDeliveryError) as e:
         return {"ok": False, "error": str(e)}

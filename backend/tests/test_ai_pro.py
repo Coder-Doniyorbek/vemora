@@ -33,7 +33,7 @@ Intro paragraph with **bold** text and `code`.
 """
 XLSX = {"sheets": [{"name": "Budget", "columns": ["Item", "Qty", "Price", "Total"], "rows": [["Coffee", 2, 12000, "=B2*C2"], ["Tea", 3, 8000, "=B3*C3"]],
                     "number_formats": {"C": "#,##0"}, "charts": [{"type": "bar", "title": "Totals", "category_column": 1, "value_columns": [4]}]}]}
-PPTX = {"title": "VIMORA pitch", "subtitle": "2026", "slides": [{"layout": "bullets", "title": "Problem", "bullets": ["Slow", {"text": "Expensive", "level": 1}], "notes": "say hi"},
+PPTX = {"title": "VEMORA pitch", "subtitle": "2026", "slides": [{"layout": "bullets", "title": "Problem", "bullets": ["Slow", {"text": "Expensive", "level": 1}], "notes": "say hi"},
                                                                 {"layout": "two_column", "title": "Compare", "left": ["A"], "right": ["B"]},
                                                                 {"layout": "table", "title": "Prices", "table": {"columns": ["Plan", "Price"], "rows": [["Basic", "10"]]}},
                                                                 {"layout": "section", "title": "Thanks"}]}
@@ -66,7 +66,7 @@ def test_docx_pdf_xlsx_pptx_roundtrip():
 
     pptx = documents.render("deck.pptx", "```json\n" + json.dumps(PPTX) + "\n```")
     t = documents.extract_text("deck.pptx", pptx)
-    assert "VIMORA pitch" in t and "Problem" in t and "Expensive" in t
+    assert "VEMORA pitch" in t and "Problem" in t and "Expensive" in t
 
 
 def test_render_errors_are_reported():

@@ -1,5 +1,5 @@
 /**
- * VIMORA notification sounds, synthesized with the Web Audio API (no audio files to download).
+ * VEMORA notification sounds, synthesized with the Web Audio API (no audio files to download).
  * Original short melodies; each event kind has its own tune, each style its own instrument.
  */
 

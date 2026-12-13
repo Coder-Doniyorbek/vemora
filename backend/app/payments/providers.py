@@ -77,7 +77,7 @@ class StripeAdapter:
             "line_items[0][quantity]": "1",
             "line_items[0][price_data][currency]": p.currency.lower(),
             "line_items[0][price_data][unit_amount]": str(p.amount_minor),
-            "line_items[0][price_data][product_data][name]": f"VIMORA payment {p.reference}",
+            "line_items[0][price_data][product_data][name]": f"VEMORA payment {p.reference}",
         }
         try:
             r = httpx.post("https://api.stripe.com/v1/checkout/sessions", data=data, auth=(settings.STRIPE_SECRET_KEY, ""),

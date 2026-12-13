@@ -83,7 +83,7 @@ export function AdminNotifier() {
     }
     setToast(top);
     if (prefs.desktop && typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) {
-      const note = new Notification(`VIMORA — ${n.events[top.event_type as keyof typeof n.events] ?? top.title}`, { body: top.order_number ? `#${top.order_number}` : "", tag: `vimora-${top.id}` });
+      const note = new Notification(`VEMORA — ${n.events[top.event_type as keyof typeof n.events] ?? top.title}`, { body: top.order_number ? `#${top.order_number}` : "", tag: `vimora-${top.id}` });
       note.onclick = () => { window.focus(); window.location.href = top.link; };
     }
   }, [keys.announced, prefs, n.events]);

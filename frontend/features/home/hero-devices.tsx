@@ -76,14 +76,14 @@ function Cta({ t, step }: { t: Dict; step: number }) {
   return <div className={cn("rounded-full px-4 py-1.5 text-center text-[11.5px] font-semibold transition-colors duration-500", step === LAST ? "animate-[vimora-glow_1.6s_ease-in-out_infinite] bg-accent text-accent-fg" : "bg-accent/35 text-accent-fg/90")}>{t.home.mockCta}</div>;
 }
 
-/** Desktop-style VIMORA cabinet: browser bar, small sidebar, order, message and files. */
+/** Desktop-style VEMORA cabinet: browser bar, small sidebar, order, message and files. */
 function DesktopScreen({ t, step }: { t: Dict; step: number }) {
   const side = [LayoutGrid, Package, MessageCircle, Wallet];
   return (
     <div className="flex h-full flex-col bg-bg antialiased [text-rendering:optimizeLegibility]">
       <div className="flex items-center gap-1.5 border-b border-border bg-raised/60 px-3 py-1.5">
         {["#e46a5b", "#e8b85a", "#6cb36f"].map((c) => <span key={c} className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />)}
-        <span className="mx-auto rounded-full bg-surface px-3 py-0.5 text-[9.5px] text-muted">vimora.uz/dashboard</span>
+        <span className="mx-auto rounded-full bg-surface px-3 py-0.5 text-[9.5px] text-muted">vemora.uz/dashboard</span>
         <span className="rounded-full bg-surface px-1.5 py-0.5 text-[9px] text-muted">{t.home.mockSample}</span>
       </div>
       <div className="grid flex-1 grid-cols-[42px_1fr]">
@@ -139,7 +139,7 @@ function MiniPhone({ t, step }: { t: Dict; step: number }) {
   return (
     <div className="w-[150px] rotate-[6deg] rounded-[26px] bg-[#17201d] p-[6px] shadow-[0_30px_50px_-20px_rgb(24_33_30/0.6)] dark:bg-[#0f0d0b] dark:ring-1 dark:ring-white/10">
       <div className="space-y-2 overflow-hidden rounded-[21px] bg-bg px-2.5 pb-3 pt-3">
-        <p className="text-center font-[family-name:var(--font-display)] text-[8px] font-semibold tracking-[0.2em] text-ink">VIMORA</p>
+        <p className="text-center font-[family-name:var(--font-display)] text-[8px] font-semibold tracking-[0.2em] text-ink">VEMORA</p>
         <div key={`n-${step >= 4}`} className="animate-[vimora-pop_.4s_ease-out] rounded-[12px] bg-surface p-2 shadow-[var(--shadow-soft)]">
           <p className="flex items-center gap-1 text-[8.5px] font-semibold text-ink">
             <span className={cn("grid h-3.5 w-3.5 place-items-center rounded-full text-white", step >= 4 ? "bg-ok" : "bg-accent")}>{step >= 4 ? <Check className="h-2 w-2" /> : <Package className="h-2 w-2" />}</span>

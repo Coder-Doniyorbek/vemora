@@ -2,7 +2,7 @@
 
 These are the owner's own suggested prices, chosen in November 2026 from public
 listings for comparable work in Uzbekistan (OLX.uz, prom.uz, glotr.uz, workspace.ru),
-priced a little below Tashkent agencies because VIMORA is a small one-person service.
+priced a little below Tashkent agencies because VEMORA is a small one-person service.
 They are only applied to services that still have no price ("individual price"),
 never on top of a price the owner already set, and can be changed any time in
 Admin -> Prices.
@@ -122,7 +122,7 @@ PRICES: dict[str, tuple] = {
     "data-cleanup": (S, 150_000, None, 1, 1, []),
     "database-setup": (S, 800_000, None, 1, 1, []),
     "data-analysis": (S, 400_000, None, 1, 1, []),
-    # hosting (VIMORA's work only; domain / hosting fees are paid to the provider)
+    # hosting (VEMORA's work only; domain / hosting fees are paid to the provider)
     "domain-hosting": (F, 150_000, None, 1, 1, []),
     "corporate-email": (F, 200_000, None, 1, 1, []),
     "vps-deployment": (S, 400_000, None, 1, 1, []),

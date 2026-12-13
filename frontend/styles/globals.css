@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* VIMORA design tokens. Warm light is the default; [data-theme=dark] is a warm, soft night mode. */
+/* VEMORA design tokens. Warm light is the default; [data-theme=dark] is a warm, soft night mode. */
 @theme {
 
   /* semantic, theme-switched */
@@ -42,7 +42,7 @@
 }
 
 :root {
-  /* VIMORA warm light palette (reference: soft ivory, deep green-black ink, walnut brown accent) */
+  /* VEMORA warm light palette (reference: soft ivory, deep green-black ink, walnut brown accent) */
   --bg: #faf8f5;
   --surface: #ffffff;
   --raised: #f3eee7;
