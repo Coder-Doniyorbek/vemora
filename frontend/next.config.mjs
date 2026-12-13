@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
-const INTERNAL_API = process.env.INTERNAL_API_URL || "http://127.0.0.1:8000";
+// NEXT_PUBLIC_INTERNAL_API_URL wins when set: hosting panels such as ITC-HOST pass only NEXT_PUBLIC_*
+// variables into the image build, and rewrite destinations are fixed at build time.
+const INTERNAL_API = process.env.NEXT_PUBLIC_INTERNAL_API_URL || process.env.INTERNAL_API_URL || "http://127.0.0.1:8000";
 const isProd = process.env.NODE_ENV === "production";
 
 // CSP: no inline scripts from third parties, no framing, API calls only to self.

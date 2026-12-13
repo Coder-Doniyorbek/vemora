@@ -13,6 +13,9 @@ ENV NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL}
 # must be known at build time (it is the compose service name, reachable inside Docker).
 ARG INTERNAL_API_URL=http://backend-api:8000
 ENV INTERNAL_API_URL=${INTERNAL_API_URL}
+# Panels that only forward NEXT_PUBLIC_* build args set the backend address through this one instead.
+ARG NEXT_PUBLIC_INTERNAL_API_URL
+ENV NEXT_PUBLIC_INTERNAL_API_URL=${NEXT_PUBLIC_INTERNAL_API_URL}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
