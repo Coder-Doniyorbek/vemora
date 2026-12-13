@@ -31,6 +31,8 @@ services:
     healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 10 }
   backend-api:
     <<: *backend
+    # one worker is plenty locally; several workers on a small Docker VM starve each other and get recycled
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-server-header"]
     ports: ["127.0.0.1:8001:8000"]
   background-worker:
     <<: *backend

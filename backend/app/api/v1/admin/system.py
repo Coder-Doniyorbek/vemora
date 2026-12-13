@@ -7,7 +7,8 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import Date, cast, func, select
 from sqlalchemy.orm import Session as DB
 
-from app.ai.manager import spent_today
+from app.ai.manager import ai_available, spent_today
+from app.api.v1.admin.orders import NEEDS_ACTION
 from app.api.deps import Auth, RequestCtx, get_ctx, get_db, get_staff, require
 from app.core.config import settings
 from app.core.db import utcnow
@@ -40,6 +41,21 @@ def activity(after_id: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=50)
     return {"items": items, "latest_id": latest_id}
 
 
+def _unpriced_services(db: DB) -> int:
+    from app.catalog_prices import is_unpriced
+
+    rows = db.scalars(select(Service).where(Service.is_active.is_(True), Service.archived_at.is_(None))).all()
+    return sum(1 for s in rows if is_unpriced(s.pricing) and s.slug != "custom-task")
+
+
+def _orders_by_day(db: DB, days: int) -> list[dict]:
+    """New orders per calendar day (UTC) for the last `days` days, zero-filled."""
+    start = (utcnow() - timedelta(days=days - 1)).date()
+    rows = dict(db.execute(select(cast(Order.created_at, Date), func.count()).where(Order.created_at >= datetime.combine(start, datetime.min.time()).replace(tzinfo=utcnow().tzinfo),
+                                                                                    Order.status != S.DRAFT).group_by(cast(Order.created_at, Date))).all())
+    return [{"date": (start + timedelta(days=i)).isoformat(), "count": int(rows.get(start + timedelta(days=i), 0))} for i in range(days)]
+
+
 @router.get("/overview")
 def overview(db: DB = Depends(get_db), auth: Auth = Depends(get_staff)):
     """Real-time metrics from the database. No fabricated values."""
@@ -57,7 +73,13 @@ def overview(db: DB = Depends(get_db), auth: Auth = Depends(get_staff)):
         "ai_jobs_running": db.scalar(select(func.count()).select_from(AIExecution).where(AIExecution.status.in_([X.PENDING, X.PLANNING, X.RUNNING, X.VALIDATING]))) or 0,
         "ai_failures_7d": db.scalar(select(func.count()).select_from(AIExecution).where(AIExecution.status == X.FAILED, AIExecution.created_at >= utcnow() - timedelta(days=7))) or 0,
         "ai_spent_today_usd": f"{spent_today(db):.4f}",
-        "integrations": settings.integration_status(),
+        "integrations": {**settings.integration_status(), "ai": ai_available(db) or settings.integration_status()["ai"]},
+        "needs_action": count(Order.status.in_(NEEDS_ACTION)),
+        "local_open": count(Order.is_local.is_(True), Order.status.not_in([S.DELIVERED, S.CLOSED, S.CANCELLED, S.REFUNDED, S.DRAFT])),
+        "services_active": db.scalar(select(func.count()).select_from(Service).where(Service.is_active.is_(True), Service.archived_at.is_(None))) or 0,
+        "services_unpriced": _unpriced_services(db),
+        "contact_new_7d": db.scalar(select(func.count()).select_from(ContactRequest).where(ContactRequest.created_at >= utcnow() - timedelta(days=7))) or 0,
+        "orders_by_day": _orders_by_day(db, 14),
     }
     if auth.can("finance.view"):
         money: dict[str, dict] = {}
@@ -75,6 +97,19 @@ def overview(db: DB = Depends(get_db), auth: Auth = Depends(get_staff)):
     recent = db.execute(select(Order, User.email).join(User, User.id == Order.customer_id).order_by(Order.id.desc()).limit(8)).all()
     out["recent_orders"] = [{"id": o.id, "order_number": o.order_number, "title": o.title, "status": o.status, "customer_email": e, "created_at": iso(o.created_at), "total_minor": o.total_minor, "currency": o.currency} for o, e in recent]
     return out
+
+
+@router.get("/badges")
+def badges(db: DB = Depends(get_db), auth: Auth = Depends(get_staff)):
+    """Small counters for the admin menu (cheap, polled)."""
+    count = lambda *conds: db.scalar(select(func.count()).select_from(Order).where(*conds)) or 0  # noqa: E731
+    return {
+        "orders": count(Order.status.in_(NEEDS_ACTION)),
+        "local": count(Order.is_local.is_(True), Order.status.in_([S.SUBMITTED, S.UNDER_REVIEW])),
+        "ai": db.scalar(select(func.count()).select_from(AIExecution).where(AIExecution.status == X.REVIEW_REQUIRED)) or 0,
+        "inbox": db.scalar(select(func.count()).select_from(ContactRequest).where(ContactRequest.handled_at.is_(None))) or 0,
+        "unpriced": _unpriced_services(db),
+    }
 
 
 @router.get("/analytics")
@@ -256,11 +291,21 @@ def contact_requests(db: DB = Depends(get_db), auth: Auth = Depends(require("ord
 
 
 @router.post("/contact-requests/{cid}/handled")
-def contact_handled(cid: int, db: DB = Depends(get_db), auth: Auth = Depends(require("orders.view"))):
+def contact_handled(cid: int, db: DB = Depends(get_db), auth: Auth = Depends(require("orders.message"))):
     c = db.get(ContactRequest, cid)
     if c is None:
         raise NotFound("Not found")
     c.handled_at = utcnow()
+    db.commit()
+    return {"status": "ok"}
+
+
+@router.post("/contact-requests/{cid}/reopen")
+def contact_reopen(cid: int, db: DB = Depends(get_db), auth: Auth = Depends(require("orders.message"))):
+    c = db.get(ContactRequest, cid)
+    if c is None:
+        raise NotFound("Not found")
+    c.handled_at = None
     db.commit()
     return {"status": "ok"}
 
@@ -273,7 +318,8 @@ def reviews(db: DB = Depends(get_db), auth: Auth = Depends(require("orders.view"
 
 @router.get("/audit-logs")
 def audit_logs(action: str | None = Query(None, max_length=80), actor_id: int | None = None, entity_type: str | None = Query(None, max_length=60), entity_id: str | None = Query(None, max_length=60),
-               page: int = Query(1, ge=1), db: DB = Depends(get_db), auth: Auth = Depends(require("audit.view"))):
+               page: int = Query(1, ge=1), page_size: int = Query(50, ge=5, le=100), success: bool | None = None,
+               db: DB = Depends(get_db), auth: Auth = Depends(require("audit.view"))):
     q = select(AuditLog)
     if action:
         q = q.where(AuditLog.action.ilike(f"{action}%"))
@@ -283,9 +329,14 @@ def audit_logs(action: str | None = Query(None, max_length=80), actor_id: int | 
         q = q.where(AuditLog.entity_type == entity_type)
     if entity_id:
         q = q.where(AuditLog.entity_id == entity_id)
-    rows = db.scalars(q.order_by(AuditLog.id.desc()).offset((page - 1) * 50).limit(50))
-    return {"items": [{"id": a.id, "action": a.action, "actor_id": a.actor_id, "actor_type": a.actor_type, "entity_type": a.entity_type, "entity_id": a.entity_id,
-                       "ip": a.ip_address, "success": a.success, "data": a.data, "created_at": iso(a.created_at)} for a in rows], "page": page}
+    if success is not None:
+        q = q.where(AuditLog.success.is_(success))
+    total = db.scalar(select(func.count()).select_from(q.subquery())) or 0
+    rows = db.scalars(q.order_by(AuditLog.id.desc()).offset((page - 1) * page_size).limit(page_size)).all()
+    emails = dict(db.execute(select(User.id, User.email).where(User.id.in_({a.actor_id for a in rows if a.actor_id}))).all()) if rows else {}
+    return {"items": [{"id": a.id, "action": a.action, "actor_id": a.actor_id, "actor_type": a.actor_type, "actor_email": emails.get(a.actor_id), "entity_type": a.entity_type,
+                       "entity_id": a.entity_id, "ip": a.ip_address, "success": a.success, "data": a.data, "created_at": iso(a.created_at)} for a in rows],
+            "page": page, "page_size": page_size, "total": total}
 
 
 @router.get("/health")

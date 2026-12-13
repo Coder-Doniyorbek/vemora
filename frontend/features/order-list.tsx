@@ -10,13 +10,13 @@ import type { OrderSummary } from "@/types/api";
 export function OrderRows({ items, base = "/dashboard/orders", staff }: { items: OrderSummary[]; base?: string; staff?: boolean }) {
   const { locale, t } = useI18n();
   return (
-    <ul className="divide-y divide-border rounded-[10px] border border-border">
+    <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-surface shadow-[var(--shadow-soft)]">
       {items.map((o) => (
         <li key={o.id}>
-          <Link href={`${base}/${o.id}`} className="grid gap-3 px-5 py-4 transition-colors hover:bg-surface md:grid-cols-[1fr_200px_160px] md:items-center">
+          <Link href={`${base}/${o.id}`} className="grid gap-3 px-5 py-4 transition-colors hover:bg-raised/40 md:grid-cols-[1fr_200px_160px] md:items-center">
             <div className="min-w-0">
-              <p className="text-[12.5px] tabular-nums text-muted">#{o.order_number} · {date(o.created_at, locale)}{staff && o.customer_email ? ` · ${o.customer_email}` : ""}</p>
-              <p className="mt-0.5 truncate font-medium">{o.title}</p>
+              <p className="truncate font-medium">{o.title}</p>
+              <p className="mt-0.5 truncate text-[12.5px] tabular-nums text-muted">#{o.order_number} · {date(o.created_at, locale)}{staff && o.customer_email ? ` · ${o.customer_email}` : ""}</p>
               {o.service_name && <p className="truncate text-[13px] text-muted">{o.service_name}</p>}
               {o.is_local && o.handover_method && (
                 <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-tint-0 px-2.5 py-0.5 text-[12px] font-medium text-accent">

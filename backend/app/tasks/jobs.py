@@ -45,7 +45,7 @@ def sweep_notifications() -> int:
     return len(ids)
 
 
-@celery.task(name="app.tasks.jobs.run_ai_execution", acks_late=True)
+@celery.task(name="app.tasks.jobs.run_ai_execution", acks_late=True, time_limit=3600, soft_time_limit=3540)
 def run_ai_execution(execution_id: int) -> str:
     from app.ai.pipeline import run
 
@@ -60,9 +60,9 @@ def recover_stuck_ai() -> int:
 
     n = 0
     with SessionLocal() as db:
-        stuck = db.scalars(select(AIExecution).where(AIExecution.status.in_([X.PLANNING, X.RUNNING, X.VALIDATING]), AIExecution.updated_at < utcnow() - timedelta(minutes=30))).all()
+        stuck = db.scalars(select(AIExecution).where(AIExecution.status.in_([X.PLANNING, X.RUNNING, X.VALIDATING]), AIExecution.updated_at < utcnow() - timedelta(minutes=65))).all()
         for ex in stuck:
-            _fallback(db, ex, db.get(Order, ex.order_id), "WORKER", "Execution did not finish within 30 minutes")
+            _fallback(db, ex, db.get(Order, ex.order_id), "WORKER", "Execution did not finish within 65 minutes")
             n += 1
         pending = db.scalars(select(AIExecution.id).where(AIExecution.status == X.PENDING, AIExecution.created_at < utcnow() - timedelta(minutes=5))).all()
     for eid in pending:

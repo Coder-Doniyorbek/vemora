@@ -154,19 +154,34 @@ def confirm_payment(
     if order.status == S.DEPOSIT_PENDING:
         order_state.transition(db, order, S.PAID if fully_paid else S.PARTIALLY_PAID, actor_type=A.PAYMENT, data={"payment_id": p.id})
         order_state.transition(db, order, S.QUEUED, actor_type=A.SYSTEM, message="Payment verified; queued for execution")
+        from app.ai.automation import maybe_auto_start
+
+        maybe_auto_start(db, order)
         notify_admins(db, "payment.deposit_received", key_suffix=str(p.id), title="DEPOSIT RECEIVED",
                       lines=[("Order", f"#{order.order_number}"), ("Amount", format_money(amount_minor, p.currency)), ("Provider", p.provider)], order=order)
     elif order.status == S.PARTIALLY_PAID and fully_paid:
         order_state.add_event(db, order, "BALANCE_PAID_EARLY", actor_type=A.PAYMENT, data={"payment_id": p.id})
     elif order.status == S.FINAL_PAYMENT_PENDING and fully_paid:
         order_state.transition(db, order, S.READY_FOR_DELIVERY, actor_type=A.PAYMENT, data={"payment_id": p.id})
+        from app.ai.automation import release_if_auto
+
+        release_if_auto(db, order)
         notify_admins(db, "payment.final_received", key_suffix=str(p.id), title="FINAL PAYMENT RECEIVED",
                       lines=[("Order", f"#{order.order_number}"), ("Amount", format_money(amount_minor, p.currency))], order=order)
     elif order.status in (S.CANCELLED,):
         # Money arrived for a cancelled order: keep the record and route to refund handling.
         order_state.transition(db, order, S.REFUND_PENDING, actor_type=A.SYSTEM, message="Payment received after cancellation", customer_visible=False)
     else:
+        # Money arrived while no payment was due (e.g. a second checkout paid in parallel): keep it and let a person sort it out.
         order_state.add_event(db, order, "PAYMENT_RECEIVED", actor_type=A.PAYMENT, data={"payment_id": p.id})
+        notify_admins(db, "payment.unexpected", key_suffix=str(p.id), title="UNEXPECTED PAYMENT",
+                      lines=[("Order", f"#{order.order_number}"), ("Status", str(order.status)), ("Amount", format_money(amount_minor, p.currency)),
+                             ("Provider", p.provider)], order=order)
+
+    # Other checkouts for this order that were never started are now stale (their amount may no longer be due).
+    for other in db.scalars(select(Payment).where(Payment.order_id == order.id, Payment.id != p.id, Payment.status == PaymentStatus.PENDING,
+                                                  Payment.provider_transaction_id.is_(None))):
+        cancel_payment(db, other, f"Superseded by payment {p.reference}")
 
     customer = db.get(User, order.customer_id)
     notify_customer(db, customer, "payment.confirmed", key_suffix=str(p.id), title_key="n.payment.confirmed.title", body_key="n.payment.confirmed.body",
@@ -215,6 +230,10 @@ def reverse_succeeded_payment(db: DB, p: Payment, reason: str, *, state: dict | 
     order.payment_status = "REFUNDED" if order.refunded_minor >= order.paid_minor else "PARTIALLY_REFUNDED"
     order_state.add_event(db, order, "PAYMENT_REVERSED", actor_type=A.PAYMENT, customer_visible=True, data={"payment_id": p.id})
     audit(db, "payment.reversed", actor_type=A.PAYMENT, entity_type="payment", entity_id=p.id, data={"reason": reason})
+    # The money is gone but the order may still be in work: a person must decide (pause, cancel, ask the customer).
+    notify_admins(db, "payment.reversed", key_suffix=str(p.id), title="PAYMENT REVERSED BY PROVIDER",
+                  lines=[("Order", f"#{order.order_number}"), ("Status", str(order.status)), ("Amount", format_money(p.amount_minor, p.currency)),
+                         ("Provider", p.provider), ("Reason", reason[:120])], order=order)
 
 
 def record_manual_payment(db: DB, order: Order, admin: User, *, amount_minor: int, reference: str, note: str, ip: str | None) -> Payment:

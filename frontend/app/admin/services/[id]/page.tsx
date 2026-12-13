@@ -18,14 +18,14 @@ type RF = { key: string; label: Translatable; type: "text" | "textarea" | "numbe
 type Addon = { key: string; label: Translatable; price_minor: number };
 type Svc = {
   slug: string; category_id: number; name: Translatable; short_description: Translatable; description: Translatable; icon: string; image_attachment_id: number | null; estimated_delivery: Translatable;
-  estimated_hours: number | null; required_fields: RF[]; allows_attachments: boolean; examples: unknown[]; is_active: boolean; is_featured: boolean; ai_eligible: boolean; ai_capability: string | null;
+  estimated_hours: number | null; required_fields: RF[]; allows_attachments: boolean; examples: unknown[]; is_active: boolean; is_featured: boolean; ai_eligible: boolean; ai_capability: string | null; ai_auto_deliver?: boolean;
   revision_limit: number; sort_order: number; service_mode: "ONLINE" | "REMOTE" | "LOCAL" | "FUTURE" | "DISABLED" | null; service_area_id: number | null; requires_file: boolean;
   pricing: { pricing_type: string; currency: string; base_price_minor: number; unit_label: Translatable; min_quantity: number; max_quantity: number; tiers: { min_qty: number; unit_price_minor: number }[]; addons: Addon[]; deposit_type: string; deposit_value: number };
 };
 
 const blank = (): Svc => ({
   slug: "", category_id: 0, name: emptyT(), short_description: emptyT(), description: emptyT(), icon: "sparkles", image_attachment_id: null, estimated_delivery: emptyT(), estimated_hours: null,
-  required_fields: [], allows_attachments: true, examples: [], is_active: false, is_featured: false, ai_eligible: false, ai_capability: null, revision_limit: 2, sort_order: 0,
+  required_fields: [], allows_attachments: true, examples: [], is_active: false, is_featured: false, ai_eligible: false, ai_capability: null, ai_auto_deliver: false, revision_limit: 2, sort_order: 0,
   service_mode: "ONLINE", service_area_id: null, requires_file: false,
   pricing: { pricing_type: "CUSTOM_QUOTE", currency: "UZS", base_price_minor: 0, unit_label: emptyT(), min_quantity: 1, max_quantity: 1000, tiers: [], addons: [], deposit_type: "PERCENT", deposit_value: 30 },
 });
@@ -171,6 +171,7 @@ export default function ServiceEditor() {
             <Switch label={t.admin.allowAttachments} checked={s.allows_attachments} onCheckedChange={(v) => setS({ ...s, allows_attachments: v })} />
             <Switch label={t.admin.aiEligible} checked={s.ai_eligible} onCheckedChange={(v) => setS({ ...s, ai_eligible: v, ai_capability: v ? s.ai_capability ?? Object.keys(caps.data?.capabilities ?? {})[0] ?? null : s.ai_capability })} />
             {s.ai_eligible && <Field label={t.admin.capability} className="mt-2">{(fid) => <Select id={fid} value={s.ai_capability ?? ""} onChange={(e) => setS({ ...s, ai_capability: e.target.value })}>{Object.entries(caps.data?.capabilities ?? {}).map(([k, d]) => <option key={k} value={k}>{k} — {d}</option>)}</Select>}</Field>}
+            {s.ai_eligible && <div className="mt-2"><Switch label={t.ad.ai.auto.perService} checked={!!s.ai_auto_deliver} onCheckedChange={(v) => setS({ ...s, ai_auto_deliver: v })} /></div>}
           </Panel>
           <Panel title={t.admin.requiredFields}>
             <div className="space-y-3">

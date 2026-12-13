@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, File, Query, UploadFile
+from pydantic import Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DB
 
@@ -12,7 +15,7 @@ from app.core.errors import AppError, Conflict, NotFound
 from app.models import Order, PromoCode, PromoCodeUsage, Service, ServiceArea, ServiceCategory, ServicePricing, User
 from app.models.enums import ActorType as A
 from app.models.enums import AttachmentPurpose, PricingType
-from app.schemas.inputs import CategoryIn, PromoIn, ServiceAreaIn, ServiceIn
+from app.schemas.inputs import Strict, CategoryIn, PromoIn, ServiceAreaIn, ServiceIn
 from app.schemas.serializers import area_admin, category_out, iso, service_out
 from app.services.audit import audit
 from app.services.files import store_upload
@@ -72,7 +75,9 @@ def services(include_archived: bool = False, q: str | None = Query(None, max_len
         stmt = stmt.where(Service.slug.ilike(f"%{q}%"))
     rows = db.scalars(stmt.order_by(Service.category_id, Service.sort_order, Service.id)).unique().all()
     counts = dict(db.execute(select(Order.service_id, func.count()).group_by(Order.service_id)).all())
-    return {"items": [{**service_out(s, full=True), "order_count": counts.get(s.id, 0)} for s in rows], "capabilities": {k: c.description for k, c in CAPABILITIES.items()}}
+    base = settings.API_URL.rstrip("/")
+    img = lambda s: f"{base}/api/v1/public-files/{s.image_attachment_id}" if s.image_attachment_id else None  # noqa: E731
+    return {"items": [{**service_out(s, full=True, image_url=img(s)), "order_count": counts.get(s.id, 0)} for s in rows], "capabilities": {k: c.description for k, c in CAPABILITIES.items()}}
 
 
 @router.get("/services/{sid}")
@@ -122,6 +127,7 @@ def _apply(s: Service, body: ServiceIn) -> None:
     s.required_fields = [f.model_dump() for f in body.required_fields]
     s.allows_attachments, s.examples, s.is_active, s.is_featured = body.allows_attachments, body.examples, body.is_active, body.is_featured
     s.ai_eligible, s.ai_capability, s.revision_limit, s.sort_order = body.ai_eligible, body.ai_capability, body.revision_limit, body.sort_order
+    s.ai_auto_deliver = body.ai_auto_deliver
     if s.pricing is None:
         s.pricing = ServicePricing(pricing_type=pr.pricing_type)
     p = s.pricing
@@ -164,6 +170,8 @@ def update_service(sid: int, body: ServiceIn, db: DB = Depends(get_db), auth: Au
     _apply_mode(db, s, body)
     if was_disabled and s.service_mode != "DISABLED":
         s.archived_at = None  # restored from the archive by changing its type
+    if s.archived_at is not None:
+        s.is_active = False  # an archived service is never orderable; restore it first
     audit(db, "service.updated", actor_id=auth.user.id, actor_type=A.ADMIN, entity_type="service", entity_id=s.id,
           data={"before": before, "after": {"price": s.pricing.base_price_minor, "type": s.pricing.pricing_type, "active": s.is_active, "mode": s.service_mode}})
     db.commit()
@@ -187,6 +195,8 @@ def restore_service(sid: int, db: DB = Depends(get_db), auth: Auth = Depends(req
     s = db.get(Service, sid)
     if s is None:
         raise NotFound("Service not found")
+    if s.service_mode == "DISABLED":
+        raise Conflict("Change the service type from DISABLED to restore it", code="INVALID_STATE")  # same rule as bulk restore
     s.archived_at = None
     audit(db, "service.restored", actor_id=auth.user.id, actor_type=A.ADMIN, entity_type="service", entity_id=s.id)
     db.commit()
@@ -204,6 +214,67 @@ def delete_service(sid: int, db: DB = Depends(get_db), auth: Auth = Depends(requ
     audit(db, "service.deleted", actor_id=auth.user.id, actor_type=A.ADMIN, entity_type="service", entity_id=sid)
     db.commit()
     return {"status": "deleted"}
+
+
+class BulkIn(Strict):
+    ids: list[int] = Field(min_length=1, max_length=500)
+    action: Literal["activate", "deactivate", "feature", "unfeature", "archive", "restore", "move", "price_percent"]
+    category_id: int | None = None
+    percent: int | None = Field(None, ge=-90, le=500)
+
+
+def _round_price(minor: int, currency: str) -> int:
+    if currency == "UZS":
+        step = 100_000 if minor >= 1_000_000 else 10_000  # 1 000 so'm, or 100 so'm for small unit prices
+    else:
+        step = 100 if minor >= 1_000 else 10
+    return max(step, int(round(minor / step)) * step)
+
+
+@router.post("/services/bulk")
+def bulk_services(body: BulkIn, db: DB = Depends(get_db), auth: Auth = Depends(require("services.manage"))):
+    """Apply one change to many services at once. Services the change cannot apply to are skipped and counted."""
+    if body.action == "move" and (body.category_id is None or db.get(ServiceCategory, body.category_id) is None):
+        raise NotFound("Category not found")
+    if body.action == "price_percent" and not body.percent:
+        raise AppError("Give a non-zero percent", code="INVALID_PRICING")
+    done = skipped = 0
+    for s in db.scalars(select(Service).where(Service.id.in_(body.ids))).unique().all():
+        ok = True
+        if body.action == "activate":
+            area = s.service_area
+            ok = s.archived_at is None and (s.service_mode or "ONLINE") in ("ONLINE", "LOCAL", "HYBRID") and not (
+                s.service_mode == "LOCAL" and not (area and area.is_active and area.local_services_enabled))
+            if ok:
+                s.is_active = True
+        elif body.action == "deactivate":
+            s.is_active = False
+        elif body.action in ("feature", "unfeature"):
+            s.is_featured = body.action == "feature"
+        elif body.action == "archive":
+            s.archived_at, s.is_active = s.archived_at or utcnow(), False
+        elif body.action == "restore":
+            ok = s.archived_at is not None and s.service_mode != "DISABLED"
+            if ok:
+                s.archived_at = None
+        elif body.action == "move":
+            s.category_id = body.category_id
+        elif body.action == "price_percent":
+            p = s.pricing
+            ok = p is not None and p.pricing_type != PricingType.CUSTOM_QUOTE and p.base_price_minor > 0
+            if ok:
+                k = 1 + (body.percent or 0) / 100
+                p.base_price_minor = _round_price(int(p.base_price_minor * k), p.currency)
+                if p.tiers:
+                    p.tiers = [{**t, "unit_price_minor": _round_price(int(t.get("unit_price_minor", 0) * k), p.currency)} if t.get("unit_price_minor") else t for t in p.tiers]
+        if ok:
+            done += 1
+        else:
+            skipped += 1
+    audit(db, "service.bulk_updated", actor_id=auth.user.id, actor_type=A.ADMIN, entity_type="service", entity_id=None,
+          data={"action": body.action, "ids": body.ids[:100], "count": done, "skipped": skipped, "category_id": body.category_id, "percent": body.percent})
+    db.commit()
+    return {"updated": done, "skipped": skipped}
 
 
 @router.post("/images", status_code=201)

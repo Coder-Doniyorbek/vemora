@@ -153,6 +153,12 @@ class AssistIn(Strict):
     area: str | None = Field(None, max_length=80)
 
 
+class SupportIn(Strict):
+    message: str = Field(min_length=1, max_length=2000)
+    history: list[dict] = Field(default_factory=list, max_length=16)
+    language: Lang = "uz"
+
+
 class ContactIn(Strict):
     name: str = Field(min_length=1, max_length=200)
     email: EmailStr
@@ -286,6 +292,7 @@ class ServiceIn(Strict):
     is_featured: bool = False
     ai_eligible: bool = False
     ai_capability: str | None = Field(None, max_length=60)
+    ai_auto_deliver: bool = False
     revision_limit: int = Field(2, ge=0, le=20)
     sort_order: int = 0
     pricing: PricingIn
@@ -319,11 +326,11 @@ class AIProviderIn(Strict):
 
 class AIModelIn(Strict):
     provider_id: int
-    purpose: Literal["default", "router", "planner", "executor", "validator", "assistant"]
+    purpose: Literal["default", "router", "planner", "executor", "validator", "assistant", "support", "transcription"]
     model_identifier: str = Field(min_length=1, max_length=120)
     input_cost_per_mtok: float = Field(0, ge=0, le=10000)
     output_cost_per_mtok: float = Field(0, ge=0, le=10000)
-    max_tokens: int = Field(4096, ge=64, le=64000)
+    max_tokens: int = Field(16000, ge=64, le=128000)
     temperature: float = Field(0.2, ge=0, le=1)
     is_active: bool = True
 

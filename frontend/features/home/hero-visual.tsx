@@ -3,6 +3,7 @@
 import { Check, FileCode2, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Dict } from "@/lib/i18n";
+import { DeviceHero, type HeroDevice } from "@/features/home/hero-devices";
 import { cn } from "@/lib/format";
 
 const STEP_MS = 1700;
@@ -13,7 +14,12 @@ const LAST = 5;
  * the progress bar fills, the status chip changes, a message and the checked files appear.
  * It floats gently; with reduced motion it shows one still frame.
  */
-export function HeroVisual({ t }: { t: Dict }) {
+export function HeroVisual({ t, device = "laptop" }: { t: Dict; device?: HeroDevice }) {
+  if (device !== "phone") return <DeviceHero t={t} variant={device} />;
+  return <PhoneHero t={t} />;
+}
+
+function PhoneHero({ t }: { t: Dict }) {
   const stages = t.stage;
   const [step, setStep] = useState(3);
   const [still, setStill] = useState(false);

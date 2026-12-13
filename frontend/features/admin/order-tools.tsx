@@ -11,6 +11,7 @@ import { api, errorMessage } from "@/lib/api";
 import { pctOf } from "@/lib/money";
 import { useI18n } from "@/lib/i18n/client";
 import type { OrderDetail } from "@/types/api";
+import { PrettySelect } from "@/components/ui/pretty-select";
 import { MoneyInput } from "./money-input";
 
 type Line = { description: string; quantity: number; unit_price_minor: number };
@@ -85,10 +86,8 @@ export function StatusChanger({ order, onDone }: { order: OrderDetail; onDone: (
   };
   return (
     <div className="space-y-3">
-      <Select value={to} onChange={(e) => setTo(e.target.value)} aria-label={t.admin.changeStatus}>
-        <option value="">{t.admin.changeStatus}</option>
-        {options.map((s) => <option key={s} value={s}>{st[s] ?? s} ({s})</option>)}
-      </Select>
+      <PrettySelect value={to} onValueChange={setTo} aria-label={t.admin.changeStatus} placeholder={t.admin.changeStatus}
+        options={options.map((s) => ({ value: s, label: st[s] ?? s }))} />
       {to && (
         <>
           <Textarea value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={t.admin.reason} rows={2} />
@@ -174,8 +173,10 @@ export function NotesEditor({ order, onDone }: { order: OrderDetail; onDone: () 
   return (
     <Panel title={t.admin.adminNotes}>
       <div className="space-y-3">
-        <Textarea value={admin} onChange={(e) => setAdmin(e.target.value)} aria-label={t.admin.adminNotes} rows={3} />
-        <Field label={t.admin.customerNotes}>{(id) => <Textarea id={id} value={cust} onChange={(e) => setCust(e.target.value)} rows={2} />}</Field>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Field label={t.ad.od.privateNote} hint={t.ad.od.privateHint}>{(id) => <Textarea id={id} value={admin} onChange={(e) => setAdmin(e.target.value)} rows={3} />}</Field>
+          <Field label={t.admin.customerNotes} hint={t.ad.od.publicHint}>{(id) => <Textarea id={id} value={cust} onChange={(e) => setCust(e.target.value)} rows={3} />}</Field>
+        </div>
         <Button size="sm" variant="outline" onClick={async () => { try { await api(`/admin/orders/${order.id}`, { method: "PATCH", body: { admin_notes: admin, customer_notes: cust } }); toast.success(t.common.saved); onDone(); } catch (e) { toast.error(errorMessage(e, t)); } }}>{t.common.save}</Button>
       </div>
     </Panel>

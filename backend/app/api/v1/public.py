@@ -16,7 +16,7 @@ from app.core.i18n import pick
 from app.models import Attachment, ContactRequest, FAQItem, Order, Service, ServiceArea, ServiceCategory, StaticPage, User
 from app.models.enums import OrderStatus as S
 from app.payments.providers import adapters
-from app.schemas.inputs import AssistIn, ContactIn, PriceQuoteIn
+from app.schemas.inputs import AssistIn, ContactIn, PriceQuoteIn, SupportIn
 from app.schemas.serializers import area_public, category_out, service_out
 from app.security.rate_limit import enforce
 from app.services.local import local_available_in
@@ -234,6 +234,17 @@ def contact(body: ContactIn, db: DB = Depends(get_db), ctx: RequestCtx = Depends
     notify_admins(db, "message.received", key_suffix=f"contact:{c.id}", title="NEW CONTACT MESSAGE", lines=[("Subject", body.subject[:80]), ("From", body.name[:60])])
     db.commit()
     return {"status": "received"}
+
+
+@router.post("/support/chat")
+def support_chat(body: SupportIn, db: DB = Depends(get_db), auth: Auth | None = Depends(get_optional_auth), ctx: RequestCtx = Depends(get_ctx)):
+    """Contact-page AI helper: answers questions about the platform only."""
+    from app.ai.support import support_answer
+
+    limit = int(get_setting(db, "ai.support_daily_limit_per_ip") or 40)
+    enforce(f"support-ip:{ctx.ip}", limit * (2 if auth else 1), 86400, message="Daily limit for the AI helper reached. Please write to the team instead.")
+    enforce(f"support-burst:{ctx.ip}", 8, 60)
+    return support_answer(db, message=body.message, history=body.history, lang=body.language, user_id=auth.user.id if auth else None)
 
 
 @router.post("/ai/assist")

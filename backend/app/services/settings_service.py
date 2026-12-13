@@ -33,15 +33,21 @@ DEFAULTS: dict[str, Any] = {
     "notifications.telegram_admin_events": [
         "order.created", "custom_request.created", "quotation.accepted", "payment.deposit_received", "payment.failed",
         "ai.started", "ai.completed", "ai.failed", "review.required", "message.received", "revision.requested",
-        "payment.final_received", "order.cancelled",
+        "payment.final_received", "order.cancelled", "payment.reversed", "payment.unexpected",
     ],
     "ai.enabled": False,
     "ai.daily_budget_usd": env.AI_DAILY_BUDGET,
     "ai.per_execution_budget_usd": "1.00",
     "ai.max_retries": 2,
     "ai.max_executions_per_day": 50,
+    "ai.auto_start": True,  # start the AI as soon as an AI-eligible order is paid/queued
+    "ai.auto_start_custom": True,  # ...also custom orders without a catalog service
+    "ai.delivery_mode": "REVIEW",  # REVIEW | AUTO | PER_SERVICE
+    "ai.self_fix_rounds": 1,  # AI corrects its own result after a failed quality check
     "ai.assistant_enabled": True,
     "ai.assistant_daily_limit_per_ip": 20,
+    "ai.support_enabled": True,
+    "ai.support_daily_limit_per_ip": 40,
     "payments.manual_enabled": env.MANUAL_PAYMENTS_ENABLED,
     "payments.manual_instructions": {"uz": "", "en": "", "ru": ""},
     "payments.disabled_providers": [],
@@ -54,7 +60,7 @@ PUBLIC_KEYS = {
     "platform.name", "platform.tagline", "platform.logo_attachment_id", "platform.brand_accent", "platform.default_language",
     "platform.currencies", "platform.default_currency", "platform.timezone", "platform.maintenance_mode",
     "platform.maintenance_message", "platform.contact_email", "platform.contact_telegram", "auth.registration_enabled",
-    "uploads.max_mb", "ai.assistant_enabled", "payments.manual_enabled",
+    "uploads.max_mb", "ai.assistant_enabled", "ai.support_enabled", "payments.manual_enabled",
 }
 
 
@@ -97,6 +103,10 @@ def _validate(key: str, value: Any) -> Any:
         raise AppError("Currencies must be a non-empty subset of UZS, USD", code="INVALID_SETTING")
     if key == "orders.release_policy" and value not in ("AFTER_FULL_PAYMENT", "ON_APPROVAL"):
         raise AppError("Invalid release policy", code="INVALID_SETTING")
+    if key == "ai.delivery_mode" and value not in ("REVIEW", "AUTO", "PER_SERVICE"):
+        raise AppError("Invalid AI delivery mode", code="INVALID_SETTING")
+    if key == "ai.self_fix_rounds" and (isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 3):
+        raise AppError("ai.self_fix_rounds must be between 0 and 3", code="INVALID_SETTING")
     if key in ("ai.daily_budget_usd", "ai.per_execution_budget_usd"):
         from decimal import Decimal, InvalidOperation
 

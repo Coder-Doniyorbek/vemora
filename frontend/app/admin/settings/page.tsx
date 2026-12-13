@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
-import { ErrorState, LoadingRows, Notice, PageHeader, Panel, Switch } from "@/components/ui/misc";
+import { Bell, Building2, Cog, CreditCard, Plug, Save } from "lucide-react";
+import { AdminHeader, Card, Pill } from "@/components/admin/kit";
+import { ErrorState, LoadingRows, Notice, Switch } from "@/components/ui/misc";
 import { TInput, emptyT } from "@/features/admin/translatable";
 import { useMe } from "@/hooks/queries";
 import { api, errorMessage } from "@/lib/api";
@@ -34,51 +36,53 @@ export default function Settings() {
   }
   const test = async (path: string) => { try { const r = await api<{ ok: boolean; error?: string; result?: string }>(path, { method: "POST" }); r.ok ? toast.success("OK") : toast.error(r.error ?? r.result ?? "Failed"); } catch (e) { toast.error(errorMessage(e, t)); } };
   const events = (v["notifications.telegram_admin_events"] as string[]) ?? [];
+  const S = t.ad.st;
   return (
     <>
-      <PageHeader title={t.admin.settings} actions={<Button onClick={save} disabled={!dirty.size}>{t.common.save}{dirty.size ? ` (${dirty.size})` : ""}</Button>} />
+      <AdminHeader icon={<Cog />} title={t.admin.settings} sub={t.ad.st.sub} actions={<Button onClick={save} disabled={!dirty.size}><Save className="h-4 w-4" aria-hidden />{t.common.save}{dirty.size ? ` (${dirty.size})` : ""}</Button>} />
       {q.data.production_problems.length > 0 && <div className="mb-6"><Notice tone="warn"><p className="font-medium">{t.admin.productionProblems}</p><ul className="mt-1 list-disc pl-5">{q.data.production_problems.map((p) => <li key={p}>{p}</li>)}</ul></Notice></div>}
-      <div className="grid gap-6 xl:grid-cols-2">
-        <Panel title={t.admin.platform}>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Card title={t.admin.platform} icon={<Building2 />}>
           <div className="space-y-4">
             <Field label={t.admin.name}>{(id) => <Input id={id} value={s("platform.name")} onChange={(e) => set("platform.name", e.target.value)} />}</Field>
-            <TInput label="Tagline" value={tr("platform.tagline")} onChange={(x) => set("platform.tagline", x)} />
+            <TInput label={S.tagline} value={tr("platform.tagline")} onChange={(x) => set("platform.tagline", x)} />
             <div className="grid gap-3 sm:grid-cols-3">
-              <Field label={t.dash.language}>{(id) => <Select id={id} value={s("platform.default_language")} onChange={(e) => set("platform.default_language", e.target.value)}><option>uz</option><option>en</option><option>ru</option></Select>}</Field>
+              <Field label={t.dash.language}>{(id) => <Select id={id} value={s("platform.default_language")} onChange={(e) => set("platform.default_language", e.target.value)}><option value="uz">O'zbekcha</option><option value="en">English</option><option value="ru">Русский</option></Select>}</Field>
               <Field label={t.admin.currency}>{(id) => <Select id={id} value={s("platform.default_currency")} onChange={(e) => set("platform.default_currency", e.target.value)}><option>UZS</option><option>USD</option></Select>}</Field>
               <Field label={t.dash.timezone}>{(id) => <Input id={id} value={s("platform.timezone")} onChange={(e) => set("platform.timezone", e.target.value)} />}</Field>
-              <Field label="Contact email">{(id) => <Input id={id} type="email" value={s("platform.contact_email")} onChange={(e) => set("platform.contact_email", e.target.value)} />}</Field>
-              <Field label="Contact Telegram">{(id) => <Input id={id} value={s("platform.contact_telegram")} onChange={(e) => set("platform.contact_telegram", e.target.value)} />}</Field>
-              <Field label="Upload limit (MB)">{(id) => <Input id={id} type="number" min={1} value={s("uploads.max_mb")} onChange={(e) => set("uploads.max_mb", Number(e.target.value))} />}</Field>
+              <Field label={S.contactEmail}>{(id) => <Input id={id} type="email" value={s("platform.contact_email")} onChange={(e) => set("platform.contact_email", e.target.value)} />}</Field>
+              <Field label={S.contactTelegram}>{(id) => <Input id={id} value={s("platform.contact_telegram")} onChange={(e) => set("platform.contact_telegram", e.target.value)} />}</Field>
+              <Field label={S.uploadMb}>{(id) => <Input id={id} type="number" min={1} value={s("uploads.max_mb")} onChange={(e) => set("uploads.max_mb", Number(e.target.value))} />}</Field>
             </div>
-            <Field label="File retention (days)">{(id) => <Input id={id} type="number" min={1} value={s("files.retention_days")} onChange={(e) => set("files.retention_days", Number(e.target.value))} />}</Field>
+            <Field label={S.retention}>{(id) => <Input id={id} type="number" min={1} value={s("files.retention_days")} onChange={(e) => set("files.retention_days", Number(e.target.value))} />}</Field>
             <Switch label={t.admin.registration} checked={b("auth.registration_enabled")} onCheckedChange={(x) => set("auth.registration_enabled", x)} />
             <Switch label={t.admin.maintenanceMode} checked={b("platform.maintenance_mode")} onCheckedChange={(x) => set("platform.maintenance_mode", x)} />
             {b("platform.maintenance_mode") && <TInput label={t.pages.maintenance} value={tr("platform.maintenance_message")} onChange={(x) => set("platform.maintenance_message", x)} />}
           </div>
-        </Panel>
-        <div className="space-y-6">
-          <Panel title={t.admin.payment}>
+        </Card>
+        <div className="space-y-4">
+          <Card title={t.admin.payment} icon={<CreditCard />}>
             <Field label={t.admin.releasePolicy}>{(id) => <Select id={id} value={s("orders.release_policy")} onChange={(e) => set("orders.release_policy", e.target.value)}><option value="AFTER_FULL_PAYMENT">{t.admin.afterFull}</option><option value="ON_APPROVAL">{t.admin.onApproval}</option></Select>}</Field>
-            <Field label="Auto-close after delivery (days)" className="mt-3">{(id) => <Input id={id} type="number" min={1} value={s("orders.auto_close_days")} onChange={(e) => set("orders.auto_close_days", Number(e.target.value))} />}</Field>
+            <Field label={S.autoClose} className="mt-3">{(id) => <Input id={id} type="number" min={1} value={s("orders.auto_close_days")} onChange={(e) => set("orders.auto_close_days", Number(e.target.value))} />}</Field>
             <div className="mt-3"><Switch label={t.admin.manualPayments} checked={b("payments.manual_enabled")} onCheckedChange={(x) => set("payments.manual_enabled", x)} /></div>
             {b("payments.manual_enabled") && <div className="mt-2"><TInput label={t.admin.manualInstr} value={tr("payments.manual_instructions")} onChange={(x) => set("payments.manual_instructions", x)} multiline /></div>}
-            <p className="mt-4 text-[13px] text-muted">Click / Payme / Stripe credentials are set in the server environment (.env), never in the browser.</p>
-          </Panel>
-          <Panel title={t.admin.integrations}>
-            <ul className="mb-4 space-y-1.5 text-[14px]">{Object.entries(q.data.integrations).map(([k, ok]) => <li key={k} className="flex justify-between"><span className="capitalize">{k}</span><span className={ok ? "text-ok" : "text-muted"}>{ok ? "OK" : t.common.configRequired}</span></li>)}</ul>
+            <p className="mt-4 rounded-[12px] bg-raised/60 px-3 py-2 text-[12.5px] text-muted">{S.envNote}</p>
+          </Card>
+          <Card title={t.admin.integrations} icon={<Plug />}>
+            <ul className="mb-4 flex flex-wrap gap-1.5">{Object.entries(q.data.integrations).map(([k, ok]) => <li key={k}><Pill tone={ok ? "ok" : "muted"}><span className={ok ? "h-1.5 w-1.5 rounded-full bg-ok" : "h-1.5 w-1.5 rounded-full bg-muted/50"} />{(t.ad.ov.int as Record<string, string>)[k] ?? k}</Pill></li>)}</ul>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={() => test("/admin/email/test")}>{t.admin.testEmail}</Button>
               <Button size="sm" variant="outline" onClick={() => test("/admin/telegram/test")}>{t.admin.testTelegram}</Button>
               {me?.permissions.includes("secrets.manage") && <Button size="sm" variant="outline" onClick={() => test("/admin/telegram/setup-webhook")}>{t.admin.setupWebhook}</Button>}
             </div>
-          </Panel>
-          <Panel title={t.admin.telegramEvents}>
+          </Card>
+          <Card title={t.admin.telegramEvents} icon={<Bell />}>
             <Switch label={`Email ${t.dash.notifications.toLowerCase()}`} checked={b("notifications.email_enabled")} onCheckedChange={(x) => set("notifications.email_enabled", x)} />
-            <div className="mt-2 grid gap-x-6 sm:grid-cols-2">
-              {ADMIN_EVENTS.map((e) => <Switch key={e} label={<code className="text-[12.5px]">{e}</code>} checked={events.includes(e)} onCheckedChange={(x) => set("notifications.telegram_admin_events", x ? [...events, e] : events.filter((y) => y !== e))} />)}
+            <p className="mt-3 border-t border-border pt-3 text-[12.5px] text-muted">{S.eventsHint}</p>
+            <div className="mt-1 grid gap-x-6 sm:grid-cols-2">
+              {ADMIN_EVENTS.map((e) => <Switch key={e} label={<span className="text-[13.5px]">{(S.ev as Record<string, string>)[e] ?? e}</span>} checked={events.includes(e)} onCheckedChange={(x) => set("notifications.telegram_admin_events", x ? [...events, e] : events.filter((y) => y !== e))} />)}
             </div>
-          </Panel>
+          </Card>
         </div>
       </div>
     </>

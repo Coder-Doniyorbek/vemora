@@ -169,6 +169,16 @@ def test_signed_download_link(customer, customer2):
     assert Api().get(tampered).status_code == 403
 
 
+def test_download_with_non_ascii_filename(customer):
+    _, alice = customer
+    att = upload(alice, "Отчёт o‘zbek.txt", b"hisobot").json()
+    url = alice.get(f"/api/v1/files/{att['id']}/link").json()["url"]
+    r = Api().get(url.replace("http://testserver", ""))
+    assert r.status_code == 200 and r.content == b"hisobot"
+    cd = r.headers["content-disposition"]
+    assert cd.startswith("attachment; filename=") and "filename*=UTF-8''" in cd and "%D0%9E" in cd
+
+
 def test_expired_download_link(customer, monkeypatch):
     import time
 
@@ -196,7 +206,12 @@ def test_errors_do_not_leak_internals():
     assert "Traceback" not in r.text
 
 
-def test_rate_limit_on_price_preview(catalog):
+def test_rate_limit_on_price_preview(catalog, monkeypatch):
+    from app.security import rate_limit
+
+    frozen = rate_limit.time.time()
+    # fixed-window limiter: keep all 125 requests in one window even on a slow machine
+    monkeypatch.setattr(rate_limit.time, "time", lambda: frozen)
     api = Api()
     codes = [api.post("/api/v1/catalog/price", json={"service_slug": "usd-writing", "quantity": 1}).status_code for _ in range(125)]
     assert codes.count(429) >= 1

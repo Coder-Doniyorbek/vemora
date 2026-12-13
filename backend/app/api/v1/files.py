@@ -13,7 +13,7 @@ from app.schemas.serializers import attachment_out
 from app.security.rate_limit import enforce
 from app.services.audit import audit
 from app.services.files import can_access_attachment, issue_download_link, resolve_download_token, store_upload
-from app.storage.backends import get_storage
+from app.storage.backends import content_disposition, get_storage
 
 router = APIRouter(prefix="/files", tags=["files"])
 
@@ -56,10 +56,9 @@ def download(token: str, db: DB = Depends(get_db)):
     presigned = storage.presigned_url(att.storage_key, filename=att.original_name, content_type=att.mime_type, ttl=60)
     if presigned:
         return RedirectResponse(presigned, status_code=302)
-    safe = att.original_name.replace('"', "")
     headers = {
         # Always a download, never rendered inline: untrusted content cannot execute in our origin.
-        "Content-Disposition": f'attachment; filename="{safe}"',
+        "Content-Disposition": content_disposition(att.original_name),
         "X-Content-Type-Options": "nosniff",
         "Content-Security-Policy": "default-src 'none'; sandbox",
         "Cache-Control": "private, no-store",

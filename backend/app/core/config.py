@@ -74,8 +74,8 @@ class Settings(BaseSettings):
     AI_MODEL: str = ""
     AI_BASE_URL: str = ""
     AI_DAILY_BUDGET: str = "5.00"  # USD
-    AI_MAX_TOKENS_PER_CALL: int = 4096
-    AI_REQUEST_TIMEOUT_SECONDS: int = 120
+    AI_MAX_TOKENS_PER_CALL: int = 32000
+    AI_REQUEST_TIMEOUT_SECONDS: int = 300
 
     # --- Isolated sandbox for code execution (optional) --------------------------------
     SANDBOX_ENABLED: bool = False

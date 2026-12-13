@@ -262,6 +262,9 @@ def accept_quotation(db: DB, order: Order, quotation_id: int, customer: User, *,
         db.add(PromoCodeUsage(promo_code_id=q.promo_code_id, user_id=customer.id, order_id=order.id, discount_minor=q.discount_minor, created_at=utcnow()))
     if q.total_minor == 0 or q.deposit_minor == 0:
         order_state.transition(db, order, S.QUEUED, actor_type=A.SYSTEM, message="No deposit required")
+        from app.ai.automation import maybe_auto_start
+
+        maybe_auto_start(db, order)
     else:
         order_state.transition(db, order, S.DEPOSIT_PENDING, actor_type=A.SYSTEM)
         notify_customer(db, customer, "payment.due", key_suffix=f"{order.id}:{q.id}", title_key="n.payment.due.title", body_key="n.payment.due.body",
@@ -307,27 +310,31 @@ def request_revision(db: DB, order: Order, customer: User, note: str, *, ip: str
                   lines=[("Order", f"#{order.order_number}"), ("Round", str(order.revision_count))], order=order)
 
 
-def complete_work(db: DB, order: Order, admin: User, *, ip: str | None) -> None:
+def complete_work(db: DB, order: Order, admin: User | None, *, ip: str | None) -> None:
     """Admin marks work complete (after reviewing deliverables). Routes to final payment or delivery."""
     from app.services import local
 
     approved = db.scalar(select(Deliverable.id).where(Deliverable.order_id == order.id, Deliverable.approved_at.is_not(None), Deliverable.released_at.is_(None)).limit(1))
     if approved is None and not order.is_local:  # LOCAL orders produce a physical result (paper), files are optional
         raise Conflict("Approve at least one deliverable before completing the work", code="NO_APPROVED_DELIVERABLE")
+    actor, actor_id = (A.ADMIN, admin.id) if admin else (A.SYSTEM, None)
+    if order.status in (S.QUEUED, S.REVISION_REQUESTED):
+        # the admin did the work by hand without pressing "start" first: record it as manual work
+        order_state.transition(db, order, S.MANUAL_PROCESSING, actor_type=A.ADMIN, actor_id=admin.id, ip=ip)
     remaining = order.remaining_minor
     if remaining > 0:
-        order_state.transition(db, order, S.COMPLETED_PENDING_FINAL_PAYMENT, actor_type=A.ADMIN, actor_id=admin.id, ip=ip)
+        order_state.transition(db, order, S.COMPLETED_PENDING_FINAL_PAYMENT, actor_type=actor, actor_id=actor_id, ip=ip)
         order_state.transition(db, order, S.FINAL_PAYMENT_PENDING, actor_type=A.SYSTEM)
         customer = db.get(User, order.customer_id)
         if not order.is_local:  # local orders get the "ready" notice from local.on_work_completed (cash on handover is fine)
             notify_customer(db, customer, "work.completed", key_suffix=f"{order.id}:{order.revision_count}", title_key="n.work.completed.title", body_key="n.work.completed.body",
                             params={"order": order.order_number, "amount": format_money(remaining, order.currency)}, order=order, link=f"/dashboard/orders/{order.id}")
     else:
-        order_state.transition(db, order, S.READY_FOR_DELIVERY, actor_type=A.ADMIN, actor_id=admin.id, ip=ip)
+        order_state.transition(db, order, S.READY_FOR_DELIVERY, actor_type=actor, actor_id=actor_id, ip=ip)
     local.on_work_completed(db, order)
 
 
-def release_delivery(db: DB, order: Order, admin: User, *, ip: str | None) -> int:
+def release_delivery(db: DB, order: Order, admin: User | None, *, ip: str | None) -> int:
     """Release approved deliverables to the customer, respecting the payment release policy (rule 7)."""
     if order.status != S.READY_FOR_DELIVERY:
         raise Conflict("Order is not ready for delivery", code="INVALID_STATE")
@@ -341,7 +348,7 @@ def release_delivery(db: DB, order: Order, admin: User, *, ip: str | None) -> in
     count = res.rowcount or 0
     if count == 0:
         raise Conflict("There are no approved deliverables to release", code="NO_APPROVED_DELIVERABLE")
-    order_state.transition(db, order, S.DELIVERED, actor_type=A.ADMIN, actor_id=admin.id, ip=ip, data={"released": count})
+    order_state.transition(db, order, S.DELIVERED, actor_type=A.ADMIN if admin else A.SYSTEM, actor_id=admin.id if admin else None, ip=ip, data={"released": count})
     customer = db.get(User, order.customer_id)
     notify_customer(db, customer, "delivered", key_suffix=f"{order.id}:{order.revision_count}", title_key="n.delivered.title", body_key="n.delivered.body",
                     params={"order": order.order_number}, order=order, link=f"/dashboard/orders/{order.id}")

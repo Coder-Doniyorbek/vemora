@@ -112,7 +112,7 @@ def notify_admins(db: DB, event_type: str, *, key_suffix: str, title: str, lines
     _insert(
         db, user_id=None, channel=Ch.ADMIN_FEED, event_type=event_type, dedupe_key=f"feed:{event_type}:{key_suffix}", title=title,
         body="\n".join(f"{k}: {v}" for k, v in lines), status=NS.SENT,
-        data={"link": f"/admin/orders/{order.id}" if order else ("/admin/content" if key_suffix.startswith("contact:") else "/admin"),
+        data={"link": f"/admin/orders/{order.id}" if order else ("/admin/inbox" if key_suffix.startswith("contact:") else "/admin"),
               "order_number": order.order_number if order else None, "lines": lines},
     )
     enabled = get_setting(db, "notifications.telegram_admin_events") or []
