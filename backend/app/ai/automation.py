@@ -96,8 +96,8 @@ def try_auto_deliver(db: DB, ex: AIExecution, order: Order, report: dict) -> boo
     if order.is_local or order.status != S.AI_REVIEW_REQUIRED or not auto_delivery_allowed(db, order):
         return False
     if not passed(report):
-        report["auto_delivery"] = "skipped: checks did not pass, a person must review"
-        ex.validation_report = dict(report)
+        # a new dict, not an in-place change: the session keeps `report` as the saved value and would see no difference
+        ex.validation_report = {**report, "auto_delivery": "skipped: checks did not pass, a person must review"}
         return False
     atts = _output_attachments(db, ex)
     if not atts:
@@ -109,8 +109,7 @@ def try_auto_deliver(db: DB, ex: AIExecution, order: Order, report: dict) -> boo
                            approved_at=now, revision_round=order.revision_count))
     ex.status = X.APPROVED
     order.ai_status = X.APPROVED
-    report["auto_delivery"] = "approved automatically (all checks passed)"
-    ex.validation_report = dict(report)
+    ex.validation_report = {**report, "auto_delivery": "approved automatically (all checks passed)"}
     db.flush()
     audit(db, "ai.auto_approved", actor_type=A.AI, entity_type="ai_execution", entity_id=ex.id, data={"order_id": order.id, "files": len(atts)})
     order_service.complete_work(db, order, None, ip=None)
