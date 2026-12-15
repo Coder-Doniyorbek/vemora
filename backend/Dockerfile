@@ -9,7 +9,7 @@ RUN pip wheel --wheel-dir /wheels -r requirements.txt
 # ---- runtime stage ---------------------------------------------------------------
 FROM python:3.13-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 APP_ENV=production
-RUN apt-get update && apt-get install -y --no-install-recommends libmagic1 curl fonts-dejavu-core \
+RUN apt-get update && apt-get install -y --no-install-recommends libmagic1 curl fonts-dejavu-core postgresql-client rclone \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 10001 vimora && useradd --system --uid 10001 --gid vimora --home /app --shell /usr/sbin/nologin vimora
 WORKDIR /app

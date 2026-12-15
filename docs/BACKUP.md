@@ -11,6 +11,16 @@
 | Configuration | `.env` | Store encrypted in a password manager — it contains `SETTINGS_ENCRYPTION_KEY`, without which encrypted AI keys and MFA secrets cannot be read |
 | TLS state | `caddy_data` volume | Optional (Caddy re-issues certificates) |
 
+## Daily copy to Google Drive
+
+For hosting panels without the compose `backup` service. The worker runs `pg_dump` at 03:00 Tashkent time and uploads `vemora-*.dump` to the `vemora-backups` folder; copies older than `BACKUP_RETENTION_DAYS` are deleted after a successful upload. A failure appears in the admin activity feed.
+
+1. On your own computer install [rclone](https://rclone.org/downloads/) and run `rclone authorize "drive" --drive-scope drive.file`. Sign in to Google and allow access. With this scope rclone sees only files it created.
+2. Put the printed `{...}` JSON into the secret variable `GDRIVE_TOKEN` on the **worker** (and on the API service to use the command below), then redeploy.
+3. Check it at once: `python -m app.cli backup-now`.
+
+Dumps hold customer data: keep the Drive folder private. Uploaded files are not included. Restore with `pg_restore --clean --if-exists --no-owner -d <database> <file>`.
+
 ## Manual backup
 
 ```bash

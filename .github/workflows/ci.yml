@@ -46,6 +46,10 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1 fonts-dejavu-core
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: python -m pytest -q
+      - name: Image builds and contains the backup tools
+        run: |
+          docker build -t vemora-backend .
+          docker run --rm --entrypoint sh vemora-backend -c "pg_dump --version && rclone version"
 
   frontend:
     runs-on: ubuntu-latest
