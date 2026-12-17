@@ -330,6 +330,11 @@ const uz: Dict = {
       selectPage: "Sahifani tanlash", unselectPage: "Tanlovni bekor qilish", emptySub: "Filtrni o'zgartiring yoki yangi xizmat qo'shing.", onSite: "Saytda", hidden: "Yashirin",
       hide: "Yashirish", show: "Saytga chiqarish", feature: "Tavsiyaga", unfeature: "Tavsiyadan olish", restore: "Tiklash", view: "Saytda ochish", move: "Ko'chirish", price: "Narxni o'zgartirish",
       archive: "Arxivlash", moveTitle: "{n} ta xizmatni yo'nalishga ko'chirish", priceTitle: "{n} ta xizmat narxini o'zgartirish",
+      edit: "Tahrirlash", visible: "Saytda ko'rinsin", visOn: "Mijozlar ko'radi", visOff: "Faqat siz ko'rasiz", pick: "Bir nechtasini tanlash", pickDone: "Tanlashni tugatish",
+      fixed: "Aniq narx", from: "Shu narxdan", quote: "Kelishiladi", fixedHint: "Hamma uchun bir xil narx.", fromHint: "Eng past narx. Aniq narxni taklifda aytasiz.", quoteHint: "Narxni har bir buyurtma uchun alohida yuborasiz.",
+      sum: "so'm", unitHint: "Narx birligi: {u}.", more: "Qo'shimcha sozlamalar", full: "Hamma sozlamalar", needName: "Xizmat nomini yozing.", needPrice: "Narxni yozing yoki «Kelishiladi»ni tanlang.",
+      unsaved: "O'zgarishlar saqlanmagan", unsavedSub: "Yopsangiz, yozganlaringiz yo'qoladi.", leave: "Saqlamay yopish", stay: "Qaytish", live: "{a} / {n} saytda", nowOn: "Saytga chiqdi",
+      nowOff: "Saytdan yashirildi", cantShow: "Bu xizmatni hozir yoqib bo'lmaydi. Xizmat turi va hududini «Hamma sozlamalar»da tekshiring.", modeFuture: "Tez orada (buyurtma olinmaydi)", modeDisabled: "O'chirilgan (arxivda)", noCat: "Avval yo'nalish yarating.",
     },
     ai: {
       sub: "Provayderlar, modellar, cheklovlar va har bir AI ishi bir joyda.", on: "AI yoqilgan", onNotReady: "Yoqilgan, lekin sozlanmagan", off: "O'chiq",

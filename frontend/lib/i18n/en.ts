@@ -328,6 +328,11 @@ const en = {
       selectPage: "Select this page", unselectPage: "Unselect page", emptySub: "Change the filter or add a new service.", onSite: "On the site", hidden: "Hidden",
       hide: "Hide", show: "Show on site", feature: "Feature", unfeature: "Unfeature", restore: "Restore", view: "Open on the site", move: "Move", price: "Change price",
       archive: "Archive", moveTitle: "Move {n} services to category", priceTitle: "Change the price of {n} services",
+      edit: "Edit", visible: "Show on the site", visOn: "Customers can see it", visOff: "Only you can see it", pick: "Select several", pickDone: "Finish selecting",
+      fixed: "Fixed price", from: "From this price", quote: "On request", fixedHint: "The same price for everyone.", fromHint: "The lowest price. You confirm the exact one in a quote.", quoteHint: "You send a price for every order.",
+      sum: "UZS", unitHint: "Price unit: {u}.", more: "More settings", full: "All settings", needName: "Enter the service name.", needPrice: "Enter a price or choose «On request».",
+      unsaved: "Changes are not saved", unsavedSub: "If you close now, what you typed will be lost.", leave: "Close without saving", stay: "Go back", live: "{a} / {n} on the site", nowOn: "Now on the site",
+      nowOff: "Hidden from the site", cantShow: "This service cannot be shown right now. Check its type and area in «All settings».", modeFuture: "Coming soon (no orders)", modeDisabled: "Disabled (archived)", noCat: "Create a category first.",
     },
     ai: {
       sub: "Providers, models, limits and every AI run in one place.", on: "AI is on", onNotReady: "On, but not set up", off: "Off",

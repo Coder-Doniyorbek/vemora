@@ -9,26 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { Confirm, ErrorState, LoadingRows, PageHeader, Panel, Switch } from "@/components/ui/misc";
 import { MoneyInput } from "@/features/admin/money-input";
+import type { PType } from "@/features/admin/price-editor";
+import { blankService, serviceBody, serviceFromApi, type RF, type Svc } from "@/features/admin/service-form";
 import { TInput, emptyT } from "@/features/admin/translatable";
 import { api, errorMessage } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/client";
 import type { AdminArea, Translatable } from "@/types/api";
-
-type RF = { key: string; label: Translatable; type: "text" | "textarea" | "number" | "url" | "select"; required: boolean; options: string[] };
-type Addon = { key: string; label: Translatable; price_minor: number };
-type Svc = {
-  slug: string; category_id: number; name: Translatable; short_description: Translatable; description: Translatable; icon: string; image_attachment_id: number | null; estimated_delivery: Translatable;
-  estimated_hours: number | null; required_fields: RF[]; allows_attachments: boolean; examples: unknown[]; is_active: boolean; is_featured: boolean; ai_eligible: boolean; ai_capability: string | null; ai_auto_deliver?: boolean;
-  revision_limit: number; sort_order: number; service_mode: "ONLINE" | "REMOTE" | "LOCAL" | "FUTURE" | "DISABLED" | null; service_area_id: number | null; requires_file: boolean;
-  pricing: { pricing_type: string; currency: string; base_price_minor: number; unit_label: Translatable; min_quantity: number; max_quantity: number; tiers: { min_qty: number; unit_price_minor: number }[]; addons: Addon[]; deposit_type: string; deposit_value: number };
-};
-
-const blank = (): Svc => ({
-  slug: "", category_id: 0, name: emptyT(), short_description: emptyT(), description: emptyT(), icon: "sparkles", image_attachment_id: null, estimated_delivery: emptyT(), estimated_hours: null,
-  required_fields: [], allows_attachments: true, examples: [], is_active: false, is_featured: false, ai_eligible: false, ai_capability: null, ai_auto_deliver: false, revision_limit: 2, sort_order: 0,
-  service_mode: "ONLINE", service_area_id: null, requires_file: false,
-  pricing: { pricing_type: "CUSTOM_QUOTE", currency: "UZS", base_price_minor: 0, unit_label: emptyT(), min_quantity: 1, max_quantity: 1000, tiers: [], addons: [], deposit_type: "PERCENT", deposit_value: 30 },
-});
 
 export default function ServiceEditor() {
   const { t } = useI18n();
@@ -40,10 +26,10 @@ export default function ServiceEditor() {
   const localAreas = (areas.data?.items ?? []).filter((a) => a.local_services_enabled);
   const svc = useQuery({ queryKey: ["admin-service", id], queryFn: () => api<Svc & { capabilities?: unknown; archived_at: string | null }>(`/admin/services/${id}`), enabled: !isNew });
   const caps = useQuery({ queryKey: ["admin-services", false], queryFn: () => api<{ capabilities: Record<string, string> }>("/admin/services") });
-  const [s, setS] = useState<Svc>(blank);
+  const [s, setS] = useState<Svc>(blankService);
   const [saving, setSaving] = useState(false);
   const imgRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (svc.data) { const d = svc.data; setS({ ...blank(), ...d, pricing: { ...blank().pricing, ...d.pricing }, required_fields: d.required_fields.map((f) => ({ ...f, options: f.options ?? [] })) }); } }, [svc.data]);
+  useEffect(() => { if (svc.data) { const d = svc.data; setS(serviceFromApi(d)); } }, [svc.data]);
   useEffect(() => { if (isNew && cats.data?.items[0] && !s.category_id) setS((v) => ({ ...v, category_id: cats.data!.items[0]!.id })); }, [cats.data, isNew, s.category_id]);
   if (!isNew && svc.isLoading) return <LoadingRows rows={8} />;
   if (svc.error) return <ErrorState message={errorMessage(svc.error, t)} />;
@@ -52,9 +38,7 @@ export default function ServiceEditor() {
   async function save() {
     setSaving(true);
     try {
-      const { ...body } = s as Svc & Record<string, unknown>;
-      ["id", "category", "image_url", "image_credit", "archived_at", "order_count", "capabilities", "mode", "availability_status", "service_area"].forEach((k) => delete (body as Record<string, unknown>)[k]);
-      const r = await api<{ id: number }>(isNew ? "/admin/services" : `/admin/services/${id}`, { method: isNew ? "POST" : "PUT", body });
+      const r = await api<{ id: number }>(isNew ? "/admin/services" : `/admin/services/${id}`, { method: isNew ? "POST" : "PUT", body: serviceBody(s) });
       toast.success(t.common.saved);
       if (isNew) router.replace(`/admin/services/${r.id}`); else void svc.refetch();
     } catch (e) { toast.error(errorMessage(e, t)); } finally { setSaving(false); }
@@ -84,7 +68,7 @@ export default function ServiceEditor() {
             <div className="grid gap-3 rounded-[14px] border border-border bg-raised/40 p-4 sm:grid-cols-2">
               <Field label={t.biz.svc.mode}>{(fid) => (
                 <Select id={fid} value={s.service_mode ?? "ONLINE"} onChange={(e) => setS({ ...s, service_mode: e.target.value as Svc["service_mode"], service_area_id: e.target.value === "LOCAL" ? s.service_area_id ?? localAreas[0]?.id ?? null : null })}>
-                  {(["ONLINE", "REMOTE", "LOCAL", "FUTURE", "DISABLED"] as const).map((m) => <option key={m} value={m}>{m === "FUTURE" ? "FUTURE" : m === "DISABLED" ? "DISABLED (arxiv)" : t.biz.modes[m]} · {m}</option>)}
+                  {(["ONLINE", "REMOTE", "LOCAL", "FUTURE", "DISABLED"] as const).map((m) => <option key={m} value={m}>{m === "FUTURE" ? t.ad.sv.modeFuture : m === "DISABLED" ? t.ad.sv.modeDisabled : t.biz.modes[m]}</option>)}
                 </Select>
               )}</Field>
               {s.service_mode === "LOCAL" && (
@@ -116,7 +100,7 @@ export default function ServiceEditor() {
           <Panel title={t.services.price}>
             <div className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={t.admin.pricingType}>{(fid) => <Select id={fid} value={p.pricing_type} onChange={(e) => setP({ pricing_type: e.target.value })}>{["FIXED", "PER_UNIT", "QUANTITY_TIERED", "STARTING_FROM", "CUSTOM_QUOTE"].map((x) => <option key={x}>{x}</option>)}</Select>}</Field>
+                <Field label={t.admin.pricingType}>{(fid) => <Select id={fid} value={p.pricing_type} onChange={(e) => setP({ pricing_type: e.target.value })}>{["FIXED", "PER_UNIT", "QUANTITY_TIERED", "STARTING_FROM", "CUSTOM_QUOTE"].map((x) => <option key={x} value={x}>{t.pr.types[x as PType]}</option>)}</Select>}</Field>
                 <Field label={t.admin.currency}>{(fid) => <Select id={fid} value={p.currency} onChange={(e) => setP({ currency: e.target.value })}><option>UZS</option><option>USD</option></Select>}</Field>
               </div>
               {priced && <Field label={`${t.admin.basePrice} (${p.currency})`}>{(fid) => <MoneyInput id={fid} value={p.base_price_minor} onChange={(m) => setP({ base_price_minor: m })} />}</Field>}
