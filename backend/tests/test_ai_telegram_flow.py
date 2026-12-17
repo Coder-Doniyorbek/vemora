@@ -73,7 +73,7 @@ def ai_on(db, monkeypatch):
 
 def queued_order(api, adm, db):
     o = accept_quote(api, place_fixed_order(api))
-    r = adm.post(f"/api/v1/admin/orders/{o['id']}/manual-payment", json={"amount_minor": 30_000_00, "reference": "T-1"})
+    r = adm.post(f"/api/v1/admin/orders/{o['id']}/manual-payment", json={"amount_minor": 30_000_00, "reference": f"DEP-{o['id']}"})
     assert r.json()["status"] == "QUEUED"
     return o
 

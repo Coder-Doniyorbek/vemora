@@ -317,9 +317,19 @@ def main() -> int:
     sc = sub.add_parser("seed-catalog", help="full computer-services catalog (individual pricing, visible)")
     sc.add_argument("--inactive", action="store_true", help="create services hidden until you activate them")
     sub.add_parser("check-config")
+    sub.add_parser("backup-now", help="dump the database and upload it to Google Drive (needs GDRIVE_TOKEN)")
     args = ap.parse_args()
     if args.cmd == "create-admin":
         return create_admin(args.email, args.password_env)
+    if args.cmd == "backup-now":
+        from app.services.backup import BackupError, run_backup
+
+        try:
+            print(f"Uploaded {run_backup()}")
+            return 0
+        except BackupError as exc:
+            print(f"Backup failed: {exc}", file=sys.stderr)
+            return 1
     if args.cmd == "apply-prices":
         return apply_prices()
     if args.cmd == "seed-catalog":
