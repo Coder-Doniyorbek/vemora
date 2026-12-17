@@ -164,7 +164,7 @@ def test_auto_start_when_order_is_paid(ai_on, customer, admin, catalog, db):
     db.commit()
     o = accept_quote(api, place_fixed_order(api))
     r = adm.post(f"/api/v1/admin/orders/{o['id']}/manual-payment", json={"amount_minor": 30_000_00, "reference": "T-1"})
-    assert r.status_code == 200, r.text
+    assert r.status_code == 201, r.text
     db.expire_all()
     order = db.get(Order, o["id"])
     assert order.status == "AI_REVIEW_REQUIRED"  # eager Celery: started and finished right after the payment commit
@@ -230,6 +230,7 @@ def test_per_service_delivery_mode(ai_on, customer, admin, catalog, db):
     o2 = queued_order(api, adm, db)
     eid2 = adm.post(f"/api/v1/admin/orders/{o2['id']}/ai/start", json={}).json()["execution_id"]
     db.expire_all()
+    assert "approved automatically" in db.get(AIExecution, eid2).validation_report["auto_delivery"]
     assert db.get(AIExecution, eid2).status == "APPROVED" and db.get(Order, o2["id"]).status == "FINAL_PAYMENT_PENDING"
 
 

@@ -205,6 +205,17 @@ def test_manual_payment_by_finance_admin(customer, admin, catalog, db, monkeypat
     assert db.execute(text("SELECT count(*) FROM audit_logs WHERE action='payment.manual_recorded'")).scalar() == 1
 
 
+def test_manual_reference_is_refused_on_another_order(customer, admin, catalog, db):
+    _, api = customer
+    _, adm = admin
+    first, second = deposit_order(api), deposit_order(api)
+    body = {"amount_minor": 30_000_00, "reference": "BANK-1"}
+    assert adm.post(f"/api/v1/admin/orders/{first['id']}/manual-payment", json=body).status_code == 201
+    r = adm.post(f"/api/v1/admin/orders/{second['id']}/manual-payment", json=body)
+    assert r.status_code == 409 and r.json()["error"]["code"] == "DUPLICATE_PAYMENT"
+    assert api.get(f"/api/v1/orders/{second['id']}").json()["paid_minor"] == 0
+
+
 def test_payment_reuse_and_idempotency(providers, customer, catalog, db):
     _, api = customer
     o = deposit_order(api)
