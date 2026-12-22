@@ -10,7 +10,11 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
       <p className="display text-[96px] text-muted/40">500</p>
       <h1 className="display mt-2 text-[30px]">{t.pages.serverError}</h1>
       <p className="mt-3 text-muted">{t.pages.serverErrorBody}</p>
-      <div className="mt-8 flex gap-3"><Button onClick={reset}>{t.common.retry}</Button><Button asChild variant="outline"><a href="/">{t.pages.home}</a></Button></div>
+      <div className="mt-8 flex gap-3"><Button onClick={reset}>{t.common.retry}</Button><Button asChild variant="outline">
+        {/* a full page load on purpose: after a crash, client-side navigation may reuse the broken state */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/">{t.pages.home}</a>
+      </Button></div>
     </main>
   );
 }
