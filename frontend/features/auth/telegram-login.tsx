@@ -9,6 +9,7 @@ import { ErrorState } from "@/components/ui/misc";
 import { api, errorMessage } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/client";
 import type { Me } from "@/types/api";
+import { authSignal } from "./safe-scene";
 
 type Start = { url: string; poll_token: string; expires_in: number };
 type Poll = { status: "pending" | "expired" | "ok"; mfa_required?: boolean };
@@ -80,6 +81,7 @@ export function TelegramLogin({ next }: { next: string }) {
         if (stopped) return;
         if (r.status === "ok") {
           savePending(null);
+          authSignal("ok");
           const me = await api<Me>("/auth/me");
           qc.setQueryData(["me"], me);
           router.push(req.next);

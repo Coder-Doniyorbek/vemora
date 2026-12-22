@@ -16,7 +16,7 @@ import { ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/client";
 import type { Me } from "@/types/api";
-import { BuddyScene } from "./buddy-scene";
+import { authSignal, SafeScene } from "./safe-scene";
 import { TelegramLogin } from "./telegram-login";
 
 export function AuthShell({ title, sub, children, mode }: { title: string; sub?: string; children: ReactNode; mode?: "login" | "register" }) {
@@ -31,7 +31,7 @@ export function AuthShell({ title, sub, children, mode }: { title: string; sub?:
   return (
     <div className="px-3 py-4 sm:px-6 sm:py-6">
       <div className="mx-auto max-w-[1080px]">
-        <BuddyScene caption={caption}>
+        <SafeScene caption={caption}>
           {mode && (
             <div className="mb-5 grid grid-cols-2 gap-1 rounded-full border border-border bg-bg/60 p-1 text-[13.5px] font-medium" role="tablist">
               <Link href="/login" role="tab" aria-selected={mode === "login"} className={cn("rounded-full py-2 text-center transition-colors", mode === "login" ? "bg-ink text-ink-fg shadow-[var(--shadow-soft)]" : "text-muted hover:text-fg")}>{t.nav.signIn}</Link>
@@ -41,7 +41,7 @@ export function AuthShell({ title, sub, children, mode }: { title: string; sub?:
           <h1 className="display text-[27px] leading-tight sm:text-[30px]">{title}</h1>
           {sub && <p className="mt-1.5 text-[14px] text-muted">{sub}</p>}
           <div className="mt-5">{children}</div>
-        </BuddyScene>
+        </SafeScene>
       </div>
     </div>
   );
@@ -64,6 +64,7 @@ export function LoginForm() {
   const mfa = useForm<{ code: string }>();
 
   async function finish() {
+    authSignal("ok");
     const me = await api<Me>("/auth/me");
     qc.setQueryData(["me"], me);
     const next = safeNext(params.get("next"));
@@ -75,7 +76,7 @@ export function LoginForm() {
     return (
       <form className="space-y-5" onSubmit={mfa.handleSubmit(async ({ code }) => {
         setError(null);
-        try { await api("/auth/mfa/verify", { body: { code: code.trim() } }); await finish(); } catch (e) { setError(errorMessage(e, t)); }
+        try { await api("/auth/mfa/verify", { body: { code: code.trim() } }); await finish(); } catch (e) { authSignal("fail"); setError(errorMessage(e, t)); }
       })}>
         <p className="text-muted">{t.auth.mfaSub}</p>
         <Field label={t.auth.code}>{(id) => <Input id={id} autoComplete="one-time-code" inputMode="text" autoFocus maxLength={20} {...mfa.register("code", { required: true })} />}</Field>
@@ -91,6 +92,7 @@ export function LoginForm() {
         const r = await api<{ mfa_required: boolean }>("/auth/login", { body: { email: v.email, password: v.password } });
         if (r.mfa_required) setStage("mfa"); else await finish();
       } catch (e) {
+        authSignal("fail");
         setError(e instanceof ApiError && e.code === "INVALID_CREDENTIALS" ? t.auth.invalid : errorMessage(e, t));
       }
     })}>
