@@ -83,7 +83,7 @@ const en = {
     aiNotice: "Some work may be done with AI assistance and is always reviewed by a person.",
   },
   auth: {
-    safe: { hint: "Your data is kept as safe as in a vault", open: "The safe is open — welcome!", fail: "The code did not match — try again" },
+    boot: { l1: "Checking the system", l2: "Secure connection (HTTPS)", l3: "Waiting for the user", user: "user", key: "key", ok: "Access granted", fail: "Access denied", welcome: "Welcome!", hint: "Your details are sent encrypted" },
     side: { title: "Every task. One intelligent platform.", sub: "Order digital work, follow every step and get results checked by a person.", perks: ["Payments and files are protected", "AI does the work, a specialist checks it", "Track your order in real time"], cardTitle: "Your order", safe: "Secure sign-in · your password is never shown to anyone" }, 
     showPassword: "Show password", hidePassword: "Hide password",
     pw: { too_short: "at least 10 characters", too_long: "at most 256 characters", classes: "use at least three of: lowercase, uppercase, digits, symbols (!@#…)", contains_email: "must not contain your email name", too_common: "too common — choose another" },

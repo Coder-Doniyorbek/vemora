@@ -85,7 +85,7 @@ const uz: Dict = {
     aiNotice: "Ayrim ishlar sun'iy intellekt yordamida bajarilishi mumkin va har doim inson tomonidan tekshiriladi.",
   },
   auth: {
-    safe: { hint: "Ma'lumotlaringiz seyfdagidek himoyada", open: "Seyf ochildi — xush kelibsiz!", fail: "Kod mos kelmadi — qayta urinib ko'ring" },
+    boot: { l1: "Tizim tekshirilmoqda", l2: "Xavfsiz ulanish (HTTPS)", l3: "Foydalanuvchi kutilmoqda", user: "foydalanuvchi", key: "kalit", ok: "Kirish ruxsat etildi", fail: "Kirish rad etildi", welcome: "Xush kelibsiz!", hint: "Ma'lumotlaringiz shifrlangan holda yuboriladi" },
     side: { title: "Har bir vazifa. Bitta aqlli platforma.", sub: "Raqamli ishlarga buyurtma bering, har bir bosqichni kuzating va mutaxassis tekshirgan natijani oling.", perks: ["To'lovlar va fayllar himoyalangan", "Ishni AI bajaradi, mutaxassis tekshiradi", "Buyurtmangizni real vaqtda kuzating"], cardTitle: "Sizning buyurtmangiz", safe: "Xavfsiz kirish · parolingiz hech kimga ko'rinmaydi" }, 
     showPassword: "Parolni ko'rsatish", hidePassword: "Parolni yashirish",
     pw: { too_short: "kamida 10 ta belgi bo'lsin", too_long: "ko'pi bilan 256 ta belgi bo'lsin", classes: "kichik harf, katta harf, raqam va belgidan (!@#…) kamida uchtasi bo'lsin", contains_email: "email nomingiz parolda bo'lmasin", too_common: "juda oddiy parol — boshqasini tanlang" },

@@ -16,7 +16,7 @@ import { ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/client";
 import type { Me } from "@/types/api";
-import { authSignal, SafeScene } from "./safe-scene";
+import { authSignal, BootScene } from "./boot-scene";
 import { TelegramLogin } from "./telegram-login";
 
 export function AuthShell({ title, sub, children, mode }: { title: string; sub?: string; children: ReactNode; mode?: "login" | "register" }) {
@@ -31,7 +31,7 @@ export function AuthShell({ title, sub, children, mode }: { title: string; sub?:
   return (
     <div className="px-3 py-4 sm:px-6 sm:py-6">
       <div className="mx-auto max-w-[1080px]">
-        <SafeScene caption={caption}>
+        <BootScene caption={caption}>
           {mode && (
             <div className="mb-5 grid grid-cols-2 gap-1 rounded-full border border-border bg-bg/60 p-1 text-[13.5px] font-medium" role="tablist">
               <Link href="/login" role="tab" aria-selected={mode === "login"} className={cn("rounded-full py-2 text-center transition-colors", mode === "login" ? "bg-ink text-ink-fg shadow-[var(--shadow-soft)]" : "text-muted hover:text-fg")}>{t.nav.signIn}</Link>
@@ -41,7 +41,7 @@ export function AuthShell({ title, sub, children, mode }: { title: string; sub?:
           <h1 className="display text-[27px] leading-tight sm:text-[30px]">{title}</h1>
           {sub && <p className="mt-1.5 text-[14px] text-muted">{sub}</p>}
           <div className="mt-5">{children}</div>
-        </SafeScene>
+        </BootScene>
       </div>
     </div>
   );
