@@ -24,6 +24,7 @@ from app.models.user import (
     Session,
     TelegramAccount,
     TelegramLinkCode,
+    TelegramLoginRequest,
     User,
     UserProfile,
     UserRole,
@@ -37,5 +38,5 @@ __all__ = [
     "Invoice", "Order", "OrderEvent", "OrderItem", "Quotation",
     "Payment", "PaymentEvent", "ProcessedWebhookEvent", "Refund",
     "EmailVerification", "PasswordReset", "Permission", "Role", "RolePermission", "Session",
-    "TelegramAccount", "TelegramLinkCode", "User", "UserProfile", "UserRole",
+    "TelegramAccount", "TelegramLinkCode", "TelegramLoginRequest", "User", "UserProfile", "UserRole",
 ]

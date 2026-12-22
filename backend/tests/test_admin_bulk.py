@@ -29,6 +29,18 @@ def test_bulk_and_badges(admin, catalog, db):
     assert set(b) >= {"orders", "local", "ai", "inbox", "unpriced"}
 
 
+def test_bulk_activate_covers_every_orderable_mode(admin, catalog, db):
+    svc = db.query(Service).filter(Service.archived_at.is_(None)).first()
+    for mode, expected in (("ONLINE", True), ("REMOTE", True), ("FUTURE", False)):
+        svc.service_mode, svc.is_active = mode, False
+        db.commit()
+        r = admin[1].post("/api/v1/admin/services/bulk", json={"ids": [svc.id], "action": "activate"})
+        body = r.json()
+        assert (body["updated"], body["skipped"]) == ((1, 0) if expected else (0, 1)), (mode, r.text)
+        db.refresh(svc)
+        assert svc.is_active is expected
+
+
 def test_contact_message_reaches_admin_inbox(admin, db):
     from tests.conftest import Api
     anon = Api()

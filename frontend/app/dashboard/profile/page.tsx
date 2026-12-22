@@ -36,7 +36,7 @@ export default function ProfilePage() {
     try { await api("/account/notification-preferences", { method: "PUT", body: { email: next.email ?? {}, telegram: next.telegram ?? {} } }); void qc.invalidateQueries({ queryKey: ["me"] }); }
     catch (e) { toast.error(errorMessage(e, t)); }
   }
-  const initials = (me.user.full_name || me.user.email).split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const initials = (me.user.full_name || (me.user.telegram_only ? "T" : me.user.email)).split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const tzOptions = ["Asia/Tashkent", "Asia/Samarkand", "Europe/Moscow", "Europe/Istanbul", "Asia/Dubai", "UTC"].map((z) => ({ value: z, label: z.replace("_", " ") }));
   return (
     <div className="space-y-6">
@@ -48,7 +48,7 @@ export default function ProfilePage() {
           <div className="min-w-0 flex-1">
             <h1 className="display truncate text-[30px] sm:text-[36px]">{me.user.full_name || me.user.email}</h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] text-muted">
-              <span className="inline-flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" aria-hidden />{me.user.email}</span>
+              {me.user.telegram_only ? <span className="inline-flex items-center gap-1.5">Telegram</span> : <span className="inline-flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" aria-hidden />{me.user.email}</span>}
               <span>{(me.user.is_staff ? t.pf.sinceStaff : t.pf.since).replace("{date}", date(me.user.created_at, locale))}</span>
             </p>
           </div>

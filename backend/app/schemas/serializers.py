@@ -36,6 +36,7 @@ def user_public(u: User) -> dict:
         "language": p.language if p else "uz",
         "timezone": p.timezone if p else "Asia/Tashkent",
         "email_verified": u.email_verified_at is not None,
+        "telegram_only": u.email.endswith("@telegram.invalid"),  # made by Telegram login: no real mailbox
         "mfa_enabled": u.mfa_enabled,
         "roles": sorted(u.role_names),
         "is_staff": u.is_staff,

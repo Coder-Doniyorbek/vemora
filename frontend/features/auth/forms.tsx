@@ -16,6 +16,7 @@ import { Clock3, ShieldCheck, Sparkles } from "lucide-react";
 import { cn } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/client";
 import type { Me } from "@/types/api";
+import { TelegramLogin } from "./telegram-login";
 
 export function AuthShell({ title, sub, children, mode }: { title: string; sub?: string; children: ReactNode; mode?: "login" | "register" }) {
   const { t } = useI18n();
@@ -113,6 +114,7 @@ export function LoginForm() {
         setError(e instanceof ApiError && e.code === "INVALID_CREDENTIALS" ? t.auth.invalid : errorMessage(e, t));
       }
     })}>
+      <TelegramLogin next={safeNext(params.get("next"))} />
       <Field label={t.auth.email} error={form.formState.errors.email && t.errors.VALIDATION_ERROR}>{(id) => <Input id={id} type="email" autoComplete="email" {...form.register("email")} />}</Field>
       <Field label={t.auth.password}>{(id) => <PasswordInput id={id} autoComplete="current-password" {...form.register("password")} />}</Field>
       <div className="text-right text-[13.5px]"><Link href="/forgot-password" className="text-muted underline-offset-4 hover:text-fg hover:underline">{t.auth.forgot}</Link></div>
@@ -178,6 +180,7 @@ export function RegisterForm() {
         setDone({ email: v.email, delivery: r.email_delivery, dev: r.dev_verify_url });
       } catch (err) { setError(errorMessage(err, t)); }
     })}>
+      <TelegramLogin next="/dashboard" />
       <Field label={t.auth.fullName} error={e.full_name?.message}>{(id) => <Input id={id} autoComplete="name" {...form.register("full_name")} />}</Field>
       <Field label={t.auth.email} error={e.email?.message}>{(id) => <Input id={id} type="email" autoComplete="email" {...form.register("email")} />}</Field>
       <div>

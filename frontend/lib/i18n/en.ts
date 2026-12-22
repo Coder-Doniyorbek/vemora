@@ -89,6 +89,7 @@ const en = {
     verifyTitle: "Email verification", verifying: "Verifying your email…", verified: "Your email is verified.", verifyFailed: "This link is invalid or has expired.", resend: "Send a new link",
     mfaTitle: "Two-factor verification", mfaSub: "Enter the 6-digit code from your authenticator app, or a recovery code.", code: "Code", verify: "Verify",
     mfaEnrollRequired: "Administrator accounts must turn on two-factor authentication.", invalid: "Invalid email or password", signingIn: "Signing in…",
+    tg: { button: "Continue with Telegram", or: "or with email", hint: "No email or password needed", waiting: "Telegram has opened. Press “Confirm” in the VEMORA bot — this page continues by itself.", open: "Open Telegram", expired: "The login request expired or was cancelled.", retry: "Try again", terms: "By continuing you accept the Terms of Use and the Privacy Policy", cancel: "Cancel" },
   },
   dash: {
     overview: "Overview", orders: "My orders", payments: "Payments", messages: "Messages", deliverables: "Deliverables", notifications: "Notifications", profile: "Profile", security: "Security",
@@ -328,6 +329,11 @@ const en = {
       selectPage: "Select this page", unselectPage: "Unselect page", emptySub: "Change the filter or add a new service.", onSite: "On the site", hidden: "Hidden",
       hide: "Hide", show: "Show on site", feature: "Feature", unfeature: "Unfeature", restore: "Restore", view: "Open on the site", move: "Move", price: "Change price",
       archive: "Archive", moveTitle: "Move {n} services to category", priceTitle: "Change the price of {n} services",
+      edit: "Edit", visible: "Show on the site", visOn: "Customers can see it", visOff: "Only you can see it", pick: "Select several", pickDone: "Finish selecting",
+      fixed: "Fixed price", from: "From this price", quote: "On request", fixedHint: "The same price for everyone.", fromHint: "The lowest price. You confirm the exact one in a quote.", quoteHint: "You send a price for every order.",
+      sum: "UZS", unitHint: "Price unit: {u}.", more: "More settings", full: "All settings", needName: "Enter the service name.", needPrice: "Enter a price or choose «On request».",
+      unsaved: "Changes are not saved", unsavedSub: "If you close now, what you typed will be lost.", leave: "Close without saving", stay: "Go back", live: "{a} / {n} on the site", nowOn: "Now on the site",
+      nowOff: "Hidden from the site", cantShow: "This service cannot be shown right now. Check its type and area in «All settings».", modeFuture: "Coming soon (no orders)", modeDisabled: "Disabled (archived)", noCat: "Create a category first.",
     },
     ai: {
       sub: "Providers, models, limits and every AI run in one place.", on: "AI is on", onNotReady: "On, but not set up", off: "Off",

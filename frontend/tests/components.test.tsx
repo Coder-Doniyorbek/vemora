@@ -58,7 +58,7 @@ describe("register form validation", () => {
     renderWith(<RegisterForm />);
     fireEvent.click(screen.getByRole("button", { name: en.nav.signUp }));
     expect(await screen.findByText(en.auth.passwordRules, { selector: "p[role=alert]" })).toBeInTheDocument();
-    expect(f).not.toHaveBeenCalled();
+    expect(f.mock.calls.filter(([u]) => String(u).includes("/auth/register"))).toHaveLength(0); // the Telegram button may ask whether it is available
     await userEvent.type(screen.getByLabelText(en.auth.fullName), "Aziz");
     await userEvent.type(screen.getByLabelText(en.auth.email), "aziz@example.com");
     await userEvent.type(screen.getByLabelText(en.auth.password), "Str0ng!Password");
@@ -99,7 +99,7 @@ describe("register form validation", () => {
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: en.nav.signUp }));
     expect(await screen.findByText(en.auth.passwordRules)).toBeInTheDocument();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch.mock.calls.filter(([u]) => String(u).includes("/auth/register"))).toHaveLength(0);
   });
 });
 

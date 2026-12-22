@@ -2,7 +2,7 @@ export type Translatable = { uz: string; en: string; ru: string };
 
 export type User = {
   id: number; email: string; full_name: string; phone: string | null; company: string | null; language: "uz" | "en" | "ru"; timezone: string;
-  email_verified: boolean; mfa_enabled: boolean; roles: string[]; is_staff: boolean; created_at: string; notification_prefs: Record<string, Record<string, boolean>>;
+  email_verified: boolean; telegram_only?: boolean; mfa_enabled: boolean; roles: string[]; is_staff: boolean; created_at: string; notification_prefs: Record<string, Record<string, boolean>>;
 };
 export type Me = { user: User; mfa_pending: boolean; mfa_enrollment_required: boolean; permissions: string[] };
 

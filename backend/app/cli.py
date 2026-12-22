@@ -81,6 +81,34 @@ FAQ = [
      T("Fayllar shaxsiy saqlashda turadi va faqat sizga hamda buyurtmangiz ustida ishlovchi xodimlarga vaqtinchalik havolalar orqali ochiladi.",
        "Files are kept in private storage and are accessible only to you and the staff working on your order, through short-lived links.",
        "Файлы хранятся в закрытом хранилище и доступны только вам и сотрудникам, работающим над заказом, через временные ссылки.")),
+    (T("Ro'yxatdan o'tish uchun email kerakmi?", "Do I need an email to sign up?", "Нужен ли email для регистрации?"),
+     T("Yo'q. «Telegram orqali kirish» tugmasini bosing, VEMORA botida «Tasdiqlash»ni bosing — hisobingiz tayyor. Parol ham kerak emas. Xohlasangiz, email va parol bilan ham ro'yxatdan o'tishingiz mumkin.",
+       "No. Press “Continue with Telegram”, then “Confirm” in the VEMORA bot, and your account is ready — no password needed. You can still sign up with email and a password if you prefer.",
+       "Нет. Нажмите «Войти через Telegram», затем «Подтвердить» в боте VEMORA — аккаунт готов, пароль не нужен. При желании можно зарегистрироваться по email и паролю.")),
+    (T("Kompyuterimni masofadan qanday tuzatasiz?", "How do you fix my computer remotely?", "Как вы чините компьютер удалённо?"),
+     T("Siz roziligingiz bilan kompyuteringizga masofaviy ulanish dasturi (masalan, AnyDesk) orqali ulanamiz va muammoni ko'z o'ngingizda hal qilamiz. Ulanishni istalgan vaqtda o'zingiz uzishingiz mumkin. Uydan chiqishingiz shart emas.",
+       "With your permission we connect to your computer through a remote-access app (for example AnyDesk) and fix the problem while you watch. You can end the connection at any time, and you never have to leave home.",
+       "С вашего согласия мы подключаемся к компьютеру через программу удалённого доступа (например, AnyDesk) и решаем проблему у вас на глазах. Подключение можно прервать в любой момент, выходить из дома не нужно.")),
+    (T("Narxni oldindan bilsam bo'ladimi?", "Can I see the price in advance?", "Можно узнать цену заранее?"),
+     T("Ha. Har bir xizmat sahifasida narx yoki boshlang'ich narx ko'rsatilgan. Murakkab ishlarda avval aniq narx taklifini yuboramiz — siz rozi bo'lmaguningizcha hech narsa to'lanmaydi.",
+       "Yes. Every service page shows its price or starting price. For complex work we first send an exact quotation — nothing is charged until you agree.",
+       "Да. На странице каждой услуги указана цена или цена «от». Для сложных задач мы сначала присылаем точное предложение — пока вы не согласитесь, ничего не списывается.")),
+    (T("Qanday to'lasam bo'ladi?", "How can I pay?", "Как можно оплатить?"),
+     T("Mavjud to'lov usullari buyurtma sahifasida «To'lov bo'yicha ko'rsatma»da yozilgan. To'lovni qilganingizdan keyin administrator uni tekshirib tasdiqlaydi va buyurtmangiz holati yangilanadi.",
+       "The available payment methods are listed under “Payment instructions” on your order page. After you pay, an administrator checks and confirms it, and your order status updates.",
+       "Доступные способы оплаты указаны в разделе «Инструкция по оплате» на странице заказа. После оплаты администратор проверяет и подтверждает её, и статус заказа обновляется.")),
+    (T("Natija yoqmasa nima bo'ladi?", "What if I don't like the result?", "Что, если результат не понравится?"),
+     T("Buyurtma sahifasidagi «Tuzatish so'rash» tugmasi orqali nimani o'zgartirish kerakligini yozing — ishni tuzatib qayta topshiramiz. Tuzatishlar soni xizmat shartlarida ko'rsatilgan.",
+       "Use “Request revision” on your order page and describe what to change — we fix it and deliver again. The number of revisions is listed in the service terms.",
+       "Нажмите «Запросить доработку» на странице заказа и опишите, что изменить, — мы исправим и сдадим работу снова. Количество правок указано в условиях услуги.")),
+    (T("Buyurtmam qay holatda ekanini qanday bilaman?", "How do I follow my order?", "Как следить за заказом?"),
+     T("Kabinetingizdagi «Buyurtmalarim» bo'limida har bir bosqich ko'rinadi. Savolingizni buyurtma ichidagi chatda yozing. Telegram orqali kirgan bo'lsangiz, yangiliklar Telegram'ingizga ham keladi.",
+       "Every stage is shown under “My orders” in your account. Ask questions in the order chat. If you signed in with Telegram, updates also arrive in Telegram.",
+       "Каждый этап виден в разделе «Мои заказы». Вопросы задавайте в чате заказа. Если вы вошли через Telegram, уведомления придут и туда.")),
+    (T("Tayyor ishni qanday olaman?", "How do I get the finished work?", "Как получить готовую работу?"),
+     T("Tayyor fayllar buyurtma sahifasidagi «Natijalar» bo'limida paydo bo'ladi — ularni istalgan vaqtda yuklab olasiz.",
+       "Finished files appear under “Deliverables” on your order page — download them any time.",
+       "Готовые файлы появляются в разделе «Результаты» на странице заказа — скачивайте их в любое время.")),
 ]
 
 PAGES = ["terms", "privacy", "refund-policy", "service-policy", "about", "ai-notice"]
@@ -304,6 +332,28 @@ def check_config() -> int:
     return 0
 
 
+def telegram_webhook() -> int:
+    """Points the bot at this server. Safe to repeat; run on every API start (entrypoint.sh)."""
+    from app.core.config import settings
+    from app.telegram.client import TelegramError, set_commands, set_webhook, webhook_url
+
+    if not (settings.TELEGRAM_BOT_TOKEN and settings.TELEGRAM_WEBHOOK_SECRET):
+        print("Telegram bot is not configured (TELEGRAM_BOT_TOKEN / TELEGRAM_WEBHOOK_SECRET); skipping webhook setup")
+        return 0
+    url = webhook_url()
+    if not url.startswith("https://"):
+        print("Telegram needs an https webhook address; set API_URL (or TELEGRAM_WEBHOOK_URL) to the public https address", file=sys.stderr)
+        return 1
+    try:
+        set_webhook(url, settings.TELEGRAM_WEBHOOK_SECRET, drop_pending=False)
+        set_commands()
+    except TelegramError as e:
+        print(f"Telegram webhook setup failed: {e}", file=sys.stderr)
+        return 1
+    print("Telegram webhook configured")  # never print the URL: it contains the secret
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="vimora")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -318,6 +368,7 @@ def main() -> int:
     sc.add_argument("--inactive", action="store_true", help="create services hidden until you activate them")
     sub.add_parser("check-config")
     sub.add_parser("backup-now", help="dump the database and upload it to Google Drive (needs GDRIVE_TOKEN)")
+    sub.add_parser("telegram-webhook", help="point the Telegram bot at this server (also run on every API start)")
     args = ap.parse_args()
     if args.cmd == "create-admin":
         return create_admin(args.email, args.password_env)
@@ -334,7 +385,7 @@ def main() -> int:
         return apply_prices()
     if args.cmd == "seed-catalog":
         return seed_catalog(args.inactive)
-    return {"seed-categories": seed_categories, "seed-service-drafts": seed_service_drafts, "seed-content": seed_content, "check-config": check_config}[args.cmd]()
+    return {"seed-categories": seed_categories, "seed-service-drafts": seed_service_drafts, "seed-content": seed_content, "check-config": check_config, "telegram-webhook": telegram_webhook}[args.cmd]()
 
 
 if __name__ == "__main__":

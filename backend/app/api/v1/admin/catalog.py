@@ -243,7 +243,7 @@ def bulk_services(body: BulkIn, db: DB = Depends(get_db), auth: Auth = Depends(r
         ok = True
         if body.action == "activate":
             area = s.service_area
-            ok = s.archived_at is None and (s.service_mode or "ONLINE") in ("ONLINE", "LOCAL", "HYBRID") and not (
+            ok = s.archived_at is None and (s.service_mode or "ONLINE") in ("ONLINE", "REMOTE", "LOCAL") and not (
                 s.service_mode == "LOCAL" and not (area and area.is_active and area.local_services_enabled))
             if ok:
                 s.is_active = True
