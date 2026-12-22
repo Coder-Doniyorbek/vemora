@@ -2,6 +2,15 @@ import { ERROR_TEXTS } from "./error-texts";
 const en = {
   meta: { title: "VEMORA — Every task. One intelligent platform.", description: "Digital tasks done by AI and checked by people. Describe a task, get a quotation, pay a deposit, receive reviewed results." },
   nav: { expand: "Expand menu", collapse: "Collapse menu", home: "Home", how: "How it works", order: "Place an order", services: "Services", assistant: "AI assistant", custom: "Custom request", about: "About", faq: "FAQ", contact: "Contact", signIn: "Sign in", signUp: "Create account", dashboard: "Dashboard", admin: "Admin", signOut: "Sign out", menu: "Menu", language: "Language", theme: "Theme", light: "Light", dark: "Dark" },
+  lesson: {
+    title: "Do it yourself", sub: "Watch a step-by-step video lesson and do it on your own.", buy: "Get the video lesson", minutes: "{n} min", oneTime: "One-time payment · yours to rewatch",
+    orUs: "Or we do it for you", login: "Sign in to buy",
+    nav: "Video lessons", listSub: "The lessons you bought. Paid lessons open here.", empty: "No video lessons yet", emptyBody: "On a service page choose “Do it yourself” to buy its video lesson.",
+    waitTitle: "Waiting for payment", waitBody: "Pay by card transfer and write this code in the transfer note. We open the lesson as soon as we see the payment.",
+    code: "Payment code", amount: "Amount", noInstr: "We will send you the card details on Telegram or by phone.", cancel: "Cancel the purchase", cancelled: "Purchase cancelled",
+    paidTitle: "Your lesson", help: "Didn't work out?", helpBody: "No problem: order the service and we will do it for you.", order: "Order the service",
+    st: { PENDING: "Waiting for payment", PAID: "Open", CANCELLED: "Cancelled" }, open: "Open the lesson", back: "All lessons",
+  },
   common: {
     loading: "Loading…", save: "Save changes", saved: "Saved", cancel: "Cancel", confirm: "Confirm", close: "Close", back: "Back", next: "Next", search: "Search", retry: "Try again",
     required: "Required", optional: "optional", edit: "Edit", delete: "Delete", create: "Create", yes: "Yes", no: "No", all: "All", none: "None", send: "Send", download: "Download",
@@ -324,6 +333,14 @@ const en = {
     pricePositive: "Enter a price above zero", clickToEdit: "Click to change the price", bulkDone: "Updated: {n}", bulkSkipped: "skipped: {n}", selected: "{n} selected",
     pz: { coverage: "Price coverage", coverageSub: "{a} of {b} services have a price", allCats: "All categories", selectPage: "Select page", deposit: "Deposit", full: "All price settings",
       changeBy: "Change prices by", apply: "Apply", pctHint: "Rounded to whole amounts. Individual-quote services are skipped." },
+    lesson: {
+      title: "Video lesson (do it yourself)", on: "On sale on the service page", off: "Not added",
+      hint: "Record the work yourself (e.g. with OBS), upload it to YouTube as “Unlisted” and paste the link. Only customers whose payment you confirm can watch it. Do not use other people's videos.",
+      url: "YouTube link", price: "Price, sum", minutes: "Length, min", save: "Save the lesson", remove: "Remove", saved: "Lesson saved", removed: "Lesson removed",
+      nav: "Video lessons", sub: "Customers who bought a lesson. Check the transfer by its code, then open the lesson.", empty: "No lesson purchases yet",
+      emptyBody: "Add a video lesson to a service: open the service and fill in “Video lesson”.", confirm: "Payment received — open", confirmQ: "Did {amount} with code {code} arrive?",
+      confirmed: "Lesson opened for the customer", cancel: "Cancel", cancelled: "Purchase cancelled", code: "Code", customer: "Customer", tabs: { PENDING: "Waiting", PAID: "Paid", CANCELLED: "Cancelled" },
+    },
     sv: {
       sub: "{n} services · {a} on the site · {c} categories",
       status: { all: "All", active: "On the site", off: "Hidden", featured: "Featured", unpriced: "No price", archived: "Archive" },

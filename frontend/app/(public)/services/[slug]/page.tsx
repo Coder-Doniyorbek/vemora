@@ -5,6 +5,7 @@ import { BackLink } from "@/components/back-link";
 import { ModeBadge } from "@/components/mode-badge";
 import { ServicePhoto } from "@/components/service-photo";
 import { notFound } from "next/navigation";
+import { LessonOffer, OrUsDivider } from "@/features/lessons/lesson-offer";
 import { OrderForm } from "@/features/order-form";
 import { priceLabel } from "@/features/service-card";
 import { getServerDict } from "@/lib/i18n/server";
@@ -72,6 +73,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           )}
         </div>
         <aside className="lg:sticky lg:top-24 lg:self-start">
+          {s.is_active && s.lesson && <><LessonOffer service={s} /><OrUsDivider /></>}
           {s.is_active ? <OrderForm service={s} /> : <p className="rounded-[10px] border border-border p-6 text-muted">{t.services.unavailable}</p>}
         </aside>
       </div>

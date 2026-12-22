@@ -10,6 +10,7 @@ describe("CSP middleware", () => {
     expect(script).not.toContain("unsafe-inline");
     expect(script).not.toContain("unsafe-eval");
     expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("frame-src https://www.youtube-nocookie.com");  // only the lesson player may be framed
     expect(csp).toContain("frame-ancestors 'none'");
   });
 

@@ -74,6 +74,11 @@ class Service(IdMixin, TimestampMixin, Base):
     revision_limit: Mapped[int] = mapped_column(Integer, default=2, nullable=False)
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # "Do it yourself" video lesson: the owner's own unlisted YouTube video, sold for a small price.
+    # The video id is never shown publicly, only to customers whose purchase was confirmed.
+    lesson_video_id: Mapped[str | None] = mapped_column(String(20))
+    lesson_price_minor: Mapped[int | None] = mapped_column(BigInteger)
+    lesson_minutes: Mapped[int | None] = mapped_column(Integer)
 
     category: Mapped[ServiceCategory] = relationship(back_populates="services", lazy="joined")
     service_area: Mapped[ServiceArea | None] = relationship(lazy="selectin")
@@ -128,3 +133,24 @@ class PromoCodeUsage(IdMixin, Base):
     order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), unique=True, nullable=False)
     discount_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class LessonPurchase(IdMixin, TimestampMixin, Base):
+    """A customer's purchase of a service's video lesson. Paid by hand (card transfer); staff confirm it to unlock the video."""
+
+    __tablename__ = "lesson_purchases"
+    __table_args__ = (
+        CheckConstraint("status IN ('PENDING','PAID','CANCELLED')", name="lesson_status_valid"),
+        CheckConstraint("price_minor > 0", name="lesson_price_positive"),
+    )
+    reference: Mapped[str] = mapped_column(String(16), unique=True, nullable=False)  # shown to the customer for the transfer note
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    service_id: Mapped[int] = mapped_column(ForeignKey("services.id", ondelete="RESTRICT"), index=True, nullable=False)
+    price_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)  # snapshot at purchase time
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    status: Mapped[str] = mapped_column(String(12), index=True, nullable=False)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    confirmed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+    service: Mapped[Service] = relationship(lazy="joined")

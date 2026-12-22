@@ -1,5 +1,5 @@
 from app.models.ai import AIExecution, AIExecutionStep, AIModelConfiguration, AIProvider, AIReview, AIUsageRecord
-from app.models.catalog import PromoCode, PromoCodeUsage, Service, ServiceArea, ServiceCategory, ServicePricing
+from app.models.catalog import LessonPurchase, PromoCode, PromoCodeUsage, Service, ServiceArea, ServiceCategory, ServicePricing
 from app.models.content import (
     Attachment,
     AuditLog,
@@ -32,7 +32,7 @@ from app.models.user import (
 
 __all__ = [
     "AIExecution", "AIExecutionStep", "AIModelConfiguration", "AIProvider", "AIReview", "AIUsageRecord",
-    "PromoCode", "PromoCodeUsage", "Service", "ServiceArea", "ServiceCategory", "ServicePricing",
+    "LessonPurchase", "PromoCode", "PromoCodeUsage", "Service", "ServiceArea", "ServiceCategory", "ServicePricing",
     "Attachment", "AuditLog", "ContactRequest", "Conversation", "Deliverable", "FAQItem", "Message",
     "Notification", "OrderCounter", "StaticPage", "SystemSetting",
     "Invoice", "Order", "OrderEvent", "OrderItem", "Quotation",

@@ -4,6 +4,15 @@ import type { Dict } from "./en";
 const uz: Dict = {
   meta: { title: "VEMORA — Har bir vazifa. Bitta aqlli platforma.", description: "Raqamli vazifalar sun'iy intellekt yordamida bajariladi va mutaxassis tomonidan tekshiriladi. Vazifani yozing, narx oling, oldindan to'lang, tekshirilgan natijani oling." },
   nav: { expand: "Menyuni ochish", collapse: "Menyuni yig'ish", home: "Bosh sahifa", how: "Qanday ishlaydi?", order: "Buyurtma berish", services: "Xizmatlar", assistant: "AI yordamchi", custom: "Maxsus buyurtma", about: "Biz haqimizda", faq: "Savollar", contact: "Aloqa", signIn: "Kirish", signUp: "Ro'yxatdan o'tish", dashboard: "Kabinet", admin: "Admin", signOut: "Chiqish", menu: "Menyu", language: "Til", theme: "Mavzu", light: "Yorug'", dark: "Qorong'i" },
+  lesson: {
+    title: "O'zim qilaman", sub: "Qadamma-qadam video darsni ko'rib, o'zingiz bajaring.", buy: "Video darsni olish", minutes: "{n} daqiqa", oneTime: "Bir martalik to'lov · xohlagancha qayta ko'rasiz",
+    orUs: "Yoki biz qilib beramiz", login: "Sotib olish uchun kiring",
+    nav: "Video darslar", listSub: "Sotib olgan darslaringiz. To'langan dars shu yerda ochiladi.", empty: "Hali video dars yo'q", emptyBody: "Xizmat sahifasida «O'zim qilaman» ni tanlab, video darsni sotib oling.",
+    waitTitle: "To'lov kutilmoqda", waitBody: "Kartaga o'tkazma qiling va izohga shu kodni yozing. To'lovni ko'rishimiz bilan dars ochiladi.",
+    code: "To'lov kodi", amount: "Summa", noInstr: "Karta ma'lumotlarini sizga Telegram yoki telefon orqali yuboramiz.", cancel: "Xaridni bekor qilish", cancelled: "Xarid bekor qilindi",
+    paidTitle: "Sizning darsingiz", help: "Qila olmadingizmi?", helpBody: "Hechqisi yo'q: xizmatga buyurtma bering, biz qilib beramiz.", order: "Xizmatga buyurtma berish",
+    st: { PENDING: "To'lov kutilmoqda", PAID: "Ochiq", CANCELLED: "Bekor qilingan" }, open: "Darsni ochish", back: "Barcha darslar",
+  },
   common: {
     loading: "Yuklanmoqda…", save: "Saqlash", saved: "Saqlandi", cancel: "Bekor qilish", confirm: "Tasdiqlash", close: "Yopish", back: "Orqaga", next: "Keyingi", search: "Qidirish", retry: "Qayta urinish",
     required: "Majburiy", optional: "ixtiyoriy", edit: "Tahrirlash", delete: "O'chirish", create: "Yaratish", yes: "Ha", no: "Yo'q", all: "Barchasi", none: "Yo'q", send: "Yuborish", download: "Yuklab olish",
@@ -326,6 +335,14 @@ const uz: Dict = {
     pricePositive: "Noldan katta narx kiriting", clickToEdit: "Narxni o'zgartirish uchun bosing", bulkDone: "Yangilandi: {n} ta", bulkSkipped: "o'tkazib yuborildi: {n} ta", selected: "{n} ta tanlandi",
     pz: { coverage: "Narx qo'yilganlik", coverageSub: "{b} ta xizmatdan {a} tasining narxi bor", allCats: "Barcha yo'nalishlar", selectPage: "Sahifani tanlash", deposit: "Oldindan", full: "Barcha narx sozlamalari",
       changeBy: "Narxni o'zgartirish:", apply: "Qo'llash", pctHint: "Butun summaga yaxlitlanadi. Individual narxli xizmatlar o'zgarmaydi." },
+    lesson: {
+      title: "Video dars (o'zim qilaman)", on: "Xizmat sahifasida sotuvda", off: "Qo'shilmagan",
+      hint: "Ishni o'zingiz yozib oling (masalan OBS bilan), YouTube'ga «Ro'yxatda yo'q» (Unlisted) qilib yuklang va havolani qo'ying. Uni faqat to'lovini tasdiqlagan mijozlar ko'radi. Boshqalarning videosini ishlatmang.",
+      url: "YouTube havolasi", price: "Narxi, so'm", minutes: "Davomiyligi, daq", save: "Darsni saqlash", remove: "Olib tashlash", saved: "Dars saqlandi", removed: "Dars olib tashlandi",
+      nav: "Video darslar", sub: "Dars sotib olgan mijozlar. O'tkazmani kod bo'yicha tekshiring va darsni oching.", empty: "Hali dars sotib olinmagan",
+      emptyBody: "Xizmatga video dars qo'shing: xizmatni oching va «Video dars» bo'limini to'ldiring.", confirm: "To'lov keldi — ochish", confirmQ: "{code} kodli {amount} keldimi?",
+      confirmed: "Dars mijoz uchun ochildi", cancel: "Bekor qilish", cancelled: "Xarid bekor qilindi", code: "Kod", customer: "Mijoz", tabs: { PENDING: "Kutilmoqda", PAID: "To'langan", CANCELLED: "Bekor qilingan" },
+    },
     sv: {
       sub: "{n} ta xizmat · {a} tasi saytda · {c} ta yo'nalish",
       status: { all: "Hammasi", active: "Saytda", off: "Yashirin", featured: "Tavsiya", unpriced: "Narxsiz", archived: "Arxiv" },

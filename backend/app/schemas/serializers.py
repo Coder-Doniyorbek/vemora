@@ -83,6 +83,8 @@ def area_admin(a: ServiceArea) -> dict:
             "sort_order": a.sort_order}
 
 
+from app.services.lessons import lesson_public  # noqa: E402  (after the helpers it needs)
+
 def service_out(s: Service, lang: str | None = None, *, full: bool = False, image_url: str | None = None) -> dict:
     tr = (lambda v: v) if (full or lang is None) else (lambda v: pick(v, lang))
     out = {
@@ -93,6 +95,7 @@ def service_out(s: Service, lang: str | None = None, *, full: bool = False, imag
         "ai_eligible": s.ai_eligible, "revision_limit": s.revision_limit, "pricing": pricing_out(s, None if full else lang),
         "mode": s.service_mode or "ONLINE", "requires_file": s.requires_file, "availability_status": _availability(s),
         "service_area": area_public(s.service_area, None if full else lang) if s.service_area else None,
+        "lesson": lesson_public(s),
     }
     if full or lang is not None:
         out["description"] = tr(s.description)
@@ -101,7 +104,8 @@ def service_out(s: Service, lang: str | None = None, *, full: bool = False, imag
     if full:
         out.update(ai_capability=s.ai_capability, ai_auto_deliver=s.ai_auto_deliver, sort_order=s.sort_order, image_attachment_id=s.image_attachment_id,
                    cover_image_url=s.cover_image_url, cover_image_credit=s.cover_image_credit, service_mode=s.service_mode,
-                   service_area_id=s.service_area_id, archived_at=iso(s.archived_at), category_id=s.category_id)
+                   service_area_id=s.service_area_id, archived_at=iso(s.archived_at), category_id=s.category_id,
+                   lesson_video_id=s.lesson_video_id)
     return out
 
 

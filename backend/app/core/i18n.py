@@ -40,6 +40,8 @@ MESSAGES: dict[str, dict[str, str]] = {
     "n.handover.proposed.body": {"uz": "Taklif qilingan joy: {place}. Buyurtma sahifasida tasdiqlang.", "en": "Proposed place: {place}. Please confirm on the order page.", "ru": "Предложенное место: {place}. Подтвердите на странице заказа."},
     "n.handover.confirmed.title": {"uz": "Uchrashuv tasdiqlandi: {order}", "en": "Meeting confirmed: {order}", "ru": "Встреча подтверждена: {order}"},
     "n.handover.confirmed.body": {"uz": "Joy: {place}. Vaqti buyurtma sahifasida.", "en": "Place: {place}. The time is on the order page.", "ru": "Место: {place}. Время на странице заказа."},
+    "n.lesson.unlocked.title": {"uz": "Video dars ochildi: {lesson}", "en": "Your video lesson is unlocked: {lesson}", "ru": "Видеоурок открыт: {lesson}"},
+    "n.lesson.unlocked.body": {"uz": "To'lovingiz tasdiqlandi. Darsni kabinetingizda ko'ring.", "en": "Your payment was confirmed. Watch the lesson in your account.", "ru": "Оплата подтверждена. Смотрите урок в личном кабинете."},
     "n.payment.due.title": {"uz": "To'lov kutilmoqda: {order}", "en": "Payment due: {order}", "ru": "Ожидается оплата: {order}"},
     "n.payment.due.body": {"uz": "Ishni boshlash uchun {amount} oldindan to'lang.", "en": "Pay the {amount} deposit to start the work.", "ru": "Внесите предоплату {amount}, чтобы начать работу."},
     "n.work.started.title": {"uz": "Ish boshlandi: {order}", "en": "Work has started: {order}", "ru": "Работа начата: {order}"},

@@ -16,6 +16,7 @@ export function buildCsp(nonce: string, prod = isProd): string {
     "img-src 'self' data: blob: https://images.unsplash.com https://unsplash.com",
     "font-src 'self'",
     `connect-src 'self'${prod ? "" : " ws: http://127.0.0.1:8000"}`,
+    "frame-src https://www.youtube-nocookie.com",  // video lessons only
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

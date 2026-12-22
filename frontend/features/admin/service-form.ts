@@ -25,7 +25,7 @@ export function serviceFromApi(d: Svc): Svc {
 /** Form -> request body: drops the read-only fields the API returns but refuses to accept. */
 export function serviceBody(s: Svc): Record<string, unknown> {
   const body: Record<string, unknown> = { ...s };
-  ["id", "category", "image_url", "image_credit", "archived_at", "order_count", "capabilities", "mode", "availability_status", "service_area"].forEach((k) => delete body[k]);
+  ["id", "category", "image_url", "image_credit", "archived_at", "order_count", "capabilities", "mode", "availability_status", "service_area", "lesson", "lesson_video_id"].forEach((k) => delete body[k]);
   return body;
 }
 

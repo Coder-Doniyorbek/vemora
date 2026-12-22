@@ -13,7 +13,7 @@ from app.api.deps import Auth, RequestCtx, get_ctx, get_db, get_staff, require
 from app.core.config import settings
 from app.core.db import utcnow
 from app.core.errors import ConfigurationRequired, NotFound
-from app.models import AIExecution, AIUsageRecord, AuditLog, ContactRequest, FAQItem, Notification, Order, Payment, Service, StaticPage, User
+from app.models import AIExecution, AIUsageRecord, AuditLog, ContactRequest, FAQItem, LessonPurchase, Notification, Order, Payment, Service, StaticPage, User
 from app.models.enums import ActorType as A
 from app.models.enums import AIExecutionStatus as X
 from app.models.enums import NotificationChannel
@@ -109,6 +109,7 @@ def badges(db: DB = Depends(get_db), auth: Auth = Depends(get_staff)):
         "ai": db.scalar(select(func.count()).select_from(AIExecution).where(AIExecution.status == X.REVIEW_REQUIRED)) or 0,
         "inbox": db.scalar(select(func.count()).select_from(ContactRequest).where(ContactRequest.handled_at.is_(None))) or 0,
         "unpriced": _unpriced_services(db),
+        "lessons": db.scalar(select(func.count()).select_from(LessonPurchase).where(LessonPurchase.status == "PENDING")) or 0,
     }
 
 

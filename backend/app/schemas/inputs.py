@@ -296,6 +296,9 @@ class ServiceIn(Strict):
     revision_limit: int = Field(2, ge=0, le=20)
     sort_order: int = 0
     pricing: PricingIn
+    # read-only: returned by GET so clients may echo them back; the lesson is changed only via PUT /admin/services/{id}/lesson
+    lesson: dict | None = None
+    lesson_video_id: str | None = Field(None, max_length=20)
 
 
 class PromoIn(Strict):

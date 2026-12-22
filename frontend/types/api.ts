@@ -18,6 +18,13 @@ export type Service = {
   estimated_delivery: string; estimated_hours: number | null; allows_attachments: boolean; is_active: boolean; is_featured: boolean; ai_eligible: boolean;
   revision_limit: number; pricing: Pricing | null; required_fields?: RequiredField[]; examples?: { title: string; text: string }[];
   mode: ServiceMode; requires_file: boolean; availability_status: "ACTIVE" | "PAUSED" | "FUTURE" | "ARCHIVED"; service_area: Area | null; available_in_area?: boolean;
+  lesson?: LessonOffer | null;
+};
+export type LessonOffer = { price_minor: number; currency: string; minutes: number | null };
+export type LessonPurchase = {
+  id: number; reference: string; status: "PENDING" | "PAID" | "CANCELLED"; price_minor: number; currency: string; created_at: string | null; paid_at: string | null;
+  service: { slug: string; name: string; minutes: number | null; mode: ServiceMode }; video_id: string | null; instructions?: string | null;
+  user_id?: number; customer?: { id: number; email: string; full_name: string; telegram_only?: boolean; telegram_username?: string | null };
 };
 export type ServiceMode = "ONLINE" | "REMOTE" | "LOCAL" | "FUTURE" | "DISABLED";
 export type Area = { slug: string; kind: "REGION" | "DISTRICT" | "LOCALITY" | "OTHER"; name: string; region: string; district: string; locality: string; local_services_enabled: boolean; rules: string };
