@@ -159,3 +159,37 @@
 @keyframes vimora-step-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
 @keyframes vimora-step-back { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
 @keyframes vimora-float-flat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -12px, 0); } }
+
+
+/* ---- Login: laptop buddy scene (features/auth/buddy-scene.tsx) ---- */
+/* the scene is always night: re-resolve the theme colours inside it (the @theme ones resolve at :root) */
+.dv-room { --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-fg: var(--fg); --color-muted: var(--muted); --color-border: var(--border); --color-accent: var(--accent); --color-accent-fg: var(--accent-fg); --color-ink: var(--ink); --color-glow: var(--glow); --color-ink-fg: var(--ink-fg); --color-ink-hover: var(--ink-hover); --color-accent-hover: var(--accent-hover); --color-soft: var(--soft); --color-soft-2: var(--soft-2); --color-switch: var(--switch); --color-tint-0: var(--tint-0); --color-tint-1: var(--tint-1); --color-tint-2: var(--tint-2); --color-tint-3: var(--tint-3); --color-tint-4: var(--tint-4); --color-tint-5: var(--tint-5); --color-danger: var(--danger); --color-ok: var(--ok); --color-warn: var(--warn); color: var(--fg); }
+.dv-room .dv-fade { opacity: 0; transition: opacity .6s ease; }
+.dv-room[data-on="1"] .dv-fade { opacity: 1; }
+.dv-room .dv-glow { background: radial-gradient(50% 55% at 50% 45%, rgb(255 214 160 / 0.30), transparent 70%); filter: blur(8px); }
+.dv-room .dv-screen { opacity: 0; transition: opacity .35s ease; }
+.dv-room[data-on="1"] .dv-screen { opacity: 1; }
+.dv-room .dv-logo, .dv-room .dv-face { opacity: 0; }
+.dv-room[data-on="1"] .dv-logo { animation: dv-logo 1.1s ease both; transform-origin: 160px 87px; }
+.dv-room[data-on="1"] .dv-face { animation: dv-face-in .45s ease .95s both; }
+.dv-room .dv-eyes { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), opacity .2s ease; }
+.dv-room .dv-blink { transform-origin: 160px 80px; animation: dv-blink 4.5s ease-in-out infinite 2s; }
+.dv-room .dv-shut { opacity: 0; transition: opacity .2s ease; }
+.dv-room[data-look="look"] .dv-eyes { transform: translate(var(--dv-x, 0px), 5px); }
+.dv-room[data-look="shy"] .dv-eyes { opacity: 0; }
+.dv-room[data-look="shy"] .dv-shut { opacity: 1; }
+.dv-room .dv-mouth { transition: d .3s ease; }
+.dv-room[data-look="shy"] .dv-mouth { d: path("M150 106 Q160 110 170 106"); }
+.dv-room .dv-power { border-color: rgb(255 255 255 / 0.12); background: #241d17; color: rgb(255 255 255 / 0.45); box-shadow: 0 0 0 4px rgb(217 168 119 / 0.10); animation: dv-call 2.2s ease-in-out infinite; }
+.dv-room[data-on="1"] .dv-power { color: #ffd28e; border-color: rgb(217 168 119 / 0.5); box-shadow: 0 0 14px rgb(255 190 110 / 0.55); animation: none; }
+.dv-room .dv-mote { opacity: .12; animation: dv-drift 9s ease-in-out infinite, dv-twinkle 3.2s ease-in-out infinite; transition: opacity .6s ease; }
+.dv-room[data-on="1"] .dv-mote { opacity: .8; box-shadow: 0 0 8px 1px rgb(255 205 130 / 0.7); }
+.dv-room .dv-card { border-color: rgb(255 255 255 / 0.07); opacity: .8; transition: opacity .6s ease, box-shadow .6s ease, border-color .6s ease; }
+.dv-room[data-on="1"] .dv-card { opacity: 1; border-color: rgb(217 168 119 / 0.28); box-shadow: -40px 0 100px -40px rgb(255 190 110 / 0.38), 0 30px 60px -30px rgb(0 0 0 / 0.7); }
+.dv-room[data-on="1"] .dv-hint { opacity: .55; }
+@keyframes dv-logo { 0% { opacity: 0; transform: scale(.8); } 25%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.06); } }
+@keyframes dv-face-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes dv-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes dv-call { 0%, 100% { box-shadow: 0 0 0 4px rgb(217 168 119 / 0.10); } 50% { box-shadow: 0 0 0 9px rgb(217 168 119 / 0.04); } }
+@keyframes dv-drift { 0%, 100% { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(10px, -16px, 0); } 66% { transform: translate3d(-8px, -6px, 0); } }
+@keyframes dv-twinkle { 0%, 100% { filter: brightness(.7); } 50% { filter: brightness(1.4); } }

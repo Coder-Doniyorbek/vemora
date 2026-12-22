@@ -12,48 +12,28 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Checkbox, Field, Input } from "@/components/ui/field";
 import { ErrorState, Notice } from "@/components/ui/misc";
 import { api, ApiError, errorMessage } from "@/lib/api";
-import { Clock3, ShieldCheck, Sparkles } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/client";
 import type { Me } from "@/types/api";
+import { BuddyScene } from "./buddy-scene";
 import { TelegramLogin } from "./telegram-login";
 
 export function AuthShell({ title, sub, children, mode }: { title: string; sub?: string; children: ReactNode; mode?: "login" | "register" }) {
   const { t } = useI18n();
   const A = t.auth;
-  const perks = [{ Icon: ShieldCheck, text: A.side.perks[0] }, { Icon: Sparkles, text: A.side.perks[1] }, { Icon: Clock3, text: A.side.perks[2] }];
+  const caption = (
+    <div className="max-w-[34ch]">
+      <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[12px] text-white/75"><span className="h-1.5 w-1.5 rounded-full bg-[#d9a877]" />VEMORA</span>
+      <p className="display mt-3 text-[22px] leading-[1.2] text-white/90">{A.side.title}</p>
+    </div>
+  );
   return (
-    <div className="relative px-4 py-5 sm:px-6 sm:py-6">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(60%_60%_at_70%_0%,var(--glow),transparent)]" aria-hidden />
-      <div className="mx-auto grid max-w-[1040px] overflow-hidden rounded-[30px] border border-border bg-surface shadow-[var(--shadow-lift)] lg:grid-cols-[1fr_1.05fr]">
-        {/* brand side */}
-        <aside className="relative hidden overflow-hidden bg-[#18201d] p-8 text-white lg:flex lg:flex-col dark:bg-[#120f0d]">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/30 blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute -bottom-28 -left-16 h-64 w-64 rounded-full bg-[#7fb069]/15 blur-3xl" aria-hidden />
-          <span className="relative inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[12px] text-white/80"><span className="h-1.5 w-1.5 rounded-full bg-[#7fb069]" />VEMORA</span>
-          <h2 className="display relative mt-5 text-[32px] leading-[1.1]">{A.side.title}</h2>
-          <p className="relative mt-3 max-w-[38ch] text-[14px] leading-relaxed text-white/65">{A.side.sub}</p>
-          <ul className="relative mt-6 space-y-3">
-            {perks.map(({ Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-[13.5px] text-white/85">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-white/10 text-[#e8b98f]"><Icon className="h-4 w-4" aria-hidden /></span>{text}
-              </li>
-            ))}
-          </ul>
-          {/* order progress illustration (no real data) */}
-          <div className="relative mt-auto rounded-[20px] border border-white/10 bg-white/[0.06] p-4 backdrop-blur" aria-hidden>
-            <div className="flex items-center justify-between text-[12px]"><span className="text-white/60">{A.side.cardTitle}</span><span className="rounded-full bg-[#7fb069]/20 px-2 py-0.5 text-[11px] text-[#b9dca6]">{t.stage[3]}</span></div>
-            <div className="mt-3 grid grid-cols-6 gap-1.5">
-              {t.stage.map((s, i) => <span key={s} className={cn("h-1.5 rounded-full", i < 3 ? "bg-accent" : i === 3 ? "animate-pulse bg-accent/60" : "bg-white/15")} />)}
-            </div>
-            <div className="mt-2 grid grid-cols-6 gap-1.5 text-[10px] text-white/45">{t.stage.map((s) => <span key={s} className="truncate">{s}</span>)}</div>
-          </div>
-        </aside>
-
-        {/* form side */}
-        <div className="flex flex-col justify-center px-6 py-7 sm:px-10 sm:py-8">
+    <div className="px-3 py-4 sm:px-6 sm:py-6">
+      <div className="mx-auto max-w-[1080px]">
+        <BuddyScene caption={caption}>
           {mode && (
-            <div className="mb-5 grid grid-cols-2 gap-1 rounded-full border border-border bg-bg p-1 text-[13.5px] font-medium" role="tablist">
+            <div className="mb-5 grid grid-cols-2 gap-1 rounded-full border border-border bg-bg/60 p-1 text-[13.5px] font-medium" role="tablist">
               <Link href="/login" role="tab" aria-selected={mode === "login"} className={cn("rounded-full py-2 text-center transition-colors", mode === "login" ? "bg-ink text-ink-fg shadow-[var(--shadow-soft)]" : "text-muted hover:text-fg")}>{t.nav.signIn}</Link>
               <Link href="/register" role="tab" aria-selected={mode === "register"} className={cn("rounded-full py-2 text-center transition-colors", mode === "register" ? "bg-ink text-ink-fg shadow-[var(--shadow-soft)]" : "text-muted hover:text-fg")}>{t.nav.signUp}</Link>
             </div>
@@ -61,7 +41,7 @@ export function AuthShell({ title, sub, children, mode }: { title: string; sub?:
           <h1 className="display text-[27px] leading-tight sm:text-[30px]">{title}</h1>
           {sub && <p className="mt-1.5 text-[14px] text-muted">{sub}</p>}
           <div className="mt-5">{children}</div>
-        </div>
+        </BuddyScene>
       </div>
     </div>
   );

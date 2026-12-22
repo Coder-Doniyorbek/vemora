@@ -74,6 +74,7 @@ const en = {
     aiNotice: "Some work may be done with AI assistance and is always reviewed by a person.",
   },
   auth: {
+    buddy: { on: "Turn the laptop on", off: "Turn the laptop off", hint: "Press the button to wake the laptop" },
     side: { title: "Every task. One intelligent platform.", sub: "Order digital work, follow every step and get results checked by a person.", perks: ["Payments and files are protected", "AI does the work, a specialist checks it", "Track your order in real time"], cardTitle: "Your order", safe: "Secure sign-in · your password is never shown to anyone" }, 
     showPassword: "Show password", hidePassword: "Hide password",
     pw: { too_short: "at least 10 characters", too_long: "at most 256 characters", classes: "use at least three of: lowercase, uppercase, digits, symbols (!@#…)", contains_email: "must not contain your email name", too_common: "too common — choose another" },

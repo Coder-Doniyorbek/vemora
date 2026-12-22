@@ -85,7 +85,7 @@ export function TelegramLogin({ next }: { next: string }) {
             {T.waiting}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button asChild size="lg" className="flex-1 bg-[#2AABEE] text-white hover:bg-[#229ED9]">
+            <Button asChild size="lg" className="flex-1 bg-[#2AABEE]! text-white! shadow-[0_8px_22px_-10px_rgb(42_171_238/0.8)]! hover:bg-[#229ED9]!">
               <a href={req.url} target="_blank" rel="noopener noreferrer"><TelegramIcon className="h-5 w-5" />{T.open}</a>
             </Button>
             <Button type="button" variant="ghost" size="lg" onClick={() => { setState("idle"); setReq(null); }}>{T.cancel}</Button>
@@ -93,7 +93,7 @@ export function TelegramLogin({ next }: { next: string }) {
         </div>
       ) : (
         <>
-          <Button type="button" size="lg" className="w-full bg-[#2AABEE] text-[15px] text-white hover:bg-[#229ED9]" loading={state === "starting"} onClick={begin}>
+          <Button type="button" size="lg" className="w-full bg-[#2AABEE]! text-[15px] text-white! shadow-[0_8px_22px_-10px_rgb(42_171_238/0.8)]! hover:bg-[#229ED9]!" loading={state === "starting"} onClick={begin}>
             <TelegramIcon className="h-5 w-5" />{T.button}
           </Button>
           <p className="text-center text-[12.5px] text-muted">{state === "expired" ? T.expired : T.hint}</p>
