@@ -319,7 +319,7 @@ const ru: Dict = {
       openQueue: "Открыть очередь", newToday: "новых за 24 ч: {n}", inWork: "в работе: {n}", localOpen: "Открытые местные заказы", unpriced: "Услуги без цены",
       activeServices: "на сайте: {n}", ordersTitle: "Новые заказы за 14 дней", twoWeeks: "{n} за 14 дней", more: "Подробнее", noPayments: "Платежей пока нет.",
       aiRunning: "В работе", aiFailed: "Ошибки, 7 дн", aiToday: "Потрачено сегодня", allOrders: "Все заказы", shortcuts: "Быстрые ссылки",
-      int: { email: "Email", telegram: "Telegram", ai: "ИИ", click: "Click", payme: "Payme", stripe: "Stripe", s3: "Хранилище", sandbox: "Песочница" },
+      int: { email: "Email", telegram: "Telegram", antivirus: "Антивирус", ai: "ИИ", click: "Click", payme: "Payme", stripe: "Stripe", s3: "Хранилище", sandbox: "Песочница" },
       intHint: "Серые пока не подключены. Большинство настраивается в файле .env на сервере; ИИ подключается в разделе «ИИ».",
     },
     pricePositive: "Введите цену больше нуля", clickToEdit: "Нажмите, чтобы изменить цену", bulkDone: "Обновлено: {n}", bulkSkipped: "пропущено: {n}", selected: "Выбрано: {n}",

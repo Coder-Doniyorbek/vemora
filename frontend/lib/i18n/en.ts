@@ -317,7 +317,7 @@ const en = {
       openQueue: "Open the queue", newToday: "{n} new in 24 h", inWork: "{n} in progress", localOpen: "Open local orders", unpriced: "Services without a price",
       activeServices: "{n} services on the site", ordersTitle: "New orders, last 14 days", twoWeeks: "{n} in 14 days", more: "Details", noPayments: "No payments yet.",
       aiRunning: "Running", aiFailed: "Failed, 7 d", aiToday: "Spent today", allOrders: "All orders", shortcuts: "Shortcuts",
-      int: { email: "Email", telegram: "Telegram", ai: "AI", click: "Click", payme: "Payme", stripe: "Stripe", s3: "File storage", sandbox: "Sandbox" },
+      int: { email: "Email", telegram: "Telegram", antivirus: "Antivirus", ai: "AI", click: "Click", payme: "Payme", stripe: "Stripe", s3: "File storage", sandbox: "Sandbox" },
       intHint: "Grey ones are not connected yet. Most are set in the server's .env file; AI is connected in AI control.",
     },
     pricePositive: "Enter a price above zero", clickToEdit: "Click to change the price", bulkDone: "Updated: {n}", bulkSkipped: "skipped: {n}", selected: "{n} selected",

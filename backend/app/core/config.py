@@ -110,6 +110,10 @@ class Settings(BaseSettings):
     DOWNLOAD_LINK_TTL_SECONDS: int = 300
     CLAMAV_HOST: str = ""
     CLAMAV_PORT: int = 3310
+    # Accept only files the scanner reported CLEAN. Always on when CLAMAV_HOST is set (a scanner
+    # that is down or answers oddly rejects the upload); set it without CLAMAV_HOST to refuse uploads
+    # until a scanner is configured.
+    UPLOAD_SCAN_REQUIRED: bool = False
 
     # --- Observability -----------------------------------------------------------------
     SENTRY_DSN: str = ""
@@ -186,6 +190,8 @@ class Settings(BaseSettings):
             problems.append("S3_BUCKET, S3_ACCESS_KEY and S3_SECRET_KEY are required when STORAGE_BACKEND=s3")
         if self.TELEGRAM_BOT_TOKEN and not self.TELEGRAM_WEBHOOK_SECRET:
             problems.append("TELEGRAM_WEBHOOK_SECRET is required when TELEGRAM_BOT_TOKEN is set")
+        if self.UPLOAD_SCAN_REQUIRED and not self.CLAMAV_HOST:
+            problems.append("UPLOAD_SCAN_REQUIRED needs CLAMAV_HOST (a ClamAV clamd address)")
         if self.COOKIE_SECURE is False:
             problems.append("COOKIE_SECURE must not be disabled in production")
         if self.ADMIN_MFA_REQUIRED is False:
@@ -197,6 +203,7 @@ class Settings(BaseSettings):
         return {
             "email": self.EMAIL_BACKEND == "smtp" and bool(self.EMAIL_HOST and self.EMAIL_FROM),
             "telegram": bool(self.TELEGRAM_BOT_TOKEN),
+            "antivirus": bool(self.CLAMAV_HOST),
             "ai": bool(self.AI_PROVIDER and self.AI_API_KEY and self.AI_MODEL),
             "click": bool(self.CLICK_MERCHANT_ID and self.CLICK_SERVICE_ID and self.CLICK_SECRET_KEY),
             "payme": bool(self.PAYME_MERCHANT_ID and self.PAYME_SECRET_KEY),

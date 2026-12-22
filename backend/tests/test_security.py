@@ -279,3 +279,46 @@ def test_unexpected_errors_get_an_id_that_is_in_the_server_log(monkeypatch):
         assert any(err["request_id"] in m and "/api/v1/__boom" in m for m in logged)
     finally:
         app.router.routes = [rt for rt in app.router.routes if getattr(rt, "path", "") != "/api/v1/__boom"]
+
+
+# ------------------------------------------------------------------ malware scan, fail closed
+def test_upload_needs_a_clean_scan_when_a_scanner_is_configured(customer, monkeypatch):
+    from app.core.config import settings
+    from app.services import files
+
+    _, api = customer
+    monkeypatch.setattr(settings, "CLAMAV_HOST", "clamav.invalid")
+    for result, code in (("ERROR", "UPLOAD_SCAN_FAILED"), ("NOT_SCANNED", "UPLOAD_SCAN_FAILED"), ("INFECTED", "UPLOAD_MALWARE")):
+        monkeypatch.setattr(files, "scan_bytes", lambda data, r=result: r)
+        r = upload(api, "a.png", PNG)
+        assert r.status_code in (400, 503) and r.json()["error"]["code"] == code, result
+    monkeypatch.setattr(files, "scan_bytes", lambda data: "CLEAN")
+    r = upload(api, "a.png", PNG)
+    assert r.status_code in (200, 201), r.text
+
+
+def test_scanner_down_rejects_upload(customer, monkeypatch):
+    """A real connection failure to clamd: the file is refused, not stored unscanned."""
+    from app.core.config import settings
+
+    _, api = customer
+    monkeypatch.setattr(settings, "CLAMAV_HOST", "127.0.0.1")
+    monkeypatch.setattr(settings, "CLAMAV_PORT", 1)  # nothing listens here
+    r = upload(api, "a.png", PNG)
+    assert r.status_code == 503 and r.json()["error"]["code"] == "UPLOAD_SCAN_FAILED"
+
+
+def test_scan_required_without_scanner(customer, monkeypatch):
+    from app.core.config import settings
+
+    _, api = customer
+    monkeypatch.setattr(settings, "UPLOAD_SCAN_REQUIRED", True)
+    assert upload(api, "a.png", PNG).json()["error"]["code"] == "UPLOAD_SCAN_FAILED"
+    assert any("UPLOAD_SCAN_REQUIRED" in p for p in settings.validate_for_production())
+
+
+def test_no_scanner_keeps_uploads_working(customer):
+    """Without CLAMAV_HOST (today's hosting) uploads still work and are marked NOT_SCANNED."""
+    _, api = customer
+    r = upload(api, "a.png", PNG)
+    assert r.status_code in (200, 201) and r.json()["scan_status"] == "NOT_SCANNED"

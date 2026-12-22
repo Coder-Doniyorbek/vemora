@@ -98,6 +98,10 @@ def scan_bytes(data: bytes) -> str:
         return ScanStatus.ERROR
 
 
+def scan_required() -> bool:
+    return bool(settings.CLAMAV_HOST) or settings.UPLOAD_SCAN_REQUIRED
+
+
 def validate_upload(filename: str, data: bytes, *, images_only: bool = False) -> tuple[str, str]:
     """Return (safe_name, mime) or raise AppError."""
     max_bytes = settings.MAX_UPLOAD_MB * 1024 * 1024
@@ -144,6 +148,10 @@ def store_upload(
     scan = scan_bytes(data)
     if scan == ScanStatus.INFECTED:
         raise AppError("The file was rejected by the malware scanner", code="UPLOAD_MALWARE")
+    if scan != ScanStatus.CLEAN and scan_required():
+        # fail closed: a scanner that is down or gave no clear answer never lets a file through
+        log.warning("Upload refused: malware scan result %s", scan)
+        raise AppError("The file could not be checked for malware; please try again later", code="UPLOAD_SCAN_FAILED", status_code=503)
     now = utcnow()
     key = f"{purpose.lower()}/{now:%Y/%m}/{new_token(24)}"
     get_storage().put(key, data, "application/octet-stream")

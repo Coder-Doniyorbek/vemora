@@ -319,7 +319,7 @@ const uz: Dict = {
       openQueue: "Navbatni ochish", newToday: "24 soatda {n} ta yangi", inWork: "{n} tasi bajarilmoqda", localOpen: "Ochiq mahalliy buyurtmalar", unpriced: "Narxsiz xizmatlar",
       activeServices: "Saytda {n} ta xizmat", ordersTitle: "Yangi buyurtmalar, so'nggi 14 kun", twoWeeks: "14 kunda {n} ta", more: "Batafsil", noPayments: "Hozircha to'lov yo'q.",
       aiRunning: "Ishlamoqda", aiFailed: "Xato, 7 kun", aiToday: "Bugun sarflandi", allOrders: "Barcha buyurtmalar", shortcuts: "Tezkor havolalar",
-      int: { email: "Email", telegram: "Telegram", ai: "AI", click: "Click", payme: "Payme", stripe: "Stripe", s3: "Fayl ombori", sandbox: "Sandbox" },
+      int: { email: "Email", telegram: "Telegram", antivirus: "Antivirus", ai: "AI", click: "Click", payme: "Payme", stripe: "Stripe", s3: "Fayl ombori", sandbox: "Sandbox" },
       intHint: "Kulranglari hali ulanmagan. Ko'pchiligi serverdagi .env faylida sozlanadi; AI esa «AI boshqaruvi» bo'limida ulanadi.",
     },
     pricePositive: "Noldan katta narx kiriting", clickToEdit: "Narxni o'zgartirish uchun bosing", bulkDone: "Yangilandi: {n} ta", bulkSkipped: "o'tkazib yuborildi: {n} ta", selected: "{n} ta tanlandi",
