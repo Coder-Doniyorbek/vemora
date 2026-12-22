@@ -50,7 +50,7 @@ def send_message(chat_id: int | str, text: str, *, buttons: list[tuple[str, str]
 
 
 def set_webhook(url: str, secret: str) -> dict:
-    return call("setWebhook", {"url": url, "secret_token": secret, "allowed_updates": ["message"], "drop_pending_updates": True})
+    return call("setWebhook", {"url": url, "secret_token": secret, "allowed_updates": ["message", "callback_query"], "drop_pending_updates": True})
 
 
 def set_commands() -> dict:
@@ -59,3 +59,18 @@ def set_commands() -> dict:
         ("stats", "Business stats"), ("ai_status", "AI system status"), ("maintenance", "Maintenance mode status"),
     ]
     return call("setMyCommands", {"commands": [{"command": c, "description": d} for c, d in cmds]})
+
+
+def send_confirm(chat_id: int | str, text: str, buttons: list[tuple[str, str]]) -> dict:
+    """A message with one row of callback buttons: (label, callback_data)."""
+    markup = {"inline_keyboard": [[{"text": label, "callback_data": data[:64]} for label, data in buttons]]}
+    return call("sendMessage", {"chat_id": chat_id, "text": text[:4096], "parse_mode": "HTML", "reply_markup": markup})
+
+
+def edit_message(chat_id: int | str, message_id: int, text: str) -> dict:
+    """Replaces a message's text and removes its buttons."""
+    return call("editMessageText", {"chat_id": chat_id, "message_id": message_id, "text": text[:4096], "parse_mode": "HTML"})
+
+
+def answer_callback(callback_id: str, text: str = "") -> dict:
+    return call("answerCallbackQuery", {"callback_query_id": callback_id, "text": text[:200]})

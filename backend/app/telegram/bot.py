@@ -94,6 +94,18 @@ def _link_account(db: DB, code: str, tg_user: dict, chat_id: int) -> str:
 
 
 def handle_update(db: DB, update: dict) -> None:
+    cq = update.get("callback_query")
+    if cq:
+        from app.telegram import login as tg_login
+
+        uid = (cq.get("from") or {}).get("id")
+        if uid and (cq.get("data") or "").startswith("tgl:"):
+            try:
+                enforce(f"tg:{int(uid)}", 20, 60)
+            except RateLimited:
+                return
+            tg_login.on_callback(db, cq)
+        return
     msg = update.get("message") or {}
     text = (msg.get("text") or "").strip()
     chat = msg.get("chat") or {}
@@ -110,6 +122,14 @@ def handle_update(db: DB, update: dict) -> None:
     except RateLimited:
         return
 
+    if cmd == "/start" and arg.strip().startswith("login_") and chat.get("type") == "private":
+        from app.telegram import login as tg_login
+
+        try:
+            tg_login.on_start(db, arg.strip()[len("login_"):][:64], tg_user, int(chat["id"]))
+        except Exception:
+            db.rollback()
+        return
     if cmd == "/start":
         if arg.strip():
             reply = _link_account(db, arg.strip()[:64], tg_user, int(chat["id"]))

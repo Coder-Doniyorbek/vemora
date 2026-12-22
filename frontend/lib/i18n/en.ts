@@ -89,6 +89,7 @@ const en = {
     verifyTitle: "Email verification", verifying: "Verifying your email…", verified: "Your email is verified.", verifyFailed: "This link is invalid or has expired.", resend: "Send a new link",
     mfaTitle: "Two-factor verification", mfaSub: "Enter the 6-digit code from your authenticator app, or a recovery code.", code: "Code", verify: "Verify",
     mfaEnrollRequired: "Administrator accounts must turn on two-factor authentication.", invalid: "Invalid email or password", signingIn: "Signing in…",
+    tg: { button: "Continue with Telegram", or: "or with email", hint: "No email or password needed", waiting: "Telegram has opened. Press “Confirm” in the VEMORA bot — this page continues by itself.", open: "Open Telegram", expired: "The login request expired or was cancelled.", retry: "Try again", terms: "By continuing you accept the Terms of Use and the Privacy Policy", cancel: "Cancel" },
   },
   dash: {
     overview: "Overview", orders: "My orders", payments: "Payments", messages: "Messages", deliverables: "Deliverables", notifications: "Notifications", profile: "Profile", security: "Security",

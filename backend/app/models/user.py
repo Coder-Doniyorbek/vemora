@@ -135,3 +135,24 @@ class TelegramLinkCode(IdMixin, Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+
+class TelegramLoginRequest(IdMixin, Base):
+    """One "Log in with Telegram" attempt.
+
+    The browser that started it keeps ``poll_hash``'s token; the deep link carries ``code_hash``'s
+    token to the bot. The person confirms in Telegram, then only the starting browser can collect
+    the session, once. Only SHA-256 hashes of both tokens are stored.
+    """
+
+    __tablename__ = "telegram_login_requests"
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    poll_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, nullable=False)
+    telegram_user_id: Mapped[int | None] = mapped_column(BigInteger)  # who opened the link in Telegram
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))  # set on confirmation
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ip_address: Mapped[str | None] = mapped_column(String(64))
