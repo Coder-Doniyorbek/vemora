@@ -94,6 +94,9 @@ def _link_account(db: DB, code: str, tg_user: dict, chat_id: int) -> str:
 
 
 def handle_update(db: DB, update: dict) -> None:
+    from app.core.logging import get_logger
+
+    get_logger("telegram").info("Telegram update received: %s", "callback" if update.get("callback_query") else "message" if update.get("message") else "other")
     cq = update.get("callback_query")
     if cq:
         from app.telegram import login as tg_login

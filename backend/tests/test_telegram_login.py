@@ -143,3 +143,22 @@ def test_cancel_and_bad_tokens(bot, db):
     s2 = start(api)
     code = s2["url"].split("login_")[1]
     assert api.post("/api/v1/auth/telegram/poll", json={"token": code}).json() == {"status": "expired"}
+
+
+def test_webhook_is_set_on_start_without_dropping_updates(monkeypatch, capsys):
+    from app import cli
+
+    calls = []
+    monkeypatch.setattr(settings, "TELEGRAM_BOT_TOKEN", "123:test")
+    monkeypatch.setattr(settings, "TELEGRAM_WEBHOOK_SECRET", SECRET)
+    monkeypatch.setattr(settings, "API_URL", "https://api.example.uz")
+    monkeypatch.setattr("app.telegram.client.set_webhook", lambda url, secret, drop_pending=True: calls.append((url, secret, drop_pending)) or {})
+    monkeypatch.setattr("app.telegram.client.set_commands", lambda: {})
+    assert cli.telegram_webhook() == 0
+    assert calls == [(f"https://api.example.uz/api/v1/webhooks/telegram/{SECRET}", SECRET, False)]
+    assert SECRET not in capsys.readouterr().out  # the address holds the secret: never printed
+
+    monkeypatch.setattr(settings, "API_URL", "http://localhost:8000")
+    assert cli.telegram_webhook() == 1  # Telegram only accepts https
+    monkeypatch.setattr(settings, "TELEGRAM_BOT_TOKEN", "")
+    assert cli.telegram_webhook() == 0  # no bot: nothing to do

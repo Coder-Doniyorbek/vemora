@@ -196,7 +196,9 @@ def telegram_setup(db: DB = Depends(get_db), auth: Auth = Depends(require("secre
 
     if not (settings.TELEGRAM_BOT_TOKEN and settings.TELEGRAM_WEBHOOK_SECRET):
         raise ConfigurationRequired("Set TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET first")
-    url = settings.TELEGRAM_WEBHOOK_URL or f"{settings.API_URL.rstrip('/')}/api/v1/webhooks/telegram/{settings.TELEGRAM_WEBHOOK_SECRET}"
+    from app.telegram.client import webhook_url
+
+    url = webhook_url()
     try:
         set_webhook(url, settings.TELEGRAM_WEBHOOK_SECRET)
         set_commands()

@@ -49,8 +49,14 @@ def send_message(chat_id: int | str, text: str, *, buttons: list[tuple[str, str]
     return call("sendMessage", payload)
 
 
-def set_webhook(url: str, secret: str) -> dict:
-    return call("setWebhook", {"url": url, "secret_token": secret, "allowed_updates": ["message", "callback_query"], "drop_pending_updates": True})
+def set_webhook(url: str, secret: str, *, drop_pending: bool = True) -> dict:
+    return call("setWebhook", {"url": url, "secret_token": secret, "allowed_updates": ["message", "callback_query"], "drop_pending_updates": drop_pending})
+
+
+def webhook_url() -> str:
+    from app.core.config import settings as s
+
+    return s.TELEGRAM_WEBHOOK_URL or f"{s.API_URL.rstrip('/')}/api/v1/webhooks/telegram/{s.TELEGRAM_WEBHOOK_SECRET}"
 
 
 def set_commands() -> dict:

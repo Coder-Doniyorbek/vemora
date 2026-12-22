@@ -304,6 +304,28 @@ def check_config() -> int:
     return 0
 
 
+def telegram_webhook() -> int:
+    """Points the bot at this server. Safe to repeat; run on every API start (entrypoint.sh)."""
+    from app.core.config import settings
+    from app.telegram.client import TelegramError, set_commands, set_webhook, webhook_url
+
+    if not (settings.TELEGRAM_BOT_TOKEN and settings.TELEGRAM_WEBHOOK_SECRET):
+        print("Telegram bot is not configured (TELEGRAM_BOT_TOKEN / TELEGRAM_WEBHOOK_SECRET); skipping webhook setup")
+        return 0
+    url = webhook_url()
+    if not url.startswith("https://"):
+        print("Telegram needs an https webhook address; set API_URL (or TELEGRAM_WEBHOOK_URL) to the public https address", file=sys.stderr)
+        return 1
+    try:
+        set_webhook(url, settings.TELEGRAM_WEBHOOK_SECRET, drop_pending=False)
+        set_commands()
+    except TelegramError as e:
+        print(f"Telegram webhook setup failed: {e}", file=sys.stderr)
+        return 1
+    print("Telegram webhook configured")  # never print the URL: it contains the secret
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="vimora")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -317,6 +339,7 @@ def main() -> int:
     sc = sub.add_parser("seed-catalog", help="full computer-services catalog (individual pricing, visible)")
     sc.add_argument("--inactive", action="store_true", help="create services hidden until you activate them")
     sub.add_parser("check-config")
+    sub.add_parser("telegram-webhook", help="point the Telegram bot at this server (also run on every API start)")
     args = ap.parse_args()
     if args.cmd == "create-admin":
         return create_admin(args.email, args.password_env)
@@ -324,7 +347,7 @@ def main() -> int:
         return apply_prices()
     if args.cmd == "seed-catalog":
         return seed_catalog(args.inactive)
-    return {"seed-categories": seed_categories, "seed-service-drafts": seed_service_drafts, "seed-content": seed_content, "check-config": check_config}[args.cmd]()
+    return {"seed-categories": seed_categories, "seed-service-drafts": seed_service_drafts, "seed-content": seed_content, "check-config": check_config, "telegram-webhook": telegram_webhook}[args.cmd]()
 
 
 if __name__ == "__main__":
