@@ -12,6 +12,35 @@ import type { Me } from "@/types/api";
 
 type Start = { url: string; poll_token: string; expires_in: number };
 type Poll = { status: "pending" | "expired" | "ok"; mfa_required?: boolean };
+type Pending = { url: string; poll_token: string; until: number; next: string };
+
+/** Kept for the 10 minutes a request lives: phone browsers often reload the tab while Telegram is in front. */
+const KEY = "vemora_tg_login";
+export function savePending(p: Pending | null) {
+  try { if (p) localStorage.setItem(KEY, JSON.stringify(p)); else localStorage.removeItem(KEY); } catch { /* private mode */ }
+}
+export function loadPending(now = Date.now()): Pending | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(KEY) ?? "null") as Pending | null;
+    if (p && typeof p.poll_token === "string" && typeof p.url === "string" && p.until > now && p.next?.startsWith("/") && !p.next.startsWith("//")) return p;
+  } catch { /* ignore */ }
+  savePending(null);
+  return null;
+}
+
+/** https://t.me/bot?start=x -> tg://resolve?domain=bot&start=x: opens the Telegram app in place, without a new browser tab. */
+export function appLink(url: string): string | null {
+  const m = /^https:\/\/t\.me\/([A-Za-z0-9_]{3,64})\?start=([A-Za-z0-9_-]{1,64})$/.exec(url);
+  return m ? `tg://resolve?domain=${m[1]}&start=${m[2]}` : null;
+}
+
+function device(): "android" | "ios" | "desktop" {
+  if (typeof navigator === "undefined") return "desktop";
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return "android";
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+  return "desktop";
+}
 
 function TelegramIcon({ className }: { className?: string }) {
   return (
@@ -28,37 +57,50 @@ export function TelegramLogin({ next }: { next: string }) {
   const router = useRouter();
   const qc = useQueryClient();
   const avail = useQuery({ queryKey: ["tg-login-available"], queryFn: () => api<{ available: boolean }>("/auth/telegram/available"), staleTime: 300_000, retry: false });
-  const [req, setReq] = useState<Start | null>(null);
+  const [req, setReq] = useState<Pending | null>(null);
   const [state, setState] = useState<"idle" | "starting" | "waiting" | "expired">("idle");
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  // came back after the phone reloaded the page: carry on waiting for the same request
+  useEffect(() => { const p = loadPending(); if (p) { setReq(p); setState("waiting"); } }, []);
 
   useEffect(() => {
     if (state !== "waiting" || !req) return;
-    const until = Date.now() + req.expires_in * 1000;
     let stopped = false;
+    let busy = false;
     const tick = async () => {
-      if (stopped) return;
-      if (Date.now() > until) { setState("expired"); return; }
+      if (stopped || busy) return;
+      if (timer.current) clearTimeout(timer.current);
+      if (Date.now() > req.until) { savePending(null); setState("expired"); return; }
+      busy = true;
       try {
         const r = await api<Poll>("/auth/telegram/poll", { body: { token: req.poll_token } });
         if (stopped) return;
         if (r.status === "ok") {
+          savePending(null);
           const me = await api<Me>("/auth/me");
           qc.setQueryData(["me"], me);
-          router.push(next);
+          router.push(req.next);
           router.refresh();
           return;
         }
-        if (r.status === "expired") { setState("expired"); return; }
-      } catch { /* network blip: keep waiting */ }
-      timer.current = setTimeout(tick, 2000);
+        if (r.status === "expired") { savePending(null); setState("expired"); return; }
+      } catch { /* network blip: keep waiting */ } finally { busy = false; }
+      if (!stopped) timer.current = setTimeout(tick, 2000);
     };
+    // back from Telegram: ask at once instead of waiting for a timer the phone paused
+    const back = () => { if (document.visibilityState === "visible") void tick(); };
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("pageshow", back);
+    window.addEventListener("focus", back);
     timer.current = setTimeout(tick, 1500);
-    return () => { stopped = true; if (timer.current) clearTimeout(timer.current); };
-  }, [state, req, next, qc, router]);
+    return () => {
+      stopped = true; if (timer.current) clearTimeout(timer.current);
+      document.removeEventListener("visibilitychange", back); window.removeEventListener("pageshow", back); window.removeEventListener("focus", back);
+    };
+  }, [state, req, qc, router]);
 
   if (!avail.data?.available) return null;
 
@@ -67,9 +109,15 @@ export function TelegramLogin({ next }: { next: string }) {
     setState("starting");
     try {
       const r = await api<Start>("/auth/telegram/start", { method: "POST" });
-      setReq(r);
+      const p: Pending = { url: r.url, poll_token: r.poll_token, until: Date.now() + r.expires_in * 1000, next };
+      savePending(p);
+      setReq(p);
       setState("waiting");
-      window.open(r.url, "_blank", "noopener"); // may be blocked: the "Open Telegram" link below covers that
+      const app = appLink(r.url);
+      const d = device();
+      // phones: open the app in place, so coming back lands on this very page (a new tab would hide it)
+      if (d === "android" && app) window.location.href = app;
+      else if (d === "desktop") window.open(r.url, "_blank", "noopener"); // may be blocked: the "Open Telegram" link below covers that
     } catch (e) {
       setState("idle");
       setError(errorMessage(e, t));
@@ -86,10 +134,13 @@ export function TelegramLogin({ next }: { next: string }) {
           </p>
           <div className="flex flex-wrap gap-2">
             <Button asChild size="lg" className="flex-1 bg-[#2AABEE]! text-white! shadow-[0_8px_22px_-10px_rgb(42_171_238/0.8)]! hover:bg-[#229ED9]!">
-              <a href={req.url} target="_blank" rel="noopener noreferrer"><TelegramIcon className="h-5 w-5" />{T.open}</a>
+              {device() !== "desktop" && appLink(req.url)
+                ? <a href={appLink(req.url)!}><TelegramIcon className="h-5 w-5" />{T.open}</a>
+                : <a href={req.url} target="_blank" rel="noopener noreferrer"><TelegramIcon className="h-5 w-5" />{T.open}</a>}
             </Button>
-            <Button type="button" variant="ghost" size="lg" onClick={() => { setState("idle"); setReq(null); }}>{T.cancel}</Button>
+            <Button type="button" variant="ghost" size="lg" onClick={() => { savePending(null); setState("idle"); setReq(null); }}>{T.cancel}</Button>
           </div>
+          {device() !== "desktop" && <a href={req.url} target="_blank" rel="noopener noreferrer" className="block text-center text-[12.5px] text-muted underline">{T.noApp}</a>}
         </div>
       ) : (
         <>

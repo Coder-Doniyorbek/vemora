@@ -101,7 +101,7 @@ const uz: Dict = {
     verifyTitle: "Pochtani tasdiqlash", verifying: "Pochtangiz tasdiqlanmoqda…", verified: "Elektron pochtangiz tasdiqlandi.", verifyFailed: "Havola yaroqsiz yoki muddati o'tgan.", resend: "Yangi havola yuborish",
     mfaTitle: "Ikki bosqichli tekshiruv", mfaSub: "Autentifikator ilovasidagi 6 xonali kodni yoki tiklash kodini kiriting.", code: "Kod", verify: "Tasdiqlash",
     mfaEnrollRequired: "Administrator hisoblari uchun ikki bosqichli autentifikatsiya majburiy.", invalid: "Pochta yoki parol noto'g'ri", signingIn: "Kirilmoqda…",
-    tg: { button: "Telegram orqali kirish", or: "yoki email bilan", hint: "Email va parol kerak emas", waiting: "Telegram ochildi. VEMORA botida «Tasdiqlash» tugmasini bosing — bu sahifa o'zi davom etadi.", open: "Telegramni ochish", expired: "Kirish so'rovi eskirdi yoki bekor qilindi.", retry: "Qayta urinish", terms: "Davom etsangiz, Foydalanish shartlari va Maxfiylik siyosatini qabul qilgan bo'lasiz", cancel: "Bekor qilish" },
+    tg: { button: "Telegram orqali kirish", or: "yoki email bilan", hint: "Email va parol kerak emas", waiting: "Telegram ochildi. VEMORA botida «Tasdiqlash» tugmasini bosing — bu sahifa o'zi davom etadi.", open: "Telegramni ochish", expired: "Kirish so'rovi eskirdi yoki bekor qilindi.", retry: "Qayta urinish", terms: "Davom etsangiz, Foydalanish shartlari va Maxfiylik siyosatini qabul qilgan bo'lasiz", cancel: "Bekor qilish", noApp: "Telegram ochilmadimi? Bu havolani bosing" },
   },
   dash: {
     overview: "Umumiy", orders: "Buyurtmalarim", payments: "To'lovlar", messages: "Xabarlar", deliverables: "Natijalar", notifications: "Bildirishnomalar", profile: "Profil", security: "Xavfsizlik",
