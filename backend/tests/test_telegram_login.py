@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.models import TelegramAccount, User
-from tests.conftest import Api, make_user
+from tests.conftest import Api, login, make_user
 
 SECRET = "hook-secret-0123456789"
 ALICE = {"id": 5550001, "first_name": "Aziza", "last_name": "Karimova", "username": "aziza", "language_code": "uz"}
@@ -162,3 +162,19 @@ def test_webhook_is_set_on_start_without_dropping_updates(monkeypatch, capsys):
     assert cli.telegram_webhook() == 1  # Telegram only accepts https
     monkeypatch.setattr(settings, "TELEGRAM_BOT_TOKEN", "")
     assert cli.telegram_webhook() == 0  # no bot: nothing to do
+
+
+def test_admin_sees_how_to_reach_a_telegram_customer(bot, db):
+    api = Api()
+    s = start(api)
+    open_link(s["url"], ALICE)
+    press(bot, ALICE)
+    uid = api.post("/api/v1/auth/telegram/poll", json={"token": s["poll_token"]}).json()["user"]["id"]
+    make_user(db, "boss@example.com", roles=("ADMIN",))
+    admin = login("boss@example.com")
+    row = next(c for c in admin.get("/api/v1/admin/customers").json()["items"] if c["id"] == uid)
+    assert row["telegram_only"] is True and row["telegram_username"] == "aziza" and row["telegram_linked"] is True
+    detail = admin.get(f"/api/v1/admin/customers/{uid}").json()
+    assert detail["telegram_username"] == "aziza"
+    boss = next(c for c in admin.get("/api/v1/admin/customers").json()["items"] if c["email"] == "boss@example.com")
+    assert boss["telegram_only"] is False and boss["telegram_username"] is None and boss["telegram_linked"] is False

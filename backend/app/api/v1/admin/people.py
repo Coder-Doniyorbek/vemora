@@ -19,8 +19,22 @@ from app.services.audit import audit
 router = APIRouter(prefix="/admin/customers", tags=["admin:customers"])
 
 
-def _customer_row(u: User, orders: int, spent: int) -> dict:
-    return {"id": u.id, "email": u.email, "full_name": u.profile.full_name if u.profile else "", "is_active": u.is_active, "email_verified": u.email_verified_at is not None,
+def telegram_links(db: DB, ids: list[int]) -> dict[int, str | None]:
+    """user id -> Telegram username (None when linked without a username) for users with Telegram."""
+    from app.models import TelegramAccount
+
+    if not ids:
+        return {}
+    return dict(db.execute(select(TelegramAccount.user_id, TelegramAccount.username).where(TelegramAccount.user_id.in_(ids))).all())
+
+
+def contact_fields(u: User, tg: dict[int, str | None]) -> dict:
+    """How the admin can reach this person: Telegram-login accounts have no real mailbox."""
+    return {"telegram_only": u.email.endswith("@telegram.invalid"), "telegram_linked": u.id in tg, "telegram_username": tg.get(u.id)}
+
+
+def _customer_row(u: User, orders: int, spent: int, tg: dict[int, str | None] | None = None) -> dict:
+    return {**contact_fields(u, tg or {}), "id": u.id, "email": u.email, "full_name": u.profile.full_name if u.profile else "", "is_active": u.is_active, "email_verified": u.email_verified_at is not None,
             "roles": sorted(u.role_names), "created_at": iso(u.created_at), "last_login_at": iso(u.last_login_at), "order_count": orders, "paid_minor": spent}
 
 
@@ -45,7 +59,8 @@ def list_customers(q: str | None = Query(None, max_length=100), page: int = Quer
         "with_orders": db.scalar(select(func.count(func.distinct(Order.customer_id))).where(Order.status != "DRAFT")) or 0,
         "staff": db.scalar(select(func.count(func.distinct(UserRole.user_id))).join(Role).where(Role.name.in_(["SUPER_ADMIN", "ADMIN", "SUPPORT"]))) or 0,
     }
-    return {"items": [_customer_row(u, counts.get(u.id, 0), int(spent.get(u.id) or 0)) for u in users], "total": total, "page": page, "stats": stats}
+    tg = telegram_links(db, ids)
+    return {"items": [_customer_row(u, counts.get(u.id, 0), int(spent.get(u.id) or 0), tg) for u in users], "total": total, "page": page, "stats": stats}
 
 
 @router.get("/{uid}")
@@ -54,7 +69,7 @@ def customer_detail(uid: int, db: DB = Depends(get_db), auth: Auth = Depends(req
     if u is None or u.deleted_at:
         raise NotFound("Customer not found")
     orders = db.scalars(select(Order).where(Order.customer_id == uid).order_by(Order.id.desc()).limit(100)).all()
-    out = _customer_row(u, len(orders), sum(o.paid_minor for o in orders))
+    out = _customer_row(u, len(orders), sum(o.paid_minor for o in orders), telegram_links(db, [u.id]))
     out.update(phone=u.profile.phone if u.profile else None, company=u.profile.company if u.profile else None, language=u.profile.language if u.profile else None,
                mfa_enabled=u.mfa_enabled, orders=[order_summary(o, staff=True) for o in orders])
     if auth.can("finance.view"):

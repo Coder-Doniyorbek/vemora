@@ -51,7 +51,7 @@ export type OrderDetail = OrderSummary & {
   invoices: { invoice_number: string; kind: string; amount_minor: number; currency: string; status: string; paid_at: string | null }[];
   payment_due: { kind: string; amount_minor: number; currency: string; full_amount_minor: number } | null;
   can_cancel: boolean; can_request_revision: boolean; can_review: boolean; review_rating: number | null; review_text: string | null; ai_assisted: boolean; submitted_at: string | null; delivered_at: string | null;
-  admin_notes?: string; ai_classification?: Record<string, unknown> | null; allowed_transitions?: string[]; customer?: { id: number; email: string; full_name: string; is_active: boolean };
+  admin_notes?: string; ai_classification?: Record<string, unknown> | null; allowed_transitions?: string[]; customer?: { id: number; email: string; full_name: string; is_active: boolean; telegram_only?: boolean; telegram_username?: string | null };
   ai_outputs?: Attachment[]; ai_executions?: Execution[]; review_public?: boolean;
   handover: Handover | null; area: { slug: string; name: string } | null;
 };
