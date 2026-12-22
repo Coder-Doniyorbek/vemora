@@ -173,13 +173,13 @@
 .dv-room[data-on="1"] .dv-logo { animation: dv-logo 1.1s ease both; transform-origin: 160px 87px; }
 .dv-room[data-on="1"] .dv-face { animation: dv-face-in .45s ease .95s both; }
 .dv-room .dv-eyes { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), opacity .2s ease; }
-.dv-room .dv-blink { transform-origin: 160px 80px; animation: dv-blink 4.5s ease-in-out infinite 2s; }
+.dv-room .dv-blink { transform-box: view-box; animation: dv-blink 4.5s ease-in-out infinite 2s; }
 .dv-room .dv-shut { opacity: 0; transition: opacity .2s ease; }
-.dv-room[data-look="look"] .dv-eyes { transform: translate(var(--dv-x, 0px), 5px); }
+.dv-room[data-look="look"] .dv-eyes { transform: translate(calc(var(--dv-x, 0px) * 0.6), 3px); }
 .dv-room[data-look="shy"] .dv-eyes { opacity: 0; }
 .dv-room[data-look="shy"] .dv-shut { opacity: 1; }
 .dv-room .dv-mouth { transition: d .3s ease; }
-.dv-room[data-look="shy"] .dv-mouth { d: path("M150 106 Q160 110 170 106"); }
+.dv-room[data-look="shy"] .dv-mouth { d: path("M152 104 Q160 107 168 104"); }
 .dv-room .dv-power { border-color: rgb(255 255 255 / 0.12); background: #241d17; color: rgb(255 255 255 / 0.45); box-shadow: 0 0 0 4px rgb(217 168 119 / 0.10); animation: dv-call 2.2s ease-in-out infinite; }
 .dv-room[data-on="1"] .dv-power { color: #ffd28e; border-color: rgb(217 168 119 / 0.5); box-shadow: 0 0 14px rgb(255 190 110 / 0.55); animation: none; }
 .dv-room .dv-mote { opacity: .12; animation: dv-drift 9s ease-in-out infinite, dv-twinkle 3.2s ease-in-out infinite; transition: opacity .6s ease; }

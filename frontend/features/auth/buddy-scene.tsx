@@ -95,14 +95,20 @@ export function BuddyScene({ children, caption }: { children: ReactNode; caption
               {/* face */}
               <g className="dv-face">
                 <g className="dv-eyes">
-                  <g className="dv-blink"><ellipse cx="130" cy="80" rx="9" ry="11" fill="#17201d" /><ellipse cx="190" cy="80" rx="9" ry="11" fill="#17201d" /></g>
-                  <circle cx="133" cy="76" r="2.6" fill="#fff" /><circle cx="193" cy="76" r="2.6" fill="#fff" />
+                  {/* each eye blinks as one piece, shine included, so the shine never sits outside it */}
+                  {[136, 184].map((cx) => (
+                    <g key={cx} className="dv-blink" style={{ transformOrigin: `${cx}px 82px` }}>
+                      <ellipse cx={cx} cy="82" rx="7.5" ry="9" fill="#17201d" />
+                      <circle cx={cx + 2.4} cy="78.6" r="2.4" fill="#fff" />
+                      <circle cx={cx - 2.2} cy="85.4" r="1.1" fill="#fff" opacity=".7" />
+                    </g>
+                  ))}
                 </g>
                 <g className="dv-shut" fill="none" stroke="#17201d" strokeWidth="3.5" strokeLinecap="round">
-                  <path d="M120 82 Q130 90 140 82" /><path d="M180 82 Q190 90 200 82" />
+                  <path d="M128 83 Q136 90 144 83" /><path d="M176 83 Q184 90 192 83" />
                 </g>
-                <circle cx="113" cy="100" r="7" fill="#d9a877" opacity=".55" /><circle cx="207" cy="100" r="7" fill="#d9a877" opacity=".55" />
-                <path className="dv-mouth" d="M148 104 Q160 115 172 104" fill="none" stroke="#17201d" strokeWidth="3.5" strokeLinecap="round" />
+                <circle cx="121" cy="99" r="6.5" fill="#d9a877" opacity=".5" /><circle cx="199" cy="99" r="6.5" fill="#d9a877" opacity=".5" />
+                <path className="dv-mouth" d="M151 102 Q160 110 169 102" fill="none" stroke="#17201d" strokeWidth="3.5" strokeLinecap="round" />
               </g>
               {/* base */}
               <path d="M18 166 H302 L316 186 Q318 192 310 192 H10 Q2 192 4 186 Z" fill="url(#dv-base)" />
