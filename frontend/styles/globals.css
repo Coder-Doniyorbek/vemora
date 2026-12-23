@@ -167,6 +167,11 @@
 /* phones: the scene fades into the room above the form */
 .dv-room .dv-stage { mask: linear-gradient(#000 80%, transparent); }
 @media (min-width: 1024px) { .dv-room .dv-stage { mask: none; } }
-.dv-room .dv-card { border-color: rgb(255 160 90 / 0.2); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7); transition: box-shadow .8s ease, border-color .8s ease; }
-.dv-room[data-state="ok"] .dv-card { border-color: rgb(111 224 160 / 0.45); box-shadow: -30px 0 100px -40px rgb(111 224 160 / 0.4), 0 30px 60px -30px rgb(0 0 0 / 0.7); }
-.dv-room[data-state="fail"] .dv-card { border-color: rgb(255 107 94 / 0.45); }
+.dv-room { --neon: #ff2e8f, #8b4dff, #1496e8; --accent: #ff5fab; --accent-hover: #ff8cc4; --accent-fg: #ffffff; --surface: rgb(255 255 255 / 0.07); --raised: rgb(255 255 255 / 0.1); --border: rgb(255 255 255 / 0.17); --border-hover: rgb(255 255 255 / 0.3); --muted: #c3bfd6; --fg: #ffffff; }
+.dv-room .dv-card { border: 1.5px solid transparent; background: linear-gradient(#0f0720, #0f0720) padding-box, linear-gradient(135deg, var(--neon)) border-box; box-shadow: 0 0 70px -18px #ff3d9a; transition: box-shadow .8s ease; }
+.dv-room button[type="submit"] { background-image: linear-gradient(90deg, var(--neon)); color: #ffffff; box-shadow: 0 8px 30px -8px #ff3d9a; transition: filter .2s ease; }
+.dv-room button[type="submit"]:hover:not(:disabled) { filter: brightness(1.12); }
+.dv-room[data-state="ok"] { --neon: #1fae66, #37d98a, #1fae66; }
+.dv-room[data-state="ok"] .dv-card { box-shadow: 0 0 90px -14px #37d98a; }
+.dv-room[data-state="fail"] { --neon: #d92a1c, #ff5a4d, #d92a1c; }
+.dv-room[data-state="fail"] .dv-card { box-shadow: 0 0 90px -14px #ff5a4d; }

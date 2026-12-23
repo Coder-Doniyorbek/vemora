@@ -2,7 +2,7 @@ import * as T from "three";
 import { paintScreen, PHOSPHOR, SCREEN_H, SCREEN_W, type AuthResult, type ScreenState, type ScreenText } from "./retro-screen";
 
 /**
- * The login page's 3D retro computer, standing on a polished floor in a warm brown studio.
+ * The login page's 3D retro computer, standing on a polished floor between a pink and a blue neon tube.
  * Model: "Retro computer" by Urpo (Sketchfab), CC BY 4.0, repacked for the web: see public/models/retro/LICENSE.txt.
  * Loaded on demand, so the form never waits for it. No post-processing, to stay smooth on integrated graphics.
  */
@@ -74,20 +74,26 @@ export async function createStage({ host, stage, text, still, onReady }: StageOp
       side: T.BackSide, vertexShader: "varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
       fragmentShader: `varying vec3 d;float L(vec3 l,float k){return exp(k*(dot(normalize(d),normalize(l))-1.));}
 void main(){vec3 c=mix(vec3(.03,.018,.014),vec3(.16,.12,.10),smoothstep(-.3,1.,d.y));
-c+=vec3(1.,.93,.84)*3.2*L(vec3(-.5,.9,.7),14.);c+=vec3(1.,.42,.16)*3.*L(vec3(.2,.15,-1.),4.);c+=vec3(1.,.55,.3)*1.4*L(vec3(1.,.2,.2),9.);c+=vec3(.45,.4,1.)*.5*L(vec3(-1.,.1,.1),9.);gl_FragColor=vec4(c,1.);}`,
+c+=vec3(1.,.93,.84)*3.2*L(vec3(-.5,.9,.7),14.);c+=vec3(1.,.08,.55)*3.*L(vec3(.2,.15,-1.),4.);c+=vec3(.1,.6,1.)*1.4*L(vec3(1.,.2,.2),9.);c+=vec3(1.,.1,.6)*1.4*L(vec3(-1.,.1,.1),9.);gl_FragColor=vec4(c,1.);}`,
     })));
     const p = new T.PMREMGenerator(r); S.environment = p.fromScene(room, 0.02).texture; S.environmentIntensity = 0.75; p.dispose();
   }
 
-  // ---- backdrop: a soft lamp on a brown wall; it hangs on the camera, so it stays put while the computer turns
+  // ---- backdrop: a dark wall lit by a neon frame, pink on the left and blue on the right; it hangs on the camera, so it stays put while the computer turns
   const sky = new T.Mesh(new T.PlaneGeometry(60, 40), new T.ShaderMaterial({
-    uniforms: { uC, uE, uW }, depthTest: false, depthWrite: false, vertexShader: UV,
-    fragmentShader: `uniform float uE,uW;uniform vec3 uC;varying vec2 v;varying vec3 P;
+    uniforms: { uT, uC, uE, uW }, depthTest: false, depthWrite: false, vertexShader: UV,
+    fragmentShader: `uniform float uT,uE,uW;uniform vec3 uC;varying vec2 v;varying vec3 P;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
-  float d=length((P.xy-vec2(0.,1.))*vec2(.85,1.));
-  vec3 lamp=mix(vec3(.17,.085,.045)*(1.+.12*uE),uC*.17,uW);
-  vec3 c=mix(lamp,vec3(.008,.005,.005),smoothstep(0.,6.2,d));
+  vec2 q=P.xy;float on=1.+.25*uE+.05*sin(uT*1.3);
+  vec3 a=mix(vec3(1.,.02,.42),uC*.6,uW),b=mix(vec3(0.,.55,1.),uC*.6,uW),ta=mix(vec3(1.,.12,.55),uC,uW),tb=mix(vec3(.1,.75,1.),uC,uW);
+  vec3 c=vec3(.012,.004,.028);
+  c+=on*.62*(a*exp(-length((q-vec2(-3.1,1.8))*vec2(.8,.7))*.62)+b*exp(-length((q-vec2(3.1,1.6))*vec2(.8,.7))*.62));
+  // the frame: two uprights and a bar across the top
+  vec3 t=vec3(abs(q.x+2.75),abs(q.x-2.75),abs(q.y-3.75));
+  t=smoothstep(.06,.03,t)*3.+.5*exp(-t*4.);
+  float up=smoothstep(-.2,.3,q.y)*smoothstep(4.9,4.2,q.y),across=smoothstep(2.5,2.2,abs(q.x));
+  c+=on*(up*(ta*t.x+tb*t.y)+across*mix(ta,tb,smoothstep(-2.,2.,q.x))*t.z);
   c+=(h(gl_FragCoord.xy)-.5)*.0022;
   gl_FragColor=vec4(c,1.);${OUT}}`,
   }));
@@ -115,7 +121,7 @@ void main(){
     fragmentShader: `uniform float uW;uniform vec3 uC;varying vec2 v;varying vec3 P;
 void main(){
   float d=length(P.xy);
-  vec3 lit=mix(vec3(.075,.038,.021),uC*.07,uW*.8);
+  vec3 lit=mix(mix(vec3(.30,.008,.13),vec3(.005,.14,.30),smoothstep(-1.8,1.8,P.x)),uC*.12,uW);
   gl_FragColor=vec4(mix(vec3(.010,.006,.005),lit,exp(-d*d*.055)),mix(.78,.93,smoothstep(.6,3.,d))*smoothstep(11.,4.5,d));${OUT}}`,
   }), 0, 1);
   const shade = flat(8, new T.ShadowMaterial({ color: "#000000", opacity: 0.55 }), 0.002, 2); shade.receiveShadow = true;
@@ -134,7 +140,7 @@ void main(){
 
   // ---- light: warm key from the left, a coloured rim from behind
   S.add(new T.HemisphereLight("#ffe2c8", "#1a0f0c", 0.5));
-  const key = new T.SpotLight("#fff0dd", 135, 20, 0.42, 0.8, 2); key.position.set(-3.4, 5.2, 4.6); key.target.position.set(0, 0.8, 0);
+  const key = new T.SpotLight("#fff0dd", 95, 20, 0.42, 0.8, 2); key.position.set(-3.4, 5.2, 4.6); key.target.position.set(0, 0.8, 0);
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02; key.shadow.radius = 6; key.shadow.camera.near = 3; key.shadow.camera.far = 12; S.add(key, key.target);
   const rim = new T.DirectionalLight(PHOSPHOR.idle, 3.2); rim.position.set(3.5, 2.2, -3.5); S.add(rim);
   r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;

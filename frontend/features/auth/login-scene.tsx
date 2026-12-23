@@ -14,7 +14,7 @@ export function authSignal(result: AuthResult) {
 
 /**
  * Login scene: a 3D retro computer beside (on phones: above) the form. The form is usable at once; the 3D code is
- * fetched afterwards and fades in. Without WebGL the warm backdrop stays and nothing else changes.
+ * fetched afterwards and fades in. Without WebGL the pink glow stays and nothing else changes.
  * The scene only learns how many characters were typed, never the text. Theme is forced dark inside it only.
  */
 export function LoginScene({ children, caption }: { children: ReactNode; caption?: ReactNode }) {
@@ -56,9 +56,9 @@ export function LoginScene({ children, caption }: { children: ReactNode; caption
       data-theme="dark"
       data-state={result ?? "idle"}
       onInputCapture={(e) => { const el = e.target; if (el instanceof HTMLInputElement) scene.current?.typing(el.value.length); }}
-      className="dv-room relative isolate overflow-hidden rounded-[30px] border border-white/[0.06] bg-[#0b0707] text-fg shadow-[0_30px_80px_-30px_rgb(0_0_0/0.6)]"
+      className="dv-room relative isolate overflow-hidden rounded-[30px] border border-white/[0.06] bg-[#070212] text-fg shadow-[0_30px_80px_-30px_rgb(0_0_0/0.6)]"
     >
-      <div className="absolute inset-x-0 top-0 -z-20 h-[345px] bg-[radial-gradient(60%_70%_at_45%_45%,rgb(190_80_25/0.28),transparent_75%)] lg:h-full lg:bg-[radial-gradient(45%_55%_at_27%_45%,rgb(190_80_25/0.28),transparent_75%)]" aria-hidden />
+      <div className="absolute inset-x-0 top-0 -z-20 h-[345px] bg-[radial-gradient(60%_70%_at_45%_45%,rgb(200_30_120/0.35),transparent_75%)] lg:h-full lg:bg-[radial-gradient(45%_55%_at_27%_45%,rgb(200_30_120/0.35),transparent_75%)]" aria-hidden />
       <div ref={host} className={`dv-stage absolute inset-x-0 top-0 -z-10 h-[345px] transition-opacity duration-700 lg:h-full ${shown === "ready" ? "opacity-100" : "opacity-0"}`} aria-hidden />
 
       {/* the grid lets drags through to the computer behind it; only the card takes them back */}
@@ -72,7 +72,7 @@ export function LoginScene({ children, caption }: { children: ReactNode; caption
           {caption && <div className="absolute bottom-7 left-8 right-8 hidden lg:block">{caption}</div>}
         </div>
         <div className="flex items-center px-3 pb-4 sm:px-8 lg:py-10 lg:pl-0 lg:pr-9">
-          <div className="dv-card pointer-events-auto w-full rounded-[26px] border bg-[#17110e]/95 px-6 py-7 sm:px-9 sm:py-8">{children}</div>
+          <div className="dv-card pointer-events-auto w-full rounded-[26px] border px-6 py-7 sm:px-9 sm:py-8">{children}</div>
         </div>
       </div>
     </div>
