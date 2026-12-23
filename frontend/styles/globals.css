@@ -161,12 +161,12 @@
 @keyframes vimora-float-flat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -12px, 0); } }
 
 
-/* ---- Login: 3D desk scene (features/auth/login-scene.tsx) ---- */
+/* ---- Login: 3D scene (features/auth/login-scene.tsx) ---- */
 /* the scene is always night: re-resolve the theme colours inside it (the @theme ones resolve at :root) */
 .dv-room { --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-fg: var(--fg); --color-muted: var(--muted); --color-border: var(--border); --color-accent: var(--accent); --color-accent-fg: var(--accent-fg); --color-ink: var(--ink); --color-glow: var(--glow); --color-ink-fg: var(--ink-fg); --color-ink-hover: var(--ink-hover); --color-accent-hover: var(--accent-hover); --color-soft: var(--soft); --color-soft-2: var(--soft-2); --color-switch: var(--switch); --color-tint-0: var(--tint-0); --color-tint-1: var(--tint-1); --color-tint-2: var(--tint-2); --color-tint-3: var(--tint-3); --color-tint-4: var(--tint-4); --color-tint-5: var(--tint-5); --color-danger: var(--danger); --color-ok: var(--ok); --color-warn: var(--warn); color: var(--fg); }
-/* phones: the desk fades into the room above the form */
+/* phones: the scene fades into the room above the form */
 .dv-room .dv-stage { mask: linear-gradient(#000 80%, transparent); }
 @media (min-width: 1024px) { .dv-room .dv-stage { mask: none; } }
-.dv-room .dv-card { border-color: rgb(157 120 255 / 0.2); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7); transition: box-shadow .8s ease, border-color .8s ease; }
+.dv-room .dv-card { border-color: rgb(255 160 90 / 0.2); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7); transition: box-shadow .8s ease, border-color .8s ease; }
 .dv-room[data-state="ok"] .dv-card { border-color: rgb(111 224 160 / 0.45); box-shadow: -30px 0 100px -40px rgb(111 224 160 / 0.4), 0 30px 60px -30px rgb(0 0 0 / 0.7); }
 .dv-room[data-state="fail"] .dv-card { border-color: rgb(255 107 94 / 0.45); }

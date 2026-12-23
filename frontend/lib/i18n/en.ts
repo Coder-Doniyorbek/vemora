@@ -83,7 +83,7 @@ const en = {
     aiNotice: "Some work may be done with AI assistance and is always reviewed by a person.",
   },
   auth: {
-    desk: { screen: { files: ["▾ services", "    cleanup.ts", "    windows.ts", "    design.ts", "▾ clients", "    chat.tsx", "    login.tsx", "  help.ts", "  prices.json", "  README.md"], imports: "expert, designer", list: "services", services: ["Computer cleanup", "Windows setup", "Documents and design"], fn: "help", client: "client", problem: "problem", listen: "listen", expert: "expert", solve: "solve", terminal: "TERMINAL", output: "OUTPUT", ports: "PORTS", errors: "0 errors", done: "done", log: ["Computer checked", "Viruses removed", "Windows updated", "Programs installed", "Client is happy"], typing: "You're typing...", welcome: "Welcome!", fail: "Access denied" } },
+    scene: { services: ["Computer cleanup", "Windows setup", "Papers and design"], done: "OK", prompt: "Ready", typing: "Typing", welcome: "WELCOME!", fail: "ACCESS DENIED" },
     side: { title: "Every task. One intelligent platform.", sub: "Order digital work, follow every step and get results checked by a person.", perks: ["Payments and files are protected", "AI does the work, a specialist checks it", "Track your order in real time"], cardTitle: "Your order", safe: "Secure sign-in · your password is never shown to anyone" }, 
     showPassword: "Show password", hidePassword: "Hide password",
     pw: { too_short: "at least 10 characters", too_long: "at most 256 characters", classes: "use at least three of: lowercase, uppercase, digits, symbols (!@#…)", contains_email: "must not contain your email name", too_common: "too common — choose another" },
