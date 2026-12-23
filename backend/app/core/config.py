@@ -98,7 +98,7 @@ class Settings(BaseSettings):
     MANUAL_PAYMENTS_ENABLED: bool = False
 
     # --- Storage -----------------------------------------------------------------------
-    STORAGE_BACKEND: Literal["local", "s3"] = "local"
+    STORAGE_BACKEND: Literal["local", "s3", "db"] = "local"  # db: containers without a permanent disk
     LOCAL_STORAGE_PATH: str = "./var/storage"
     S3_ENDPOINT: str = ""
     S3_REGION: str = "us-east-1"
