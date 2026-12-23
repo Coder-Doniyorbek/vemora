@@ -161,44 +161,12 @@
 @keyframes vimora-float-flat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -12px, 0); } }
 
 
-/* ---- Login: computer boot scene (features/auth/boot-scene.tsx) ---- */
+/* ---- Login: 3D desk scene (features/auth/login-scene.tsx) ---- */
 /* the scene is always night: re-resolve the theme colours inside it (the @theme ones resolve at :root) */
 .dv-room { --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-fg: var(--fg); --color-muted: var(--muted); --color-border: var(--border); --color-accent: var(--accent); --color-accent-fg: var(--accent-fg); --color-ink: var(--ink); --color-glow: var(--glow); --color-ink-fg: var(--ink-fg); --color-ink-hover: var(--ink-hover); --color-accent-hover: var(--accent-hover); --color-soft: var(--soft); --color-soft-2: var(--soft-2); --color-switch: var(--switch); --color-tint-0: var(--tint-0); --color-tint-1: var(--tint-1); --color-tint-2: var(--tint-2); --color-tint-3: var(--tint-3); --color-tint-4: var(--tint-4); --color-tint-5: var(--tint-5); --color-danger: var(--danger); --color-ok: var(--ok); --color-warn: var(--warn); color: var(--fg); }
-.dv-room .dv-mote { opacity: .15; animation: dv-drift 9s ease-in-out infinite, dv-twinkle 3.2s ease-in-out infinite; transition: opacity .8s ease; }
-.dv-room[data-on="1"] .dv-mote { opacity: .6; box-shadow: 0 0 8px 1px rgb(255 205 130 / 0.55); }
-.dv-room .dv-card { border-color: rgb(217 168 119 / 0.22); box-shadow: -40px 0 100px -50px rgb(255 190 110 / 0.3), 0 30px 60px -30px rgb(0 0 0 / 0.7); transition: box-shadow .8s ease, border-color .8s ease; }
-.dv-room[data-state="ok"] .dv-card { border-color: rgb(111 224 160 / 0.4); box-shadow: -50px 0 120px -40px rgb(111 224 160 / 0.35), 0 30px 60px -30px rgb(0 0 0 / 0.7); }
-.dv-room .bt-light { opacity: 0; background: radial-gradient(45% 55% at 27% 42%, rgb(255 200 130 / 0.16), transparent 70%); transition: opacity 1s ease, background .6s ease; }
-.dv-room[data-on="1"] .bt-light { opacity: 1; }
-.dv-room[data-state="ok"] .bt-light { background: radial-gradient(45% 55% at 27% 42%, rgb(111 224 160 / 0.2), transparent 70%); }
-.dv-room[data-state="fail"] .bt-light { background: radial-gradient(45% 55% at 27% 42%, rgb(255 107 94 / 0.18), transparent 70%); }
-.dv-room .bt-monitor { opacity: 0; transform: translateY(12px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .9, .3, 1.1); }
-.dv-room[data-on="1"] .bt-monitor { opacity: 1; transform: none; }
-.dv-room .bt-screen { box-shadow: inset 0 0 40px rgb(0 0 0 / 0.8); }
-.dv-room[data-on="1"] .bt-screen { box-shadow: inset 0 0 40px rgb(0 0 0 / 0.6), 0 0 50px -10px rgb(255 190 110 / 0.35); }
-.dv-room .bt-text { opacity: 0; text-shadow: 0 0 6px rgb(255 190 110 / 0.45); }
-.dv-room[data-on="1"] .bt-text { animation: bt-on .6s ease-out .15s both; }
-.dv-room .bt-glass { background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px), linear-gradient(125deg, rgb(255 255 255 / 0.06), transparent 35%); }
-.dv-room .bt-type { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 0; color: rgb(255 226 184 / 0.85); }
-.dv-room[data-on="1"] .bt-type { animation: bt-type .45s steps(var(--n)) var(--d) forwards; }
-.dv-room .bt-ok { opacity: 0; }
-.dv-room[data-on="1"] .bt-ok { animation: bt-fade .2s ease calc(var(--d) + .5s) forwards; }
-.dv-room .bt-live { transition: opacity .4s ease; }
-.dv-room .bt-cursor { animation: bt-blink 1s steps(1) infinite; }
-.dv-room[data-state="fail"] .bt-screen { animation: bt-glitch .45s steps(2) 2; }
-.dv-room .bt-welcome { opacity: 0; pointer-events: none; transition: opacity .5s ease .45s; }
-.dv-room[data-state="ok"] .bt-welcome { opacity: 1; }
-.dv-room[data-state="ok"] .bt-check { animation: bt-pop .5s cubic-bezier(.3, 1.6, .5, 1) .6s both; box-shadow: 0 0 24px rgb(111 224 160 / 0.5); }
-@keyframes bt-on { 0% { opacity: 0; transform: scaleY(.02); filter: brightness(3); } 60% { opacity: 1; transform: scaleY(1.02); } 100% { opacity: 1; transform: none; filter: none; } }
-@keyframes bt-type { to { width: calc(var(--n) * 1ch); } }
-@keyframes bt-fade { to { opacity: 1; } }
-@keyframes bt-blink { 50% { opacity: 0; } }
-@keyframes bt-glitch { 0% { transform: translate(3px, -1px); filter: hue-rotate(-30deg) saturate(2); } 50% { transform: translate(-4px, 1px); } 100% { transform: none; filter: none; } }
-@keyframes bt-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes dv-drift { 0%, 100% { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(10px, -16px, 0); } 66% { transform: translate3d(-8px, -6px, 0); } }
-@keyframes dv-twinkle { 0%, 100% { filter: brightness(.7); } 50% { filter: brightness(1.4); } }
-@media (prefers-reduced-motion: reduce) {
-  .dv-room .bt-monitor, .dv-room .bt-text, .dv-room .bt-screen, .dv-room .bt-check, .dv-room .dv-mote { animation: none !important; transition: none; opacity: 1; transform: none; }
-  .dv-room .bt-type { animation: none !important; width: auto; }
-  .dv-room .bt-ok { animation: none !important; opacity: 1; }
-}
+/* phones: the desk fades into the room above the form */
+.dv-room .dv-stage { mask: linear-gradient(#000 80%, transparent); }
+@media (min-width: 1024px) { .dv-room .dv-stage { mask: none; } }
+.dv-room .dv-card { border-color: rgb(157 120 255 / 0.2); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7); transition: box-shadow .8s ease, border-color .8s ease; }
+.dv-room[data-state="ok"] .dv-card { border-color: rgb(111 224 160 / 0.45); box-shadow: -30px 0 100px -40px rgb(111 224 160 / 0.4), 0 30px 60px -30px rgb(0 0 0 / 0.7); }
+.dv-room[data-state="fail"] .dv-card { border-color: rgb(255 107 94 / 0.45); }
