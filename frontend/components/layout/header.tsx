@@ -37,11 +37,11 @@ export function Header() {
   const isActive = (href: string) => (href === "/" ? path === "/" : !href.includes("#") && path.startsWith(href));
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-bg/85 backdrop-blur-md">
-      <div className="mx-auto flex h-[72px] max-w-[1240px] items-center gap-6 px-5 sm:px-8">
+      <div className="mx-auto flex h-[72px] max-w-[1240px] items-center gap-2.5 px-5 sm:px-8">
         <Logo />
-        <nav className="ml-auto hidden items-center gap-0.5 xl:flex" aria-label="Main">
+        <nav className="ml-auto hidden items-center xl:flex" aria-label="Main">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className={cn("whitespace-nowrap rounded-full px-3 py-2 text-[14.5px] transition-colors", isActive(l.href) ? "text-ink font-medium" : "text-fg/80 hover:text-ink")}>
+            <Link key={l.href} href={l.href} className={cn("whitespace-nowrap rounded-full px-2 py-2 text-sm transition-colors", isActive(l.href) ? "text-ink font-medium" : "text-fg/80 hover:text-ink")}>
               {l.label}
             </Link>
           ))}

@@ -44,7 +44,7 @@ export default async function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="warm-glow">
+      <section className="warm-glow overflow-x-clip">
         <div className="mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-20 pt-14 sm:px-8 sm:pt-20 lg:grid-cols-[1.25fr_1fr]">
           <div>
             <p className="eyebrow">{t.home.eyebrow}</p>
