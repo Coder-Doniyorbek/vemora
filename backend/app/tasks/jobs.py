@@ -77,7 +77,8 @@ def expire_stale_payments() -> int:
     n = 0
     with SessionLocal() as db:
         # Payme manages its own 12h timeout; Click/Stripe/manual pending attempts expire after 24h.
-        rows = db.scalars(select(Payment).where(Payment.status == PaymentStatus.PENDING, Payment.provider != PaymentProvider.PAYME, Payment.created_at < utcnow() - timedelta(hours=24))).all()
+        rows = db.scalars(select(Payment).where(Payment.status == PaymentStatus.PENDING, Payment.provider != PaymentProvider.PAYME, Payment.created_at < utcnow() - timedelta(hours=24))
+                          .with_for_update(skip_locked=True)).all()
         for p in rows:
             cancel_payment(db, p, "Expired without confirmation")
             n += 1

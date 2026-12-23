@@ -90,7 +90,7 @@ async def telegram(path_secret: str, request: Request, db: DB = Depends(get_db))
     secret = settings.TELEGRAM_WEBHOOK_SECRET
     header = request.headers.get("x-telegram-bot-api-secret-token", "")
     # both the secret path segment and Telegram's secret header must match
-    if not secret or not hmac.compare_digest(path_secret, secret) or not hmac.compare_digest(header, secret):
+    if not secret or not hmac.compare_digest(path_secret.encode(), secret.encode()) or not hmac.compare_digest(header.encode(), secret.encode()):
         raise NotFound("Not found")
     raw = await request.body()
     if len(raw) > MAX_BODY:

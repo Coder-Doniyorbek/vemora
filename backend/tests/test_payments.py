@@ -222,3 +222,39 @@ def test_no_payment_when_nothing_due(providers, customer, catalog):
     o = place_fixed_order(api)  # quotation not accepted yet
     r = api.post(f"/api/v1/orders/{o['id']}/payments", json={"provider": "CLICK"})
     assert r.status_code == 409 and r.json()["error"]["code"] == "NO_PAYMENT_DUE"
+
+
+def test_non_ascii_credentials_are_refused_not_a_server_error(providers, monkeypatch):
+    from app.payments import payme
+
+    monkeypatch.setattr(settings, "TELEGRAM_WEBHOOK_SECRET", "hook-secret")
+    assert payme.check_auth("Basic " + base64.b64encode("Paycom:пароль".encode()).decode()) is False
+    r = Api().c.post("/api/v1/webhooks/telegram/hook-secret", content=b"{}", headers={"X-Telegram-Bot-Api-Secret-Token": "é".encode("latin-1")})
+    assert r.status_code == 404
+    p = {"click_trans_id": "1", "service_id": "222", "merchant_trans_id": "x", "amount": "1", "action": "0", "sign_time": "t", "sign_string": "подпись"}
+    assert Api().c.post("/api/v1/webhooks/click/prepare", data=p).json()["error"] == -1
+
+
+def test_same_manual_reference_on_two_orders(customer, admin, catalog):
+    """The owner types the same note ("card") for different orders: both must be recorded."""
+    _, api = customer
+    _, adm = admin
+    for _ in range(2):
+        o = deposit_order(api)
+        body = {"amount_minor": 30_000_00, "reference": "karta"}
+        r = adm.post(f"/api/v1/admin/orders/{o['id']}/manual-payment", json=body)
+        assert r.status_code == 201, r.text
+        assert r.json()["paid_minor"] == 30_000_00
+
+
+def test_office_upload_needs_a_real_office_structure():
+    from app.ai import documents
+    from app.core.errors import AppError
+    from app.services.files import validate_upload
+
+    name, mime = validate_upload("brief.docx", documents.render("brief.docx", "# Brief"))
+    assert name == "brief.docx" and mime.startswith("application/")
+    with pytest.raises(AppError):
+        validate_upload("fake.docx", b"PK\x03\x04" + b"\x00" * 200)
+    with pytest.raises(AppError):
+        validate_upload("fake.docx", b"\x01\x02\x03\x04" * 50)

@@ -258,4 +258,4 @@ def record_manual_payment(db: DB, order: Order, admin: User, *, amount_minor: in
     db.flush()
     _event(db, p, "MANUAL_RECORDED", frm=None, to=PaymentStatus.PENDING, data={"reference": reference[:120], "note": note[:500], "admin_id": admin.id})
     audit(db, "payment.manual_recorded", actor_id=admin.id, actor_type=A.ADMIN, entity_type="payment", entity_id=p.id, ip=ip, data={"order_id": order.id, "amount_minor": amount_minor, "reference": reference[:120]})
-    return confirm_payment(db, p.id, amount_minor=amount_minor, currency=order.currency, provider_transaction_id=f"manual:{reference.strip()[:100]}", recorded_by=admin)
+    return confirm_payment(db, p.id, amount_minor=amount_minor, currency=order.currency, provider_transaction_id=f"manual:{order.id}:{reference.strip()[:90]}", recorded_by=admin)

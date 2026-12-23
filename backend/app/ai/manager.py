@@ -103,8 +103,16 @@ def _record_usage(**fields) -> None:
         s.commit()
 
 
+# USD per million tokens assumed when a model has no price set (the env fallback, or prices left at 0 in Admin -> AI).
+# Deliberately on the high side: with a price of zero the daily and per-execution budgets would never stop anything.
+UNPRICED_INPUT, UNPRICED_OUTPUT = Decimal(5), Decimal(25)
+
+
 def cost_of(choice: ModelChoice, res: AIResult) -> Decimal:
-    return ((choice.input_cost * res.input_tokens) + (choice.output_cost * res.output_tokens)) / Decimal(1_000_000)
+    inp, out = choice.input_cost, choice.output_cost
+    if not inp and not out:
+        inp, out = UNPRICED_INPUT, UNPRICED_OUTPUT
+    return ((inp * res.input_tokens) + (out * res.output_tokens)) / Decimal(1_000_000)
 
 
 def call(
