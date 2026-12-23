@@ -7,7 +7,7 @@ import type { AuthResult } from "./retro-screen";
 
 const EVENT = "vemora:auth";
 
-/** Tell the scene how a sign-in ended: "ok" turns the sun and the screen green, "fail" red. */
+/** Tell the scene how a sign-in ended: "ok" turns the room and the screen green, "fail" red. */
 export function authSignal(result: AuthResult) {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(EVENT, { detail: result }));
 }

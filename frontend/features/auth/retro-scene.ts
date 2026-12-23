@@ -2,7 +2,7 @@ import * as T from "three";
 import { paintScreen, PHOSPHOR, SCREEN_H, SCREEN_W, type AuthResult, type ScreenState, type ScreenText } from "./retro-screen";
 
 /**
- * The login page's 3D retro computer, standing on a mirror floor in front of a striped sun.
+ * The login page's 3D retro computer, standing on a polished floor in a warm brown studio.
  * Model: "Retro computer" by Urpo (Sketchfab), CC BY 4.0, repacked for the web: see public/models/retro/LICENSE.txt.
  * Loaded on demand, so the form never waits for it. No post-processing, to stay smooth on integrated graphics.
  */
@@ -63,7 +63,7 @@ export async function createStage({ host, stage, text, still, onReady }: StageOp
 
   r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
   const S = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 60); S.add(cam);
-  const uT = { value: 0 }, uC = { value: new T.Color(PHOSPHOR.idle) }, uE = { value: 0 };
+  const uT = { value: 0 }, uC = { value: new T.Color(PHOSPHOR.idle) }, uE = { value: 0 }, uW = { value: 0 }; // uW: how far the room has turned to the result colour
   const OUT = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n";
   const UV = "varying vec2 v;varying vec3 P;void main(){v=uv;P=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
 
@@ -79,23 +79,15 @@ c+=vec3(1.,.93,.84)*3.2*L(vec3(-.5,.9,.7),14.);c+=vec3(1.,.42,.16)*3.*L(vec3(.2,
     const p = new T.PMREMGenerator(r); S.environment = p.fromScene(room, 0.02).texture; S.environmentIntensity = 0.75; p.dispose();
   }
 
-  // ---- backdrop: night sky with the striped sun; it hangs on the camera, so it stays put while the computer turns
+  // ---- backdrop: a soft lamp on a brown wall; it hangs on the camera, so it stays put while the computer turns
   const sky = new T.Mesh(new T.PlaneGeometry(60, 40), new T.ShaderMaterial({
-    uniforms: { uT, uC, uE }, depthTest: false, depthWrite: false, vertexShader: UV,
-    fragmentShader: `uniform float uT,uE;uniform vec3 uC;varying vec2 v;varying vec3 P;
+    uniforms: { uC, uE, uW }, depthTest: false, depthWrite: false, vertexShader: UV,
+    fragmentShader: `uniform float uE,uW;uniform vec3 uC;varying vec2 v;varying vec3 P;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
-  vec2 p=P.xy-vec2(0.,1.35);float R=2.35,d=length(p);
-  vec3 c=mix(vec3(.030,.013,.010),vec3(.0055,.0035,.0045),smoothstep(0.,11.,d));
-  c+=uC*uC*(.30+.2*uE)*exp(-max(d-R,0.)*1.15);
-  float y=(p.y+R)/(2.*R);
-  float gap=fract(y*9.-uT*.10),cut=mix(.60,.0,smoothstep(.12,.80,y));
-  float bars=smoothstep(cut-.03,cut+.03,gap);
-  vec3 low=mix(uC*vec3(1.,.18,.35),uC,.25),high=uC*vec3(1.15,1.05,.9);
-  float disc=smoothstep(R,R-.035,d);
-  c=mix(c,mix(low,high,smoothstep(.1,.95,y))*(.78+.25*uE),disc*mix(.06,1.,bars));
-  vec2 g=floor(P.xy*7.),f=fract(P.xy*7.)-.5;float n=h(g);
-  c+=vec3(1.,.85,.7)*step(.988,n)*smoothstep(.16,.0,length(f))*(.35+.35*sin(uT*1.4+n*900.))*(1.-disc)*smoothstep(-1.,2.5,p.y);
+  float d=length((P.xy-vec2(0.,1.))*vec2(.85,1.));
+  vec3 lamp=mix(vec3(.17,.085,.045)*(1.+.12*uE),uC*.17,uW);
+  vec3 c=mix(lamp,vec3(.008,.005,.005),smoothstep(0.,6.2,d));
   c+=(h(gl_FragCoord.xy)-.5)*.0022;
   gl_FragColor=vec4(c,1.);${OUT}}`,
   }));
@@ -119,18 +111,12 @@ void main(){
 
   const flat = (size: number, m: T.Material, y: number, order: number) => { const o = new T.Mesh(new T.PlaneGeometry(size, size), m); o.rotation.x = -Math.PI / 2; o.position.y = y; o.renderOrder = order; S.add(o); return o; };
   flat(40, new T.ShaderMaterial({
-    uniforms: { uT, uC, uE }, transparent: true, depthWrite: false, vertexShader: UV,
-    fragmentShader: `uniform float uT,uE;uniform vec3 uC;varying vec2 v;varying vec3 P;
+    uniforms: { uC, uW }, transparent: true, depthWrite: false, vertexShader: UV,
+    fragmentShader: `uniform float uW;uniform vec3 uC;varying vec2 v;varying vec3 P;
 void main(){
-  float d=length(P.xy);vec2 q=vec2(P.x,P.y-uT*.12)/.62;vec2 w=fwidth(q);
-  vec2 l=abs(fract(q-.5)-.5)/w;float line=1.-min(min(l.x,l.y),1.);line*=clamp(1.-max(w.x,w.y)*1.6,0.,1.);
-  float halo=1.-min(min(l.x,l.y)/9.,1.);
-  float under=exp(-dot(P.xy/vec2(1.05,1.45),P.xy/vec2(1.05,1.45))*1.1);
-  float fade=smoothstep(10.,1.5,d);
-  vec3 c=vec3(.010,.006,.006)+uC*uC*(line*.62+halo*halo*.06)*(1.+uE)*fade*(1.-.75*under);
-  c+=uC*uC*.05*exp(-d*.45);
-  float a=mix(.0,mix(.80,.93,smoothstep(.6,2.6,d)),smoothstep(11.,6.,d));
-  gl_FragColor=vec4(c,max(a,line*fade*.8));${OUT}}`,
+  float d=length(P.xy);
+  vec3 lit=mix(vec3(.075,.038,.021),uC*.07,uW*.8);
+  gl_FragColor=vec4(mix(vec3(.010,.006,.005),lit,exp(-d*d*.055)),mix(.78,.93,smoothstep(.6,3.,d))*smoothstep(11.,4.5,d));${OUT}}`,
   }), 0, 1);
   const shade = flat(8, new T.ShadowMaterial({ color: "#000000", opacity: 0.55 }), 0.002, 2); shade.receiveShadow = true;
 
@@ -146,7 +132,7 @@ void main(){
   }));
   sparks.frustumCulled = false; S.add(sparks);
 
-  // ---- light: warm key from the left, the sun behind as a rim
+  // ---- light: warm key from the left, a coloured rim from behind
   S.add(new T.HemisphereLight("#ffe2c8", "#1a0f0c", 0.5));
   const key = new T.SpotLight("#fff0dd", 135, 20, 0.42, 0.8, 2); key.position.set(-3.4, 5.2, 4.6); key.target.position.set(0, 0.8, 0);
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02; key.shadow.radius = 6; key.shadow.camera.near = 3; key.shadow.camera.far = 12; S.add(key, key.target);
@@ -178,7 +164,8 @@ void main(){
     now = t; uT.value = t; uE.value = energy;
     energy *= Math.exp(-dt * 1.8); state.typed *= Math.exp(-dt * 0.9);
     if (state.result === "fail" && t - state.since > 2.4) { state.result = null; goal.set(PHOSPHOR.idle); }
-    uC.value.lerp(goal, still ? 1 : Math.min(1, dt * 5));
+    const ease = still ? 1 : Math.min(1, dt * 5);
+    uC.value.lerp(goal, ease); uW.value += ((state.result ? 1 : 0) - uW.value) * ease;
     rim.color.copy(uC.value);
     mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
     if (drag === null && !still) yaw *= Math.exp(-dt * 0.6);
