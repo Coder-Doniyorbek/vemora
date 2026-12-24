@@ -230,6 +230,7 @@ def test_per_service_delivery_mode(ai_on, customer, admin, catalog, db):
     o2 = queued_order(api, adm, db)
     eid2 = adm.post(f"/api/v1/admin/orders/{o2['id']}/ai/start", json={}).json()["execution_id"]
     db.expire_all()
+    assert "approved automatically" in db.get(AIExecution, eid2).validation_report["auto_delivery"]
     assert db.get(AIExecution, eid2).status == "APPROVED" and db.get(Order, o2["id"]).status == "FINAL_PAYMENT_PENDING"
 
 

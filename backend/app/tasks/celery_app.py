@@ -26,6 +26,7 @@ celery.conf.update(
         "auto-close-delivered": {"task": "app.tasks.jobs.auto_close_delivered", "schedule": crontab(minute=5, hour=3)},
         "final-payment-reminders": {"task": "app.tasks.jobs.final_payment_reminders", "schedule": crontab(minute=0, hour=6)},
         "deadline-reminders": {"task": "app.tasks.jobs.deadline_reminders", "schedule": 1800.0},
+        "backup-database": {"task": "app.tasks.jobs.backup_database", "schedule": crontab(minute=0, hour=22)},  # 03:00 in Tashkent
         "worker-heartbeat": {"task": "app.tasks.jobs.heartbeat", "schedule": 60.0},
     },
 )

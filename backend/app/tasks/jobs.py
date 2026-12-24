@@ -153,6 +153,23 @@ def deadline_reminders() -> int:
     return n
 
 
+@celery.task(name="app.tasks.jobs.backup_database")
+def backup_database() -> str:
+    from app.services import backup
+    from app.services.notifications import notify_admins
+
+    if not backup.configured():
+        return "not configured"
+    try:
+        return backup.run_backup()
+    except backup.BackupError as exc:
+        log.error("backup failed: %s", exc)
+        with SessionLocal() as db:
+            notify_admins(db, "backup.failed", key_suffix=f"{utcnow():%Y%m%d%H%M%S}", title="DATABASE BACKUP FAILED", lines=[("Reason", str(exc)[:200])])
+            db.commit()
+        raise
+
+
 @celery.task(name="app.tasks.jobs.heartbeat")
 def heartbeat() -> None:
     from app.core.redis import get_redis

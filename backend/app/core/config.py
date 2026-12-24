@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -114,6 +114,11 @@ class Settings(BaseSettings):
     # that is down or answers oddly rejects the upload); set it without CLAMAV_HOST to refuse uploads
     # until a scanner is configured.
     UPLOAD_SCAN_REQUIRED: bool = False
+
+    # --- Off-site backup (Google Drive) ---
+    GDRIVE_TOKEN: str = ""  # JSON printed by `rclone authorize "drive" --drive-scope drive.file`
+    GDRIVE_FOLDER: str = "vemora-backups"
+    BACKUP_RETENTION_DAYS: int = Field(14, ge=1)
 
     # --- Observability -----------------------------------------------------------------
     SENTRY_DSN: str = ""
