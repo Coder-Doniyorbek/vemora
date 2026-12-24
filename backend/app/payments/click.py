@@ -58,7 +58,7 @@ def handle(db: DB, params: dict, *, action_expected: int) -> dict:
     if action != action_expected:
         return _resp(params, ACTION_NOT_FOUND, "Action not found")
     expected = compute_sign(params, with_prepare_id=action == 1)
-    if not settings.CLICK_SECRET_KEY or not hmac.compare_digest(expected, str(params["sign_string"]).lower()):
+    if not settings.CLICK_SECRET_KEY or not hmac.compare_digest(expected.encode(), str(params["sign_string"]).lower().encode()):
         log.warning("Click signature verification failed")
         return _resp(params, SIGN_FAILED, "SIGN CHECK FAILED!")
     if str(params["service_id"]) != str(settings.CLICK_SERVICE_ID):

@@ -33,7 +33,7 @@ DEFAULTS: dict[str, Any] = {
     "notifications.telegram_admin_events": [
         "order.created", "custom_request.created", "quotation.accepted", "payment.deposit_received", "payment.failed",
         "ai.started", "ai.completed", "ai.failed", "review.required", "message.received", "revision.requested",
-        "payment.final_received", "order.cancelled", "payment.reversed", "payment.unexpected",
+        "payment.final_received", "order.cancelled", "payment.reversed", "payment.unexpected", "lesson.purchase_started",
     ],
     "ai.enabled": False,
     "ai.daily_budget_usd": env.AI_DAILY_BUDGET,

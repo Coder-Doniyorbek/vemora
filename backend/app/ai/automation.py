@@ -95,6 +95,10 @@ def try_auto_deliver(db: DB, ex: AIExecution, order: Order, report: dict) -> boo
 
     if order.is_local or order.status != S.AI_REVIEW_REQUIRED or not auto_delivery_allowed(db, order):
         return False
+    if order.refunded_minor > 0:  # money went back (e.g. the provider reversed the deposit): a person decides
+        report["auto_delivery"] = "skipped: a payment for this order was refunded or reversed"
+        ex.validation_report = dict(report)
+        return False
     if not passed(report):
         # a new dict, not an in-place change: the session keeps `report` as the saved value and would see no difference
         ex.validation_report = {**report, "auto_delivery": "skipped: checks did not pass, a person must review"}
@@ -126,7 +130,7 @@ def release_if_auto(db: DB, order: Order) -> int:
     """After the final payment: release automatically approved AI deliverables without waiting for a person."""
     from app.services import orders as order_service
 
-    if order.status != S.READY_FOR_DELIVERY or order.is_local:
+    if order.status != S.READY_FOR_DELIVERY or order.is_local or order.refunded_minor > 0:
         return 0
     pending = db.scalars(select(Deliverable).where(Deliverable.order_id == order.id, Deliverable.approved_at.is_not(None), Deliverable.released_at.is_(None))).all()
     if not pending or any(d.source != "AI" or d.approved_by_id is not None for d in pending):

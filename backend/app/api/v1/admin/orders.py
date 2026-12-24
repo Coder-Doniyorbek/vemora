@@ -151,7 +151,10 @@ def get_order(order_id: int, db: DB = Depends(get_db), auth: Auth = Depends(requ
     o = svc.get_order(db, order_id)
     detail = build_detail(db, o, staff=True, lang=lang if lang in ("uz", "en", "ru") else "uz")
     customer = db.get(User, o.customer_id)
-    detail["customer"] = {"id": customer.id, "email": customer.email, "full_name": customer.profile.full_name if customer.profile else "", "is_active": customer.is_active}
+    from app.api.v1.admin.people import contact_fields, telegram_links
+
+    detail["customer"] = {"id": customer.id, "email": customer.email, "full_name": customer.profile.full_name if customer.profile else "", "is_active": customer.is_active,
+                          **contact_fields(customer, telegram_links(db, [customer.id]))}
     detail["allowed_transitions"] = order_state.allowed_targets(o.status, A.ADMIN)
     ai_outputs = db.scalars(select(Attachment).where(Attachment.order_id == o.id, Attachment.purpose == AttachmentPurpose.AI_OUTPUT, Attachment.deleted_at.is_(None)).order_by(Attachment.id.desc()).limit(50)).all()
     detail["ai_outputs"] = [attachment_out(a) for a in ai_outputs]

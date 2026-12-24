@@ -268,3 +268,15 @@ def test_admin_order_tabs_and_audit_paging(db, admin):
     assert r["page_size"] == 5 and len(r["items"]) <= 5 and r["total"] >= len(r["items"])
     assert all("actor_email" in i for i in r["items"])
     assert all(not i["success"] for i in api.get("/api/v1/admin/audit-logs?success=false").json()["items"])
+
+
+def test_one_time_promo_cannot_be_accepted_on_several_open_orders(customer, catalog, db):
+    _, api = customer
+    db.add(PromoCode(code="ONCE", percent_off=50, max_uses_per_user=1))
+    db.commit()
+    body = {"service_slug": "telegram-bot", "title": "Bot", "description": "A bot for my shop please.", "requirements": {"bot_name": "B"}, "promo_code": "ONCE"}
+    first, second = (api.post("/api/v1/orders", json=body).json() for _ in range(2))
+    accept_quote(api, first)
+    r = api.post(f"/api/v1/orders/{second['id']}/quotation/accept", json={"quotation_id": second["quotations"][0]["id"]})
+    assert r.status_code == 400 and r.json()["error"]["code"] == "PROMO_EXHAUSTED"
+    assert api.get(f"/api/v1/orders/{second['id']}").json()["status"] == S.QUOTATION_PENDING

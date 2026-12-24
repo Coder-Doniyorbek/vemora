@@ -71,3 +71,14 @@ git pull && ./infrastructure/scripts/deploy.sh   # takes a backup before migrati
 | Health | `./infrastructure/scripts/healthcheck.sh` |
 | Shell / CLI | `docker compose -f docker-compose.prod.yml run --rm backend-api python -m app.cli --help` |
 | Backup / restore | see [BACKUP.md](BACKUP.md) |
+
+## Where uploaded files live (`STORAGE_BACKEND`)
+
+| Value | Use it when |
+|---|---|
+| `local` (default) | One server with a permanent disk or volume that the API **and** the worker both mount (docker compose does this) |
+| `db` | Hosting panels where each container has its own temporary disk (e.g. ITC-Host). Files are kept in PostgreSQL, so deploys do not delete them, the worker can read them, and a database backup includes them |
+| `s3` | An S3-compatible bucket; best once files outgrow the database |
+
+Set the same value on **both** the API and the worker. With `local` on a panel without volumes, every deploy deletes customer files.
+Switching does not move existing files.

@@ -3,10 +3,11 @@ from __future__ import annotations
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import account, auth, files, health, messages, orders, public, webhooks
+from app.api.v1 import account, auth, files, health, lessons, messages, orders, public, webhooks
 from app.api.v1.admin import ai as admin_ai
 from app.api.v1.admin import catalog as admin_catalog
 from app.api.v1.admin import finance as admin_finance
+from app.api.v1.admin import lessons as admin_lessons
 from app.api.v1.admin import orders as admin_orders
 from app.api.v1.admin import people as admin_people
 from app.api.v1.admin import pricing as admin_pricing
@@ -50,7 +51,7 @@ def create_app() -> FastAPI:
 
     api = APIRouter(prefix="/api/v1")
     for r in (health.router, auth.router, account.router, public.router, orders.router, files.router, messages.router, webhooks.router,
-              admin_orders.router, admin_catalog.router, admin_pricing.router, admin_people.router, admin_finance.router, admin_ai.router, admin_system.router):
+              admin_orders.router, admin_catalog.router, admin_pricing.router, admin_people.router, admin_finance.router, admin_ai.router, admin_system.router, lessons.router, admin_lessons.router):
         api.include_router(r)
     app.include_router(api)
     return app

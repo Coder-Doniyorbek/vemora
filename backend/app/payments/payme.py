@@ -62,7 +62,7 @@ def check_auth(header: str | None) -> bool:
         login, _, password = base64.b64decode(header[6:]).decode().partition(":")
     except (ValueError, UnicodeDecodeError):
         return False
-    return hmac.compare_digest(login, "Paycom") & hmac.compare_digest(password, settings.PAYME_SECRET_KEY)
+    return hmac.compare_digest(login.encode(), b"Paycom") & hmac.compare_digest(password.encode(), settings.PAYME_SECRET_KEY.encode())
 
 
 def _int(value, default: int = -1) -> int:

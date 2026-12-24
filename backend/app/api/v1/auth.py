@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session as DB
 from app.api.deps import Auth, RequestCtx, get_ctx, get_db, get_optional_auth
 from app.core.config import settings
 from app.core.db import utcnow
-from app.core.errors import AppError, Forbidden, Unauthorized
+from app.core.errors import AppError, ConfigurationRequired, Forbidden, Unauthorized
 from app.core.i18n import t
 from app.core.logging import get_logger
 from app.models import EmailVerification, PasswordReset, Role, User, UserProfile, UserRole
@@ -141,6 +141,44 @@ def login(body: LoginIn, response: Response, db: DB = Depends(get_db), ctx: Requ
     db.commit()
     set_session_cookies(response, token, csrf, session)
     return {"user": user_public(user), "mfa_required": user.mfa_enabled, "mfa_enrollment_required": user.is_staff and not user.mfa_enabled and settings.admin_mfa_required}
+
+
+@router.get("/telegram/available")
+def telegram_login_available():
+    from app.telegram import login as tg_login
+
+    return {"available": tg_login.available()}
+
+
+@router.post("/telegram/start")
+def telegram_login_start(db: DB = Depends(get_db), ctx: RequestCtx = Depends(get_ctx)):
+    """Step 1 of "Log in with Telegram" (see app.telegram.login)."""
+    from app.telegram import login as tg_login
+
+    enforce(f"tg-login-start:{ctx.ip}", 10, 600, message="Too many login attempts")
+    try:
+        return tg_login.start(db, ip=ctx.ip)
+    except tg_login.LoginNotAvailable:
+        raise ConfigurationRequired("Telegram login is not set up", code="TELEGRAM_LOGIN_UNAVAILABLE") from None
+
+
+@router.post("/telegram/poll")
+def telegram_login_poll(body: TokenIn, response: Response, db: DB = Depends(get_db), ctx: RequestCtx = Depends(get_ctx)):
+    """Step 4: the browser that started the login asks every ~2 s; it gets the session once."""
+    from app.telegram import login as tg_login
+
+    enforce(f"tg-login-poll:{ctx.ip}", 240, 600)
+    status, user = tg_login.poll(db, body.token)
+    if status != "ok" or user is None:
+        return {"status": status}
+    session, token, csrf = create_session(db, user, ip=ctx.ip, user_agent=ctx.user_agent, mfa_verified=False)
+    session.mfa_verified = not user.mfa_enabled  # customers only; staff are refused in tg_login
+    user.last_login_at = utcnow()
+    audit(db, "auth.login", actor_id=user.id, actor_type=A.CUSTOMER, entity_type="user", entity_id=user.id, ip=ctx.ip, user_agent=ctx.user_agent,
+          data={"via": "telegram", "mfa_pending": user.mfa_enabled})
+    db.commit()
+    set_session_cookies(response, token, csrf, session)
+    return {"status": "ok", "user": user_public(user), "mfa_required": user.mfa_enabled}
 
 
 def _totp_first_use(user_id: int, code: str) -> bool:

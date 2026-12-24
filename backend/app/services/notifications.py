@@ -145,7 +145,7 @@ def deliver(db: DB, notification_id: int) -> str:
     try:
         if n.channel == Ch.EMAIL:
             user = db.get(User, n.user_id)
-            if user is None:
+            if user is None or user.email.endswith("@telegram.invalid"):  # Telegram-login accounts have no mailbox
                 n.status = NS.SKIPPED
             else:
                 link = n.data.get("link")

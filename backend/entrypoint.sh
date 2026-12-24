@@ -20,6 +20,10 @@ case "${ROLE:-api}" in
     if [ "${RUN_MIGRATIONS:-0}" = "1" ]; then
       alembic upgrade head
     fi
+    if [ -n "${TELEGRAM_BOT_TOKEN:-}" ]; then
+      # keep the bot pointed at this server; a failure is logged but never blocks the start
+      python -m app.cli telegram-webhook || true
+    fi
     exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}" \
       --workers "${WEB_CONCURRENCY:-3}" --proxy-headers --forwarded-allow-ips "*" --no-server-header
     ;;
