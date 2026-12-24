@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { locale } = await getServerDict();
   const s = await serverGet<Service>(`/catalog/services/${encodeURIComponent(slug)}?lang=${locale}`);
   if (!s) return {};
-  return { title: s.name, description: s.short_description || s.description?.slice(0, 160), alternates: { canonical: `/services/${s.slug}` }, openGraph: { title: s.name, description: s.short_description } };
+  return { title: s.name, description: s.short_description || s.description?.slice(0, 160), alternates: { canonical: `/services/${s.slug}` }, openGraph: { title: s.name, description: s.short_description, siteName: "VEMORA", type: "website", images: ["/og.jpg"] } };
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {

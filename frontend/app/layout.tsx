@@ -28,9 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE),
     title: { default: t.meta.title, template: "%s — VEMORA" },
     description: t.meta.description,
-    openGraph: { title: t.meta.title, description: t.meta.description, siteName: "VEMORA", type: "website" },
+    openGraph: { title: t.meta.title, description: t.meta.description, siteName: "VEMORA", type: "website", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "VEMORA" }] },
     alternates: { canonical: "/" },
-    icons: { icon: "/icon.svg", apple: "/icons/apple-touch-icon.png" },
+    icons: { icon: "/icons/favicon.png", apple: "/icons/apple-touch-icon.png" },
     appleWebApp: { capable: true, title: "VEMORA", statusBarStyle: "default" },
   };
 }
