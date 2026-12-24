@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Header, Query
+from fastapi import APIRouter, Depends, Header, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DB
 
@@ -20,6 +20,7 @@ from app.schemas.serializers import attachment_out, deliverable_out, event_out, 
 from app.security.rate_limit import enforce
 from app.services import local
 from app.services import orders as svc
+from app.services.ads import COOKIE, from_cookie
 from app.services.order_state import DELIVERY_VISIBLE_STATES
 from app.services.settings_service import get_setting
 
@@ -74,7 +75,7 @@ def build_detail(db: DB, o: Order, *, staff: bool, lang: str) -> dict:
 
 
 @router.post("", status_code=201)
-def create_order(body: OrderCreateIn, db: DB = Depends(get_db), auth: Auth = Depends(get_verified_auth), ctx: RequestCtx = Depends(get_ctx)):
+def create_order(body: OrderCreateIn, request: Request, db: DB = Depends(get_db), auth: Auth = Depends(get_verified_auth), ctx: RequestCtx = Depends(get_ctx)):
     enforce(f"order-create:{auth.user.id}", 10, 3600, message="Too many orders submitted. Please wait a while.")
     if not body.service_slug and not body.category_slug and len(body.description) < 30:
         raise AppError("Please describe your custom task in more detail (at least 30 characters)", code="DESCRIPTION_TOO_SHORT")
@@ -84,6 +85,7 @@ def create_order(body: OrderCreateIn, db: DB = Depends(get_db), auth: Auth = Dep
         requirements=body.requirements, promo_code=body.promo_code, attachment_ids=body.attachment_ids, category_slug=body.category_slug, deadline=body.deadline,
         budget_minor=body.budget_minor, preferred_language=body.preferred_language, contact_info=contact, area_slug=body.area,
         handover_method=body.handover_method, meetup={"place": body.meetup_place, "time": body.meetup_time, "note": body.meetup_note}, ip=ctx.ip,
+        ad=from_cookie(request.cookies.get(COOKIE)),
     )
     db.commit()
     return build_detail(db, o, staff=False, lang=body.preferred_language)

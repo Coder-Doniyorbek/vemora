@@ -18,6 +18,8 @@ const en = {
     total: "Total", deposit: "Deposit", remaining: "Remaining", paid: "Paid", date: "Date", amount: "Amount", from: "From", perUnit: "per {unit}", page: "Page {n}", prev: "Previous",
     configRequired: "Not configured", unavailable: "Unavailable", copy: "Copy", copied: "Copied",
   },
+  mob: { nav: "Phone app", title: "VEMORA on your phone", sub: "Order, follow the progress and get the result from your phone.", android: "Android", iphone: "iPhone", download: "Download APK", version: "Version {v}", apkSteps: ["Tap Download APK and wait for the file.", "Open the file. If the phone asks, allow installs from this browser.", "Tap Install. Afterwards, turn that permission off again."], apkSafe: "Download the app only from this page. Do not install an APK that came from anywhere else.", pwaA: "Add the site as an app", pwaASteps: ["Open this page in Chrome.", "Tap the three dots (⋮) at the top.", "Choose Add to Home screen or Install app."], pwaISteps: ["Open this page in Safari.", "Tap Share (the square with an arrow).", "Choose Add to Home Screen, then tap Add."], pwaNote: "The VEMORA icon appears on your home screen and opens like an app. Nothing to download.", cta: "Get it on your phone" },
+  trust: { before: "Before", after: "After", guarantee: "Guarantee", owner: "Who does the work", works: "Finished work", worksSub: "Photos from real orders." },
   home: {
     eyebrow: "Uzbekistan's digital services platform",
     h1a: "Any computer task,", h1em: "done right", h1b: "and on time.",
@@ -315,6 +317,10 @@ const en = {
     makePublic: "Show publicly", hide: "Hide", handled: "Mark handled", productionProblems: "Production configuration problems",
   },
   ad: {
+    mob: { title: "Phone app", hint: "With a link here, the Phone app page shows an APK download button. While it is empty, customers see how to add the site to their home screen.", url: "APK link (https)", version: "Version" },
+    wk: { tab: "Work samples", add: "Add work", hint: "Shown on the home page and on the page of the chosen service. Add only real work you did yourself.", empty: "No samples yet", emptySub: "Add the before and after photo of one job. The section stays hidden on the site until you add one.", before: "Before (optional)", after: "After (the result)", choose: "Choose a photo", privacy: "Get the customer's permission. No names, phone numbers, passwords or private files in the photo. The site removes location data itself.", name: "Title", about: "Short description", service: "Service", order: "Sort order", needPhoto: "Add the After photo", needTitle: "Enter a title" },
+    tr: { tab: "Guarantee and me", guarantee: "Guarantee", guaranteeHint: "Shown on the home page and with every service. Hidden while the text is empty. Promise only what you can keep.", useSample: "Sample text", gTitle: "Title", gText: "Guarantee text", owner: "Who does the work", ownerHint: "Shown on the home page once a name is entered. Do not write your home address, school or date of birth.", photo: "Photo (optional)", name: "Name", about: "2–3 sentences about you", sampleTitle: "No result, your money back", sampleText: "If we cannot do the agreed work, we return everything you paid. If the finished work has a flaw, tell us within 7 days and we fix it for free." },
+    ads: { title: "Ad results", hint: "How many people, orders and how much money each ad brought. An order counts for the ad if it is placed in the same browser within 30 days. Video lessons are not included.", source: "Source", campaign: "Ad name", visits: "Visits", orders: "Orders", paid: "Paid", revenue: "Revenue", direct: "Direct", other: "Other", linkTitle: "Link for an ad", linkHint: "Give each ad its own name and use this link. Its result then shows separately above.", where: "Where", campaignPh: "for example, computer-1", page: "Page to open", copyFailed: "Could not copy, select the link by hand" },
     groups: { work: "Work", catalog: "Catalog", business: "Business", system: "System" },
     ago: { now: "just now", m: "{n} min ago", h: "{n} h ago", d: "{n} d ago" },
     meetupProposed: "Meeting proposed", noPrice: "No price yet", ordersSub: "{n} orders in total · {m} need your action", loading: "Loading…",
@@ -393,7 +399,7 @@ const en = {
       emptySub: "When someone writes on the Contact page («Write to the team»), the message appears here and in the bell.", allDone: "All messages are handled",
       reply: "Reply by email", markDone: "Mark handled", reopen: "Mark as new", markedDone: "Marked as handled", reopened: "Marked as new", copied: "Email copied",
       replyHint: "The reply opens in your mail app. Conversations with the AI helper are not saved here." },
-    ct2: { sub2: "Site pages, FAQ and reviews." },
+    ct2: { sub2: "Site pages, guarantee, work samples, FAQ and reviews." },
     od: {
       nextTitle: "Next step",
       next: { quote: "Check the request and send the customer a price quote.", waitQuote: "Quote sent — waiting for the customer to accept it.", waitDeposit: "Quote accepted — waiting for the customer's deposit.",

@@ -8,6 +8,7 @@ import { BarChart3, Bot, CalendarRange, Clock, Package, TrendingUp, XCircle } fr
 import { AdminHeader, Card, Chips, Kpi } from "@/components/admin/kit";
 import { Input } from "@/components/ui/field";
 import { ErrorState, LoadingRows, Notice } from "@/components/ui/misc";
+import { AdsCard } from "@/features/admin/ads-card";
 import { api, errorMessage } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/client";
 
@@ -75,6 +76,7 @@ export default function Analytics() {
               <div className="mt-4"><Notice>{q.data.profit_note}</Notice></div>
             </Card>
           </div>
+          <AdsCard range={range} currency={ccy} />
         </>
       )}
     </>

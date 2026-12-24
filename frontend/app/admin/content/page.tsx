@@ -6,10 +6,12 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
-import { FileText, HelpCircle, Plus, Star } from "lucide-react";
+import { FileText, HelpCircle, Images, Plus, ShieldCheck, Star } from "lucide-react";
 import { AdminHeader, Chips, Empty, Pill } from "@/components/admin/kit";
 import { Confirm, Dialog, Switch } from "@/components/ui/misc";
 import { TInput, emptyT } from "@/features/admin/translatable";
+import { TrustTab } from "@/features/admin/trust-tab";
+import { WorksTab } from "@/features/admin/works-tab";
 import { useMe } from "@/hooks/queries";
 import { api, errorMessage } from "@/lib/api";
 import { date } from "@/lib/format";
@@ -30,7 +32,7 @@ export default function Content() {
   const [page, setPage] = useState<Page | null>(null);
   const [f, setF] = useState<Faq | null>(null);
   const run = async (fn: () => Promise<unknown>, after?: () => void) => { try { await fn(); toast.success(t.common.saved); after?.(); } catch (e) { toast.error(errorMessage(e, t)); } };
-  const tabs = [...(canSettings ? [{ value: "pages", label: t.admin.pages, icon: <FileText />, count: undefined }, { value: "faq", label: t.admin.faqItems, icon: <HelpCircle />, count: undefined }] : []), { value: "reviews", label: t.admin.reviews, icon: <Star />, count: undefined }];
+  const tabs = [...(canSettings ? [{ value: "pages", label: t.admin.pages, icon: <FileText />, count: undefined }, { value: "faq", label: t.admin.faqItems, icon: <HelpCircle />, count: undefined }, { value: "works", label: t.ad.wk.tab, icon: <Images />, count: undefined }, { value: "trust", label: t.ad.tr.tab, icon: <ShieldCheck />, count: undefined }] : []), { value: "reviews", label: t.admin.reviews, icon: <Star />, count: undefined }];
   const [tab, setTab] = useState(canSettings ? "pages" : "reviews");
   useEffect(() => { const v = new URLSearchParams(window.location.search).get("tab"); if (v) setTab(v); }, []);
   return (
@@ -62,6 +64,8 @@ export default function Content() {
           </ul>
         </>
       )}
+      {tab === "works" && canSettings && <WorksTab />}
+      {tab === "trust" && canSettings && <TrustTab />}
       {tab === "faq" && (
         <>
           <div className="mb-3 flex justify-end"><Button size="sm" onClick={() => setF({ id: 0, question: emptyT(), answer: emptyT(), sort_order: (faq.data?.items.length ?? 0), is_published: true })}><Plus className="h-4 w-4" aria-hidden />{t.admin.addFaq}</Button></div>

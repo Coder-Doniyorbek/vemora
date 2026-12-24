@@ -13,12 +13,13 @@ from app.core.config import settings
 from app.core.db import utcnow
 from app.core.errors import NotFound
 from app.core.i18n import pick
-from app.models import Attachment, ContactRequest, FAQItem, Order, Service, ServiceArea, ServiceCategory, StaticPage, User
+from app.models import Attachment, ContactRequest, FAQItem, Order, Service, ServiceArea, ServiceCategory, StaticPage, User, WorkSample
 from app.models.enums import OrderStatus as S
 from app.payments.providers import adapters
-from app.schemas.inputs import AssistIn, ContactIn, PriceQuoteIn, SupportIn
+from app.schemas.inputs import AssistIn, ContactIn, PriceQuoteIn, SupportIn, VisitIn
 from app.schemas.serializers import area_public, category_out, service_out
 from app.security.rate_limit import enforce
+from app.services.ads import record_visit
 from app.services.local import local_available_in
 from app.services.notifications import notify_admins
 from app.services.pricing import price_service
@@ -168,6 +169,7 @@ def site_settings(db: DB = Depends(get_db)):
     values = get_many(db, PUBLIC_KEYS)
     if values.get("platform.logo_attachment_id"):
         values["platform.logo_url"] = _image_url(values["platform.logo_attachment_id"])
+    values["trust.owner_photo_url"] = _image_url(values.pop("trust.owner_photo_id", None))
     disabled = get_setting(db, "payments.disabled_providers") or []
     instructions = get_setting(db, "payments.manual_instructions") or {}
     providers = adapters(bool(get_setting(db, "payments.manual_enabled")), pick(instructions, "en"))
@@ -205,6 +207,29 @@ def testimonials(lang: str | None = None, db: DB = Depends(get_db)):
         first = name.split(" ")[0] if name else "Customer"
         out.append({"rating": o.review_rating, "text": o.review_text, "author": first, "service": pick(db.get(Service, o.service_id).name, _lang(lang)) if o.service_id else None, "date": o.reviewed_at.date().isoformat()})
     return {"items": out}
+
+
+@router.get("/works")
+def works(lang: str | None = None, service: str | None = Query(None, max_length=120), db: DB = Depends(get_db)):
+    """Finished jobs the owner published, newest order first as sorted by the owner."""
+    lang = _lang(lang)
+    q = select(WorkSample, Service).outerjoin(Service, Service.id == WorkSample.service_id).where(WorkSample.is_published.is_(True))
+    if service:
+        q = q.where(Service.slug == service)
+    out = []
+    for w, s in db.execute(q.order_by(WorkSample.sort_order, WorkSample.id.desc()).limit(12)):
+        live = s is not None and s.is_active and s.archived_at is None
+        out.append({"id": w.id, "title": pick(w.title, lang), "description": pick(w.description, lang), "before_url": _image_url(w.before_attachment_id),
+                    "after_url": _image_url(w.after_attachment_id), "service": {"slug": s.slug, "name": pick(s.name, lang)} if live else None})
+    return {"items": out}
+
+
+@router.post("/visits", status_code=204)
+def visit(body: VisitIn, db: DB = Depends(get_db), ctx: RequestCtx = Depends(get_ctx)) -> None:
+    """One visit from an ad, another site or directly. The address is used only for the rate limit, never stored here."""
+    enforce(f"visit:{ctx.ip}", 60, 3600)
+    record_visit(db, body.source, body.campaign)
+    db.commit()
 
 
 @router.get("/pages/{slug}")

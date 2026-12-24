@@ -30,7 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t.meta.description,
     openGraph: { title: t.meta.title, description: t.meta.description, siteName: "VEMORA", type: "website" },
     alternates: { canonical: "/" },
-    icons: { icon: "/icon.svg" },
+    icons: { icon: "/icon.svg", apple: "/icons/apple-touch-icon.png" },
+    appleWebApp: { capable: true, title: "VEMORA", statusBarStyle: "default" },
   };
 }
 

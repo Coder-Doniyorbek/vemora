@@ -13,14 +13,15 @@ from app.api.deps import Auth, RequestCtx, get_ctx, get_db, get_staff, require
 from app.core.config import settings
 from app.core.db import utcnow
 from app.core.errors import ConfigurationRequired, NotFound
-from app.models import AIExecution, AIUsageRecord, AuditLog, ContactRequest, FAQItem, LessonPurchase, Notification, Order, Payment, Service, StaticPage, User
+from app.models import AIExecution, AIUsageRecord, Attachment, AuditLog, ContactRequest, FAQItem, LessonPurchase, Notification, Order, Payment, Service, StaticPage, User, WorkSample
 from app.models.enums import ActorType as A
 from app.models.enums import AIExecutionStatus as X
 from app.models.enums import NotificationChannel
 from app.models.enums import OrderStatus as S
 from app.models.enums import PaymentKind, PaymentStatus
-from app.schemas.inputs import FAQIn, SettingsPatchIn, StaticPageIn
+from app.schemas.inputs import FAQIn, SettingsPatchIn, StaticPageIn, WorkSampleIn
 from app.schemas.serializers import iso
+from app.services.ads import report as ads_report
 from app.services.audit import audit
 from app.services.settings_service import DEFAULTS, SECRET_KEYS, get_many, set_setting
 
@@ -166,6 +167,14 @@ def analytics(
     }
 
 
+@router.get("/ad-sources")
+def ad_sources(date_from: datetime | None = None, date_to: datetime | None = None, currency: str = Query("UZS", pattern="^(UZS|USD)$"), db: DB = Depends(get_db),
+               auth: Auth = Depends(require("analytics.view"))):
+    """Visits, orders and money per ad source and campaign."""
+    end = date_to or utcnow()
+    return {"items": ads_report(db, date_from or end - timedelta(days=30), end, currency), "currency": currency}
+
+
 @router.get("/settings")
 def get_settings(db: DB = Depends(get_db), auth: Auth = Depends(require("settings.manage"))):
     return {"values": get_many(db, set(DEFAULTS) | SECRET_KEYS), "integrations": settings.integration_status(),
@@ -185,6 +194,8 @@ def patch_settings(body: SettingsPatchIn, db: DB = Depends(get_db), auth: Auth =
             from app.core.errors import Forbidden
 
             raise Forbidden("AI settings require the ai.configure permission")
+        if key == "trust.owner_photo_id" and isinstance(value, int):
+            _public_image(db, value)
         set_setting(db, key, value, actor_id=auth.user.id)
     audit(db, "settings.changed", actor_id=auth.user.id, actor_type=A.ADMIN, ip=ctx.ip, data={"keys": sorted(body.values), "values": {k: ("***" if k in SECRET_KEYS else v) for k, v in body.values.items()}})
     db.commit()
@@ -283,6 +294,67 @@ def delete_faq(fid: int, db: DB = Depends(get_db), auth: Auth = Depends(require(
     f = db.get(FAQItem, fid)
     if f:
         db.delete(f)
+        db.commit()
+    return {"status": "ok"}
+
+
+def _public_image(db: DB, att_id: int | None) -> int | None:
+    """Only photos uploaded for the public site: never a customer's private file."""
+    if att_id is None:
+        return None
+    att = db.get(Attachment, att_id)
+    if att is None or not att.is_public or att.deleted_at is not None or not att.mime_type.startswith("image/"):
+        raise NotFound("Photo not found")
+    return att_id
+
+
+def _image(att_id: int | None) -> str | None:
+    return f"{settings.API_URL.rstrip('/')}/api/v1/public-files/{att_id}" if att_id else None
+
+
+def _save_work(db: DB, w: WorkSample, body: WorkSampleIn) -> None:
+    if body.service_id is not None and db.get(Service, body.service_id) is None:
+        raise NotFound("Service not found")
+    w.title, w.description = body.title.model_dump(), body.description.model_dump()
+    w.before_attachment_id, w.after_attachment_id = _public_image(db, body.before_attachment_id), _public_image(db, body.after_attachment_id)
+    w.service_id, w.sort_order, w.is_published = body.service_id, body.sort_order, body.is_published
+
+
+@router.get("/works")
+def works(db: DB = Depends(get_db), auth: Auth = Depends(require("settings.manage"))):
+    rows = db.scalars(select(WorkSample).order_by(WorkSample.sort_order, WorkSample.id.desc()))
+    return {"items": [{"id": w.id, "title": w.title, "description": w.description, "service_id": w.service_id, "before_attachment_id": w.before_attachment_id, "after_attachment_id": w.after_attachment_id,
+                       "before_url": _image(w.before_attachment_id), "after_url": _image(w.after_attachment_id), "sort_order": w.sort_order, "is_published": w.is_published} for w in rows]}
+
+
+@router.post("/works", status_code=201)
+def create_work(body: WorkSampleIn, db: DB = Depends(get_db), auth: Auth = Depends(require("settings.manage"))):
+    w = WorkSample()
+    _save_work(db, w, body)
+    db.add(w)
+    db.flush()
+    audit(db, "work.created", actor_id=auth.user.id, actor_type=A.ADMIN, entity_type="work", entity_id=w.id, data={"published": w.is_published})
+    db.commit()
+    return {"id": w.id}
+
+
+@router.put("/works/{wid}")
+def update_work(wid: int, body: WorkSampleIn, db: DB = Depends(get_db), auth: Auth = Depends(require("settings.manage"))):
+    w = db.get(WorkSample, wid)
+    if w is None:
+        raise NotFound("Work not found")
+    _save_work(db, w, body)
+    audit(db, "work.updated", actor_id=auth.user.id, actor_type=A.ADMIN, entity_type="work", entity_id=wid, data={"published": w.is_published})
+    db.commit()
+    return {"id": w.id}
+
+
+@router.delete("/works/{wid}")
+def delete_work(wid: int, db: DB = Depends(get_db), auth: Auth = Depends(require("settings.manage"))):
+    w = db.get(WorkSample, wid)
+    if w:
+        db.delete(w)
+        audit(db, "work.deleted", actor_id=auth.user.id, actor_type=A.ADMIN, entity_type="work", entity_id=wid)
         db.commit()
     return {"status": "ok"}
 

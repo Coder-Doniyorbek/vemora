@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Index, Integer, LargeBinary, String, Text
+from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Index, Integer, LargeBinary, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -139,6 +139,29 @@ class FAQItem(IdMixin, TimestampMixin, Base):
     answer: Mapped[dict] = mapped_column(JSONB, nullable=False)
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     is_published: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+
+class WorkSample(IdMixin, TimestampMixin, Base):
+    """A finished job shown to visitors: the result, optionally next to how it looked before."""
+
+    __tablename__ = "work_samples"
+    title: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    description: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
+    service_id: Mapped[int | None] = mapped_column(ForeignKey("services.id", ondelete="SET NULL"))
+    before_attachment_id: Mapped[int | None] = mapped_column(ForeignKey("attachments.id", ondelete="SET NULL"))
+    after_attachment_id: Mapped[int] = mapped_column(ForeignKey("attachments.id", ondelete="RESTRICT"), nullable=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+
+class AdVisit(Base):
+    """Visits per day, traffic source and campaign. Counters only, nothing about the visitor."""
+
+    __tablename__ = "ad_visits"
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    source: Mapped[str] = mapped_column(String(40), primary_key=True)
+    campaign: Mapped[str] = mapped_column(String(60), primary_key=True, default="")
+    visits: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
 
 class ContactRequest(IdMixin, Base):

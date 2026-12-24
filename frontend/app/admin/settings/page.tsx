@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
-import { Bell, Building2, Cog, CreditCard, Plug, Save } from "lucide-react";
+import { Bell, Building2, Cog, CreditCard, Plug, Save, Smartphone } from "lucide-react";
 import { AdminHeader, Card, Pill } from "@/components/admin/kit";
 import { ErrorState, LoadingRows, Notice, Switch } from "@/components/ui/misc";
 import { TInput, emptyT } from "@/features/admin/translatable";
@@ -67,6 +67,13 @@ export default function Settings() {
             <div className="mt-3"><Switch label={t.admin.manualPayments} checked={b("payments.manual_enabled")} onCheckedChange={(x) => set("payments.manual_enabled", x)} /></div>
             {b("payments.manual_enabled") && <div className="mt-2"><TInput label={t.admin.manualInstr} value={tr("payments.manual_instructions")} onChange={(x) => set("payments.manual_instructions", x)} multiline /></div>}
             <p className="mt-4 rounded-[12px] bg-raised/60 px-3 py-2 text-[12.5px] text-muted">{S.envNote}</p>
+          </Card>
+          <Card title={t.ad.mob.title} icon={<Smartphone />}>
+            <p className="mb-3 text-[13px] text-muted">{t.ad.mob.hint}</p>
+            <div className="grid gap-3 sm:grid-cols-[1fr_110px]">
+              <Field label={t.ad.mob.url}>{(id) => <Input id={id} type="url" value={s("app.android_url")} placeholder="https://" onChange={(e) => set("app.android_url", e.target.value.trim())} />}</Field>
+              <Field label={t.ad.mob.version}>{(id) => <Input id={id} value={s("app.android_version")} placeholder="1.0.0" maxLength={20} onChange={(e) => set("app.android_version", e.target.value.trim())} />}</Field>
+            </div>
           </Card>
           <Card title={t.admin.integrations} icon={<Plug />}>
             <ul className="mb-4 flex flex-wrap gap-1.5">{Object.entries(q.data.integrations).map(([k, ok]) => <li key={k}><Pill tone={ok ? "ok" : "muted"}><span className={ok ? "h-1.5 w-1.5 rounded-full bg-ok" : "h-1.5 w-1.5 rounded-full bg-muted/50"} />{(t.ad.ov.int as Record<string, string>)[k] ?? k}</Pill></li>)}</ul>

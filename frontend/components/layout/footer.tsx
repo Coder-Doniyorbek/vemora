@@ -6,7 +6,7 @@ export async function Footer() {
   const { t } = await getServerDict();
   const cols = [
     { title: t.nav.services, links: [{ href: "/services", l: t.nav.services }, { href: "/assistant", l: t.nav.assistant }, { href: "/custom-order", l: t.nav.custom }] },
-    { title: t.footer.company, links: [{ href: "/about", l: t.nav.about }, { href: "/faq", l: t.nav.faq }, { href: "/contact", l: t.nav.contact }] },
+    { title: t.footer.company, links: [{ href: "/about", l: t.nav.about }, { href: "/faq", l: t.nav.faq }, { href: "/contact", l: t.nav.contact }, { href: "/app", l: t.mob.nav }] },
     { title: t.footer.legal, links: [{ href: "/terms", l: t.pages.terms }, { href: "/privacy", l: t.pages.privacy }, { href: "/refund-policy", l: t.pages.refund }, { href: "/service-policy", l: t.pages.servicePolicy }, { href: "/ai-notice", l: t.pages.aiNotice }] },
   ];
   return (

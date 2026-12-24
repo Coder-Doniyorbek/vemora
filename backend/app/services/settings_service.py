@@ -3,6 +3,7 @@ and can never be read back through the API (only a masked indicator is returned)
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from sqlalchemy import select
@@ -26,6 +27,14 @@ DEFAULTS: dict[str, Any] = {
     "platform.maintenance_message": {"uz": "", "en": "", "ru": ""},
     "platform.contact_email": "",
     "platform.contact_telegram": "",
+    "app.android_url": "",  # where customers download the signed APK; empty: no download button
+    "app.android_version": "",
+    # shown on the site only when filled in by the owner
+    "trust.guarantee_title": {"uz": "", "en": "", "ru": ""},
+    "trust.guarantee_text": {"uz": "", "en": "", "ru": ""},
+    "trust.owner_name": "",
+    "trust.owner_about": {"uz": "", "en": "", "ru": ""},
+    "trust.owner_photo_id": None,
     "auth.registration_enabled": env.REGISTRATION_ENABLED,
     "uploads.max_mb": env.MAX_UPLOAD_MB,
     "files.retention_days": 365,
@@ -59,7 +68,8 @@ SECRET_KEYS = {"telegram.bot_token_override"}  # extend as needed; AI keys live 
 PUBLIC_KEYS = {
     "platform.name", "platform.tagline", "platform.logo_attachment_id", "platform.brand_accent", "platform.default_language",
     "platform.currencies", "platform.default_currency", "platform.timezone", "platform.maintenance_mode",
-    "platform.maintenance_message", "platform.contact_email", "platform.contact_telegram", "auth.registration_enabled",
+    "platform.maintenance_message", "platform.contact_email", "platform.contact_telegram", "app.android_url", "app.android_version", "trust.guarantee_title", "trust.guarantee_text",
+    "trust.owner_name", "trust.owner_about", "trust.owner_photo_id", "auth.registration_enabled",
     "uploads.max_mb", "ai.assistant_enabled", "ai.support_enabled", "payments.manual_enabled",
 }
 
@@ -116,6 +126,10 @@ def _validate(key: str, value: Any) -> Any:
         except InvalidOperation:
             raise AppError("Budget must be a non-negative number", code="INVALID_SETTING") from None
         return str(value)
+    if key == "app.android_url" and value and not (isinstance(value, str) and len(value) <= 500 and re.fullmatch(r"https://[^\s/@]+\.[^\s/@]+/\S*", value)):
+        raise AppError("The app link must start with https://", code="INVALID_SETTING")
+    if key == "trust.owner_photo_id" and value is not None and (isinstance(value, bool) or not isinstance(value, int)):
+        raise AppError("Invalid photo", code="INVALID_SETTING")
     if default is not None and not isinstance(value, type(default)) and not (isinstance(default, (int, float)) and isinstance(value, (int, float)) and not isinstance(value, bool)):
         raise AppError(f"Invalid type for {key}", code="INVALID_SETTING")
     return value

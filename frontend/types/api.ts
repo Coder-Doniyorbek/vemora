@@ -69,4 +69,7 @@ export type Paged<T> = { items: T[]; total: number; page: number; page_size?: nu
 export type SiteSettings = Record<string, unknown> & {
   "platform.name": string; "platform.maintenance_mode": boolean; "auth.registration_enabled": boolean; "uploads.max_mb": number; "ai.assistant_ready": boolean;
   "payments.providers": { key: string; available: boolean; currencies: string[] }[]; integrations: { telegram_linking: boolean };
+  "app.android_url"?: string; "app.android_version"?: string;
+  "trust.guarantee_title"?: Translatable; "trust.guarantee_text"?: Translatable; "trust.owner_name"?: string; "trust.owner_about"?: Translatable; "trust.owner_photo_url"?: string | null;
 };
+export type Work = { id: number; title: string; description: string; before_url: string | null; after_url: string; service: { slug: string; name: string } | null };

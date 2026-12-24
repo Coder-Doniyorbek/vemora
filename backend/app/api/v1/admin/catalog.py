@@ -18,7 +18,8 @@ from app.models.enums import AttachmentPurpose, PricingType
 from app.schemas.inputs import Strict, CategoryIn, PromoIn, ServiceAreaIn, ServiceIn
 from app.schemas.serializers import area_admin, category_out, iso, service_out
 from app.services.audit import audit
-from app.services.files import store_upload
+from app.services.files import store_upload, validate_upload
+from app.services.images import web_photo
 
 router = APIRouter(prefix="/admin", tags=["admin:catalog"])
 
@@ -280,7 +281,9 @@ def bulk_services(body: BulkIn, db: DB = Depends(get_db), auth: Auth = Depends(r
 @router.post("/images", status_code=201)
 async def upload_image(file: UploadFile = File(...), db: DB = Depends(get_db), auth: Auth = Depends(require("services.manage"))):
     data = await file.read(settings.MAX_UPLOAD_MB * 1024 * 1024 + 1)
-    att = store_upload(db, owner_id=auth.user.id, filename=file.filename or "image", data=data, purpose=AttachmentPurpose.SERVICE_IMAGE, images_only=True, is_public=True, enforce_quota=False)
+    name, _ = validate_upload(file.filename or "image", data, images_only=True)
+    data, name = web_photo(data, name)
+    att = store_upload(db, owner_id=auth.user.id, filename=name, data=data, purpose=AttachmentPurpose.SERVICE_IMAGE, images_only=True, is_public=True, enforce_quota=False)
     db.commit()
     return {"attachment_id": att.id, "url": f"{settings.API_URL.rstrip('/')}/api/v1/public-files/{att.id}"}
 

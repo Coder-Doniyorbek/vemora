@@ -66,6 +66,10 @@ class Order(IdMixin, TimestampMixin, Base):
     handover_status: Mapped[str | None] = mapped_column(String(30))  # see HandoverStatus; independent of status/payment
     handover: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)  # proposals, agreed place/time, history
 
+    # the ad or site that brought the customer (last one within 30 days)
+    ad_source: Mapped[str | None] = mapped_column(String(40))
+    ad_campaign: Mapped[str | None] = mapped_column(String(60))
+
     items: Mapped[list[OrderItem]] = relationship(back_populates="order", cascade="all, delete-orphan", lazy="selectin")
     events: Mapped[list[OrderEvent]] = relationship(back_populates="order", order_by="OrderEvent.id", lazy="raise")
 

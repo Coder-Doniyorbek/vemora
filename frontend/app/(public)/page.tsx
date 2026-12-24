@@ -9,10 +9,12 @@ import { HeroVisual } from "@/features/home/hero-visual";
 import { HowItWorks } from "@/features/home/how-it-works";
 import { TypewriterHeadline } from "@/features/home/typewriter";
 import { ServiceCard } from "@/features/service-card";
+import { TrustSection } from "@/features/trust";
+import { WorkCard } from "@/features/works";
 import { fmt } from "@/lib/i18n";
 import { getServerDict } from "@/lib/i18n/server";
 import { serverGet } from "@/lib/server-api";
-import type { Category, Paged, Service } from "@/types/api";
+import type { Category, Paged, Service, SiteSettings, Work } from "@/types/api";
 
 type Stats = { completed_orders: number; active_services: number; categories: number; average_rating: number | null; public_reviews: number };
 type Testimonial = { rating: number; text: string; author: string; service: string | null; date: string };
@@ -21,12 +23,14 @@ const WHY_ICONS = [Layers, CreditCard, ShieldCheck, Globe2];
 
 export default async function Home() {
   const { t, locale } = await getServerDict();
-  const [featured, cats, stats, testimonials, faq] = await Promise.all([
+  const [featured, cats, stats, testimonials, faq, works, site] = await Promise.all([
     serverGet<Paged<Service>>(`/catalog/services?lang=${locale}&featured=true&page_size=6`),
     serverGet<{ items: Category[] }>(`/catalog/categories?lang=${locale}`),
     serverGet<Stats>("/stats"),
     serverGet<{ items: Testimonial[] }>(`/testimonials?lang=${locale}`),
     serverGet<{ items: { id: number; question: string; answer: string }[] }>(`/faq?lang=${locale}`),
+    serverGet<{ items: Work[] }>(`/works?lang=${locale}`),
+    serverGet<SiteSettings>("/site"),
   ]);
   let popular = featured?.items ?? [];
   if (popular.length < 3) popular = (await serverGet<Paged<Service>>(`/catalog/services?lang=${locale}&page_size=6`))?.items ?? popular;
@@ -103,6 +107,16 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      {works && works.items.length > 0 && (
+        <section className="mx-auto max-w-[1240px] px-5 pt-24 sm:px-8">
+          <h2 className="display text-[34px] text-ink sm:text-[42px]">{t.trust.works}</h2>
+          <p className="mt-3 text-muted">{t.trust.worksSub}</p>
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{works.items.slice(0, 6).map((w) => <li key={w.id}><WorkCard w={w} t={t} /></li>)}</ul>
+        </section>
+      )}
+
+      <TrustSection site={site} t={t} locale={locale} />
 
       {/* HOW IT WORKS */}
       <HowItWorks t={t} variant="bento" />
@@ -191,6 +205,7 @@ export default async function Home() {
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg"><Link href="/services">{t.home.chooseService} <span aria-hidden>→</span></Link></Button>
             <Button asChild size="lg" variant="outline"><Link href="/assistant">{t.nav.assistant}</Link></Button>
+            <Button asChild size="lg" variant="outline"><Link href="/app">{t.mob.cta}</Link></Button>
           </div>
         </div>
       </section>

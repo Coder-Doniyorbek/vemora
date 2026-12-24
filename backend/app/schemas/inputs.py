@@ -351,6 +351,21 @@ class FAQIn(Strict):
     is_published: bool = True
 
 
+class WorkSampleIn(Strict):
+    title: Translatable
+    description: Translatable
+    service_id: int | None = None
+    before_attachment_id: int | None = None
+    after_attachment_id: int
+    sort_order: int = Field(0, ge=0, le=10000)
+    is_published: bool = False
+
+
+class VisitIn(Strict):
+    source: str | None = Field(None, max_length=200)
+    campaign: str | None = Field(None, max_length=200)
+
+
 class StaffRoleIn(Strict):
     role: Literal["SUPER_ADMIN", "ADMIN", "SUPPORT"]
     grant: bool = True

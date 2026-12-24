@@ -8,9 +8,11 @@ import { notFound } from "next/navigation";
 import { LessonOffer, OrUsDivider } from "@/features/lessons/lesson-offer";
 import { OrderForm } from "@/features/order-form";
 import { priceLabel } from "@/features/service-card";
+import { GuaranteeNote } from "@/features/trust";
+import { WorkCard } from "@/features/works";
 import { getServerDict } from "@/lib/i18n/server";
 import { serverGet } from "@/lib/server-api";
-import type { Service } from "@/types/api";
+import type { Service, SiteSettings, Work } from "@/types/api";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -25,6 +27,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const { t, locale } = await getServerDict();
   const s = await serverGet<Service>(`/catalog/services/${encodeURIComponent(slug)}?lang=${locale}`, { revalidate: 30 });
   if (!s) notFound();
+  const [works, site] = await Promise.all([serverGet<{ items: Work[] }>(`/works?lang=${locale}&service=${encodeURIComponent(slug)}`), serverGet<SiteSettings>("/site")]);
   const jsonLd = { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short_description, provider: { "@type": "Organization", name: "VEMORA" } };
   return (
     <div className="mx-auto max-w-[1240px] px-5 pb-14 pt-8 sm:px-8">
@@ -71,10 +74,17 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               <div className="mt-4 space-y-4">{s.examples.map((e, i) => <div key={i} className="border-l-2 border-accent pl-4"><p className="font-medium">{e.title}</p><p className="mt-1 text-muted">{e.text}</p></div>)}</div>
             </section>
           )}
+          {works && works.items.length > 0 && (
+            <section>
+              <h2 className="text-[17px] font-semibold">{t.trust.works}</h2>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2">{works.items.map((w) => <li key={w.id}><WorkCard w={w} t={t} link={false} /></li>)}</ul>
+            </section>
+          )}
         </div>
         <aside className="lg:sticky lg:top-24 lg:self-start">
           {s.is_active && s.lesson && <><LessonOffer service={s} /><OrUsDivider /></>}
           {s.is_active ? <OrderForm service={s} /> : <p className="rounded-[10px] border border-border p-6 text-muted">{t.services.unavailable}</p>}
+          <GuaranteeNote site={site} t={t} locale={locale} />
         </aside>
       </div>
     </div>

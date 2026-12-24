@@ -138,6 +138,7 @@ def create_order(
     handover_method: str | None = None,
     meetup: dict | None = None,
     ip: str | None = None,
+    ad: tuple[str | None, str | None] = (None, None),
 ) -> Order:
     from app.services import local
 
@@ -180,7 +181,7 @@ def create_order(
         category_id=category.id if category else None, is_custom=service is None, title=title.strip()[:200],
         description=description.strip(), requirements=clean_req, preferred_language=lang, contact_info=contact_info or {},
         budget_minor=budget_minor, status=S.DRAFT, currency=currency, deadline=deadline,
-        execution_method=ExecutionMethod.UNASSIGNED,
+        execution_method=ExecutionMethod.UNASSIGNED, ad_source=ad[0], ad_campaign=ad[1],
     )
     if service:
         local.init_local_order(order, service, area, method=handover_method, meetup=meetup)

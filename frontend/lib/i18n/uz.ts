@@ -20,6 +20,8 @@ const uz: Dict = {
     total: "Jami", deposit: "Oldindan to'lov", remaining: "Qolgan summa", paid: "To'langan", date: "Sana", amount: "Summa", from: "dan", perUnit: "{unit} uchun", page: "{n}-sahifa", prev: "Oldingi",
     configRequired: "Sozlanmagan", unavailable: "Mavjud emas", copy: "Nusxalash", copied: "Nusxalandi",
   },
+  mob: { nav: "Telefon ilovasi", title: "VEMORA telefoningizda", sub: "Buyurtma bering, holatini kuzating va natijani telefoningizdan oling.", android: "Android", iphone: "iPhone", download: "APK yuklab olish", version: "Versiya {v}", apkSteps: ["«APK yuklab olish» tugmasini bosing va fayl yuklanishini kuting.", "Yuklangan faylni oching. Telefon ruxsat so'rasa, shu brauzer uchun ruxsat bering.", "«O'rnatish»ni bosing. O'rnatib bo'lgach, bergan ruxsatni qayta o'chirib qo'ying."], apkSafe: "Ilovani faqat shu sahifadan yuklab oling. Boshqa joydan kelgan APK faylni o'rnatmang.", pwaA: "Saytni ilova qilib qo'shing", pwaASteps: ["Shu sahifani Chrome brauzerida oching.", "Yuqoridagi uch nuqtani (⋮) bosing.", "«Bosh ekranga qo'shish» yoki «Ilovani o'rnatish»ni tanlang."], pwaISteps: ["Shu sahifani Safari brauzerida oching.", "Ulashish tugmasini (kvadratdan chiqqan strelka) bosing.", "«Bosh ekranga qo'shish»ni tanlang va «Qo'shish»ni bosing."], pwaNote: "VEMORA belgisi bosh ekranda paydo bo'ladi va ilovadek ochiladi. Hech narsa yuklab olinmaydi.", cta: "Telefonga o'rnatish" },
+  trust: { before: "Oldin", after: "Keyin", guarantee: "Kafolat", owner: "Ishni kim bajaradi", works: "Bajarilgan ishlar", worksSub: "Haqiqiy buyurtmalardan rasmlar." },
   home: {
     eyebrow: "O'zbekistonning raqamli xizmatlar platformasi",
     h1a: "Kompyuterdagi har qanday ishingiz", h1em: "sifatli", h1b: "va o'z vaqtida.",
@@ -317,6 +319,10 @@ const uz: Dict = {
     makePublic: "Ommaga ko'rsatish", hide: "Yashirish", handled: "Ko'rib chiqildi", productionProblems: "Ishlab chiqarish sozlamalaridagi muammolar",
   },
   ad: {
+    mob: { title: "Telefon ilovasi", hint: "Havola yozilsa, «Telefon ilovasi» sahifasida APK yuklab olish tugmasi chiqadi. Bo'sh bo'lsa, mijozga saytni bosh ekranga qo'shish yo'li ko'rsatiladi.", url: "APK havolasi (https)", version: "Versiya" },
+    wk: { tab: "Ishlar namunasi", add: "Ish qo'shish", hint: "Bosh sahifada va tanlangan xizmat sahifasida ko'rinadi. Faqat o'zingiz bajargan haqiqiy ishlarni qo'ying.", empty: "Hozircha namuna yo'q", emptySub: "Bitta ishning «oldin» va «keyin» rasmini qo'shing. Namuna qo'shilmaguncha bo'lim saytda ko'rinmaydi.", before: "Oldin (ixtiyoriy)", after: "Keyin (natija)", choose: "Rasm tanlash", privacy: "Mijozning ruxsatini oling. Rasmda ism, telefon, parol yoki shaxsiy fayl ko'rinmasin. Rasmdagi joylashuv ma'lumotini sayt o'zi o'chiradi.", name: "Sarlavha", about: "Qisqa izoh", service: "Xizmat", order: "Tartib raqami", needPhoto: "«Keyin» rasmini qo'shing", needTitle: "Sarlavhani yozing" },
+    tr: { tab: "Kafolat va men", guarantee: "Kafolat", guaranteeHint: "Bosh sahifada va har bir xizmatda ko'rinadi. Matn bo'sh bo'lsa, ko'rinmaydi. Faqat bajara oladigan narsangizni va'da qiling.", useSample: "Namuna matn", gTitle: "Sarlavha", gText: "Kafolat matni", owner: "Ishni kim bajaradi", ownerHint: "Ism yozilsa, bosh sahifada ko'rinadi. Uy manzili, o'qish joyi yoki tug'ilgan sanani yozmang.", photo: "Rasm (ixtiyoriy)", name: "Ism", about: "O'zingiz haqingizda 2–3 gap", sampleTitle: "Natija bo'lmasa, pulingiz qaytadi", sampleText: "Kelishilgan ishni bajara olmasak, to'lagan pulingizni to'liq qaytaramiz. Topshirilgan ishda kamchilik chiqsa, 7 kun ichida yozing, bepul tuzatamiz." },
+    ads: { title: "Reklama natijasi", hint: "Qaysi reklama nechta odam, buyurtma va pul olib keldi. Mijoz reklamadan keyin 30 kun ichida shu brauzerdan buyurtma bersa, o'sha reklamaga yoziladi. Video darslar hisobga kirmaydi.", source: "Manba", campaign: "Reklama nomi", visits: "Tashriflar", orders: "Buyurtmalar", paid: "To'langan", revenue: "Tushum", direct: "To'g'ridan-to'g'ri", other: "Boshqa", linkTitle: "Reklama uchun havola", linkHint: "Har bir reklamaga alohida nom bering va shu havolani qo'ying. Shunda natijasi yuqorida alohida ko'rinadi.", where: "Qayerda", campaignPh: "masalan, kompyuter-1", page: "Qaysi sahifa ochilsin", copyFailed: "Nusxalab bo'lmadi, havolani qo'lda belgilang" },
     groups: { work: "Ish", catalog: "Katalog", business: "Biznes", system: "Tizim" },
     ago: { now: "hozirgina", m: "{n} daqiqa oldin", h: "{n} soat oldin", d: "{n} kun oldin" },
     meetupProposed: "Uchrashuv taklif qilingan", noPrice: "Narx hali yo'q", ordersSub: "Jami {n} ta buyurtma · {m} tasi sizni kutmoqda", loading: "Yuklanmoqda…",
@@ -395,7 +401,7 @@ const uz: Dict = {
       emptySub: "Kimdir «Aloqa» sahifasida («Jamoaga yozish») xabar yuborsa, u shu yerda va qo'ng'iroqchada chiqadi.", allDone: "Barcha xabarlar ko'rib chiqilgan",
       reply: "Email orqali javob berish", markDone: "Ko'rib chiqildi", reopen: "Yangi deb belgilash", markedDone: "Ko'rib chiqildi deb belgilandi", reopened: "Yangi deb belgilandi", copied: "Email nusxalandi",
       replyHint: "Javob pochta ilovangizda ochiladi. AI yordamchi bilan suhbatlar bu yerga saqlanmaydi." },
-    ct2: { sub2: "Sayt sahifalari, FAQ va sharhlar." },
+    ct2: { sub2: "Sayt sahifalari, kafolat, ishlar namunasi, FAQ va sharhlar." },
     od: {
       nextTitle: "Keyingi qadam",
       next: { quote: "So'rovni ko'rib chiqing va mijozga narx taklifini yuboring.", waitQuote: "Narx taklifi yuborildi — mijoz qabul qilishini kutmoqdamiz.", waitDeposit: "Taklif qabul qilindi — mijozning oldindan to'lovini kutmoqdamiz.",
