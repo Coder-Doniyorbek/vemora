@@ -1,8 +1,9 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Bot, CalendarClock, ChevronDown, CircleDollarSign, ClipboardList, FileText, Globe, History, Mail, MapPin, MessageSquare, PenLine, Receipt, Sparkles, Star, StickyNote, Upload, UserRound, Wrench } from "lucide-react";
+import { ArrowLeft, Bot, CalendarClock, ChevronDown, CircleDollarSign, ClipboardList, FileText, Globe, History, Mail, Send, MapPin, MessageSquare, PenLine, Receipt, Sparkles, Star, StickyNote, Upload, UserRound, Wrench } from "lucide-react";
 import Link from "next/link";
+import { contactLine, telegramUrl } from "@/features/admin/contact";
 import { useParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -76,7 +77,7 @@ export default function AdminOrderPage() {
   const qst = D.qst as Record<string, string>;
   const fiSt = t.ad.fi.st as Record<string, string>;
   const fiKind = t.ad.fi.kinds as Record<string, string>;
-  const customerName = o.customer?.full_name || o.customer?.email || "—";
+  const customerName = o.customer?.full_name || (o.customer ? contactLine(o.customer) : "") || "—";
 
   return (
     <>
@@ -290,11 +291,12 @@ export default function AdminOrderPage() {
             <Card title={t.admin.customer} icon={<UserRound />}>
               <Link href={`/admin/customers/${o.customer.id}`} className="flex items-center gap-3 hover:text-accent">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-tint-0 text-[13px] font-semibold uppercase text-accent">{customerName[0]}</span>
-                <span className="min-w-0"><span className="block truncate text-[13.5px] font-medium">{customerName}</span><span className="block truncate text-[12px] text-muted">{o.customer.email}</span></span>
+                <span className="min-w-0"><span className="block truncate text-[13.5px] font-medium">{customerName}</span><span className="block truncate text-[12px] text-muted">{contactLine(o.customer)}</span></span>
               </Link>
               <div className="mt-3 flex gap-2">
                 <Button size="sm" variant="outline" className="flex-1" onClick={() => setTab("messages")}><MessageSquare className="h-4 w-4" aria-hidden />{D.write}</Button>
-                <Button size="sm" variant="ghost" asChild><a href={`mailto:${o.customer.email}`}><Mail className="h-4 w-4" aria-hidden />Email</a></Button>
+                {telegramUrl(o.customer) ? <Button size="sm" variant="ghost" asChild><a href={telegramUrl(o.customer)!} target="_blank" rel="noopener noreferrer"><Send className="h-4 w-4" aria-hidden />Telegram</a></Button>
+                  : !o.customer.telegram_only && <Button size="sm" variant="ghost" asChild><a href={`mailto:${o.customer.email}`}><Mail className="h-4 w-4" aria-hidden />Email</a></Button>}
               </div>
             </Card>
           )}

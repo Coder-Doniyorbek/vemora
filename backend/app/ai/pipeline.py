@@ -496,7 +496,7 @@ def run(db: DB, execution_id: int) -> str:
             db.commit()
             _check_cancel(db, ex)
         report["self_fix_rounds_used"] = sum(1 for s in db.scalars(select(AIExecutionStep.stage).where(AIExecutionStep.execution_id == ex.id)) if s == "FIX")
-        ex.validation_report = report
+        ex.validation_report = dict(report)  # a copy: later additions to `report` must count as a change
         db.commit()
 
         # ---- hand over: administrator review, or automatic delivery when enabled and every check passed

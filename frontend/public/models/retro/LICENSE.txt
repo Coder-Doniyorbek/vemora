@@ -1,0 +1,6 @@
+"Retro computer" by Urpo (https://sketchfab.com/Urpo)
+Source: https://sketchfab.com/3d-models/retro-computer-f844c0357d284fd8baa1435e9ff31bb2
+Licence: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Changes by VEMORA: geometry repacked and quantised (retro.bin), textures resized to 1024 px and
+converted to WebP, the original screen text removed so the page can draw its own.

@@ -13,6 +13,7 @@ from sqlalchemy import String, cast, or_, select
 from sqlalchemy.orm import Session as DB
 
 from app.ai import manager, prompts
+from app.ai.providers.base import AIProviderError
 from app.core.errors import ConfigurationRequired
 from app.core.i18n import pick
 from app.models import Service, ServiceCategory
@@ -105,7 +106,8 @@ def assist(db: DB, *, message: str, history: list[dict], lang: str, user_id: int
         cards, notice = _area_guard(db, _keyword_rows(db, message), area, lang)
         return {"ai_available": True, "reply": notice, "area_notice": notice, "error": "AI_OUTPUT_INVALID", "suggestions": [_service_card(s, lang) for s in cards[:3]],
                 "recommend_custom_order": True}
-    except ConfigurationRequired:
+    except (ConfigurationRequired, AIProviderError, manager.BudgetExceeded, manager.AIDisabled):
+        # expired key, provider outage or spent budget: the visitor still gets catalog suggestions, not an error page
         cards, notice = _area_guard(db, _keyword_rows(db, message), area, lang)
         return {"ai_available": False, "reply": notice, "area_notice": notice, "suggestions": [_service_card(s, lang) for s in cards[:3]], "recommend_custom_order": True}
     db.commit()

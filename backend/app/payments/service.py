@@ -249,11 +249,11 @@ def record_manual_payment(db: DB, order: Order, admin: User, *, amount_minor: in
         raise AppError("Amount must equal the deposit or the full outstanding balance", code="AMOUNT_MISMATCH", details={"due": due, "full": full_due})
     if amount_minor == full_due and kind == PaymentKind.DEPOSIT:
         kind = PaymentKind.FULL
-    txn_id = f"manual:{reference.strip()[:100]}"
+    txn_id = f"manual:{order.id}:{reference.strip()[:90]}"
     p = Payment(reference=f"M{utcnow():%y%m%d}{new_token(6).upper().replace('-', 'X').replace('_', 'Y')}"[:24], order_id=order.id, customer_id=order.customer_id,
                 kind=kind, provider=PaymentProvider.MANUAL, status=PaymentStatus.PENDING, amount_minor=amount_minor, currency=order.currency,
                 idempotency_key=f"m:{order.id}:{reference.strip()[:60]}")
-    # one receipt pays for one order: the same reference on another order is refused too
+    # the same reference twice on one order is a repeat; on another order it is a new payment
     if db.scalar(select(Payment.id).where((Payment.idempotency_key == p.idempotency_key)
                                           | ((Payment.provider == PaymentProvider.MANUAL) & (Payment.provider_transaction_id == txn_id))).limit(1)):
         raise Conflict("A manual payment with this reference was already recorded", code="DUPLICATE_PAYMENT")

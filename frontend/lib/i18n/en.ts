@@ -2,6 +2,15 @@ import { ERROR_TEXTS } from "./error-texts";
 const en = {
   meta: { title: "VEMORA — Every task. One intelligent platform.", description: "Digital tasks done by AI and checked by people. Describe a task, get a quotation, pay a deposit, receive reviewed results." },
   nav: { expand: "Expand menu", collapse: "Collapse menu", home: "Home", how: "How it works", order: "Place an order", services: "Services", assistant: "AI assistant", custom: "Custom request", about: "About", faq: "FAQ", contact: "Contact", signIn: "Sign in", signUp: "Create account", dashboard: "Dashboard", admin: "Admin", signOut: "Sign out", menu: "Menu", language: "Language", theme: "Theme", light: "Light", dark: "Dark" },
+  lesson: {
+    title: "Do it yourself", sub: "Watch a step-by-step video lesson and do it on your own.", buy: "Get the video lesson", minutes: "{n} min", oneTime: "One-time payment · yours to rewatch",
+    orUs: "Or we do it for you", login: "Sign in to buy",
+    nav: "Video lessons", listSub: "The lessons you bought. Paid lessons open here.", empty: "No video lessons yet", emptyBody: "On a service page choose “Do it yourself” to buy its video lesson.",
+    waitTitle: "Waiting for payment", waitBody: "Pay by card transfer and write this code in the transfer note. We open the lesson as soon as we see the payment.",
+    code: "Payment code", amount: "Amount", noInstr: "We will send you the card details on Telegram or by phone.", cancel: "Cancel the purchase", cancelled: "Purchase cancelled",
+    paidTitle: "Your lesson", help: "Didn't work out?", helpBody: "No problem: order the service and we will do it for you.", order: "Order the service",
+    st: { PENDING: "Waiting for payment", PAID: "Open", CANCELLED: "Cancelled" }, open: "Open the lesson", back: "All lessons",
+  },
   common: {
     loading: "Loading…", save: "Save changes", saved: "Saved", cancel: "Cancel", confirm: "Confirm", close: "Close", back: "Back", next: "Next", search: "Search", retry: "Try again",
     required: "Required", optional: "optional", edit: "Edit", delete: "Delete", create: "Create", yes: "Yes", no: "No", all: "All", none: "None", send: "Send", download: "Download",
@@ -74,6 +83,7 @@ const en = {
     aiNotice: "Some work may be done with AI assistance and is always reviewed by a person.",
   },
   auth: {
+    scene: { services: ["Computer cleanup", "Windows setup", "Papers and design"], done: "OK", prompt: "Ready", typing: "Typing", welcome: "WELCOME!", fail: "ACCESS DENIED" },
     side: { title: "Every task. One intelligent platform.", sub: "Order digital work, follow every step and get results checked by a person.", perks: ["Payments and files are protected", "AI does the work, a specialist checks it", "Track your order in real time"], cardTitle: "Your order", safe: "Secure sign-in · your password is never shown to anyone" }, 
     showPassword: "Show password", hidePassword: "Hide password",
     pw: { too_short: "at least 10 characters", too_long: "at most 256 characters", classes: "use at least three of: lowercase, uppercase, digits, symbols (!@#…)", contains_email: "must not contain your email name", too_common: "too common — choose another" },
@@ -89,7 +99,7 @@ const en = {
     verifyTitle: "Email verification", verifying: "Verifying your email…", verified: "Your email is verified.", verifyFailed: "This link is invalid or has expired.", resend: "Send a new link",
     mfaTitle: "Two-factor verification", mfaSub: "Enter the 6-digit code from your authenticator app, or a recovery code.", code: "Code", verify: "Verify",
     mfaEnrollRequired: "Administrator accounts must turn on two-factor authentication.", invalid: "Invalid email or password", signingIn: "Signing in…",
-    tg: { button: "Continue with Telegram", or: "or with email", hint: "No email or password needed", waiting: "Telegram has opened. Press “Confirm” in the VEMORA bot — this page continues by itself.", open: "Open Telegram", expired: "The login request expired or was cancelled.", retry: "Try again", terms: "By continuing you accept the Terms of Use and the Privacy Policy", cancel: "Cancel" },
+    tg: { button: "Continue with Telegram", or: "or with email", hint: "No email or password needed", waiting: "Telegram has opened. Press “Confirm” in the VEMORA bot — this page continues by itself.", open: "Open Telegram", expired: "The login request expired or was cancelled.", retry: "Try again", terms: "By continuing you accept the Terms of Use and the Privacy Policy", cancel: "Cancel", noApp: "Telegram did not open? Tap this link" },
   },
   dash: {
     overview: "Overview", orders: "My orders", payments: "Payments", messages: "Messages", deliverables: "Deliverables", notifications: "Notifications", profile: "Profile", security: "Security",
@@ -317,12 +327,20 @@ const en = {
       openQueue: "Open the queue", newToday: "{n} new in 24 h", inWork: "{n} in progress", localOpen: "Open local orders", unpriced: "Services without a price",
       activeServices: "{n} services on the site", ordersTitle: "New orders, last 14 days", twoWeeks: "{n} in 14 days", more: "Details", noPayments: "No payments yet.",
       aiRunning: "Running", aiFailed: "Failed, 7 d", aiToday: "Spent today", allOrders: "All orders", shortcuts: "Shortcuts",
-      int: { email: "Email", telegram: "Telegram", ai: "AI", click: "Click", payme: "Payme", stripe: "Stripe", s3: "File storage", sandbox: "Sandbox" },
+      int: { email: "Email", telegram: "Telegram", antivirus: "Antivirus", ai: "AI", click: "Click", payme: "Payme", stripe: "Stripe", s3: "File storage", sandbox: "Sandbox" },
       intHint: "Grey ones are not connected yet. Most are set in the server's .env file; AI is connected in AI control.",
     },
     pricePositive: "Enter a price above zero", clickToEdit: "Click to change the price", bulkDone: "Updated: {n}", bulkSkipped: "skipped: {n}", selected: "{n} selected",
     pz: { coverage: "Price coverage", coverageSub: "{a} of {b} services have a price", allCats: "All categories", selectPage: "Select page", deposit: "Deposit", full: "All price settings",
       changeBy: "Change prices by", apply: "Apply", pctHint: "Rounded to whole amounts. Individual-quote services are skipped." },
+    lesson: {
+      title: "Video lesson (do it yourself)", on: "On sale on the service page", off: "Not added",
+      hint: "Record the work yourself (e.g. with OBS), upload it to YouTube as “Unlisted” and paste the link. Only customers whose payment you confirm can watch it. Do not use other people's videos.",
+      url: "YouTube link", price: "Price, sum", minutes: "Length, min", save: "Save the lesson", remove: "Remove", saved: "Lesson saved", removed: "Lesson removed",
+      nav: "Video lessons", sub: "Customers who bought a lesson. Check the transfer by its code, then open the lesson.", empty: "No lesson purchases yet",
+      emptyBody: "Add a video lesson to a service: open the service and fill in “Video lesson”.", confirm: "Payment received — open", confirmQ: "Did {amount} with code {code} arrive?",
+      confirmed: "Lesson opened for the customer", cancel: "Cancel", cancelled: "Purchase cancelled", code: "Code", customer: "Customer", tabs: { PENDING: "Waiting", PAID: "Paid", CANCELLED: "Cancelled" },
+    },
     sv: {
       sub: "{n} services · {a} on the site · {c} categories",
       status: { all: "All", active: "On the site", off: "Hidden", featured: "Featured", unpriced: "No price", archived: "Archive" },

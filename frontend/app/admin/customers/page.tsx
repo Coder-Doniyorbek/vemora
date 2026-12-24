@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, ShieldCheck, ShoppingBag, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
+import { contactLine } from "@/features/admin/contact";
 import { useState } from "react";
 import { AdminHeader, Chips, Empty, Kpi, Pill, SearchBox } from "@/components/admin/kit";
 import { Money } from "@/components/domain";
@@ -12,7 +13,7 @@ import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/client";
 
-type Row = { id: number; email: string; full_name: string; is_active: boolean; email_verified: boolean; roles: string[]; created_at: string; last_login_at: string | null; order_count: number; paid_minor: number };
+type Row = { id: number; email: string; telegram_only?: boolean; telegram_username?: string | null; full_name: string; is_active: boolean; email_verified: boolean; roles: string[]; created_at: string; last_login_at: string | null; order_count: number; paid_minor: number };
 type Stats = { all: number; new_30d: number; with_orders: number; staff: number };
 const SIZE = 15;
 const TINTS = ["bg-tint-0", "bg-tint-1", "bg-tint-2", "bg-tint-3", "bg-tint-4", "bg-tint-5"];
@@ -51,7 +52,7 @@ export default function Customers() {
             <ul className="divide-y divide-border">
               {data.data.items.map((c) => {
                 const staffRoles = c.roles.filter((r) => r !== "CUSTOMER");
-                const initials = (c.full_name || c.email).split(/[\s@.]+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+                const initials = (c.full_name || contactLine(c)).split(/[\s@.]+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
                 return (
                   <li key={c.id}>
                     <Link href={`/admin/customers/${c.id}`} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors hover:bg-tint-0/30 lg:grid-cols-[minmax(0,1fr)_90px_150px_120px_120px_20px]">
@@ -63,7 +64,7 @@ export default function Customers() {
                             {staffRoles.map((r) => <Pill key={r} tone="info">{r}</Pill>)}
                             {!c.is_active ? <Pill tone="danger">{t.admin.disabledLabel}</Pill> : !c.email_verified && <Pill tone="warn">{t.admin.unverified}</Pill>}
                           </span>
-                          <span className="block truncate text-[12px] text-muted">{c.email}</span>
+                          <span className="block truncate text-[12px] text-muted">{contactLine(c)}</span>
                         </span>
                       </span>
                       <span className="text-right text-[13.5px] tabular-nums">{c.order_count || <span className="text-muted">0</span>}</span>

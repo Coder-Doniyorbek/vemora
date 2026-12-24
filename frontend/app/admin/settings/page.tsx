@@ -47,7 +47,7 @@ export default function Settings() {
             <Field label={t.admin.name}>{(id) => <Input id={id} value={s("platform.name")} onChange={(e) => set("platform.name", e.target.value)} />}</Field>
             <TInput label={S.tagline} value={tr("platform.tagline")} onChange={(x) => set("platform.tagline", x)} />
             <div className="grid gap-3 sm:grid-cols-3">
-              <Field label={t.dash.language}>{(id) => <Select id={id} value={s("platform.default_language")} onChange={(e) => set("platform.default_language", e.target.value)}><option value="uz">O'zbekcha</option><option value="en">English</option><option value="ru">Русский</option></Select>}</Field>
+              <Field label={t.dash.language}>{(id) => <Select id={id} value={s("platform.default_language")} onChange={(e) => set("platform.default_language", e.target.value)}><option value="uz">{"O'zbekcha"}</option><option value="en">English</option><option value="ru">Русский</option></Select>}</Field>
               <Field label={t.admin.currency}>{(id) => <Select id={id} value={s("platform.default_currency")} onChange={(e) => set("platform.default_currency", e.target.value)}><option>UZS</option><option>USD</option></Select>}</Field>
               <Field label={t.dash.timezone}>{(id) => <Input id={id} value={s("platform.timezone")} onChange={(e) => set("platform.timezone", e.target.value)} />}</Field>
               <Field label={S.contactEmail}>{(id) => <Input id={id} type="email" value={s("platform.contact_email")} onChange={(e) => set("platform.contact_email", e.target.value)} />}</Field>

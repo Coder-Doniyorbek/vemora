@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 from typing import BinaryIO, Protocol
 from urllib.parse import quote
@@ -69,6 +70,61 @@ class LocalStorage:
         return os.access(self.root, os.W_OK)
 
 
+class DatabaseStorage:
+    """Files kept in PostgreSQL. For hosting where containers have no shared, permanent disk: files survive every
+    deploy, the API and the worker see the same ones, and a database backup includes them. Each write is its own
+    transaction, like writing to a disk."""
+
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        from sqlalchemy.dialects.postgresql import insert
+
+        from app.core.db import SessionLocal, utcnow
+        from app.models import FileBlob
+
+        with SessionLocal() as s:
+            stmt = insert(FileBlob).values(key=key, data=data, created_at=utcnow())
+            s.execute(stmt.on_conflict_do_update(index_elements=["key"], set_={"data": stmt.excluded.data}))
+            s.commit()
+
+    def open(self, key: str) -> BinaryIO:
+        from sqlalchemy import select
+
+        from app.core.db import SessionLocal
+        from app.models import FileBlob
+
+        with SessionLocal() as s:
+            data = s.scalar(select(FileBlob.data).where(FileBlob.key == key))
+        if data is None:
+            raise FileNotFoundError(key)
+        return BytesIO(data)
+
+    def delete(self, key: str) -> None:
+        from sqlalchemy import delete
+
+        from app.core.db import SessionLocal
+        from app.models import FileBlob
+
+        with SessionLocal() as s:
+            s.execute(delete(FileBlob).where(FileBlob.key == key))
+            s.commit()
+
+    def presigned_url(self, key: str, *, filename: str, content_type: str, ttl: int) -> str | None:
+        return None  # served through the authenticated download endpoint
+
+    def healthy(self) -> bool:
+        from sqlalchemy import select
+
+        from app.core.db import SessionLocal
+        from app.models import FileBlob
+
+        try:
+            with SessionLocal() as s:
+                s.execute(select(FileBlob.key).limit(1))
+            return True
+        except Exception:
+            return False
+
+
 class S3Storage:
     def __init__(self) -> None:
         import boto3
@@ -118,4 +174,6 @@ class S3Storage:
 def get_storage() -> StorageBackend:
     if settings.STORAGE_BACKEND == "s3":
         return S3Storage()
+    if settings.STORAGE_BACKEND == "db":
+        return DatabaseStorage()
     return LocalStorage(settings.LOCAL_STORAGE_PATH)

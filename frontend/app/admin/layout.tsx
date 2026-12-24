@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Bot, Inbox, Coins, Cog, FileText, Gauge, Map as MapIcon, MapPin, Package, ScrollText, Tag, Users, Wallet, Wrench } from "lucide-react";
+import { BarChart3, Bot, Inbox, Coins, Cog, FileText, Gauge, Map as MapIcon, MapPin, Package, PlayCircle, ScrollText, Tag, Users, Wallet, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -18,7 +18,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const { data: me } = useMe();
   const path = usePathname();
   const can = (p: string) => !!me?.permissions.includes(p);
-  const badges = useQuery({ queryKey: ["admin-badges"], queryFn: () => api<{ orders: number; local: number; ai: number; inbox: number; unpriced: number }>("/admin/badges"),
+  const badges = useQuery({ queryKey: ["admin-badges"], queryFn: () => api<{ orders: number; local: number; ai: number; inbox: number; unpriced: number; lessons?: number }>("/admin/badges"),
     enabled: !!me?.user.is_staff, refetchInterval: 60_000, staleTime: 20_000 });
   const b = badges.data;
   const G = t.ad.groups;
@@ -34,6 +34,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     { href: "/admin/promo-codes", label: t.admin.promos, icon: <Tag />, show: can("services.manage"), group: G.catalog },
     { href: "/admin/customers", label: t.admin.customers, icon: <Users />, show: can("customers.view"), group: G.business },
     { href: "/admin/finance", label: t.admin.finance, icon: <Wallet />, show: can("finance.view"), group: G.business },
+    { href: "/admin/lessons", label: t.ad.lesson.nav, icon: <PlayCircle />, show: can("finance.view"), group: G.business, badge: b?.lessons },
     { href: "/admin/analytics", label: t.admin.analytics, icon: <BarChart3 />, show: can("analytics.view"), group: G.business },
     { href: "/admin/content", label: t.admin.content, icon: <FileText />, show: can("settings.manage") || can("orders.view"), group: G.system },
     { href: "/admin/settings", label: t.admin.settings, icon: <Cog />, show: can("settings.manage"), group: G.system },

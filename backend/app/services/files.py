@@ -46,6 +46,7 @@ ALLOWED_TYPES: dict[str, set[str]] = {
     "mp4": {"video/mp4"},
     "mov": {"video/quicktime"},
 }
+OFFICE_EXTS = {"docx", "xlsx", "pptx"}
 IMAGE_EXTS = {"png", "jpg", "jpeg", "webp"}
 # Never accepted regardless of extension
 DANGEROUS_MIME = re.compile(r"(x-(ms)?dos(exec)?|x-executable|x-sharedlib|x-mach-binary|x-msdownload|javascript|x-sh|x-php|text/html|image/svg)")
@@ -98,6 +99,10 @@ def scan_bytes(data: bytes) -> str:
         return ScanStatus.ERROR
 
 
+def scan_required() -> bool:
+    return bool(settings.CLAMAV_HOST) or settings.UPLOAD_SCAN_REQUIRED
+
+
 def validate_upload(filename: str, data: bytes, *, images_only: bool = False) -> tuple[str, str]:
     """Return (safe_name, mime) or raise AppError."""
     max_bytes = settings.MAX_UPLOAD_MB * 1024 * 1024
@@ -113,6 +118,9 @@ def validate_upload(filename: str, data: bytes, *, images_only: bool = False) ->
     sniffed = magic.from_buffer(data[:8192], mime=True)
     if DANGEROUS_MIME.search(sniffed):
         raise AppError("This file content is not allowed", code="UPLOAD_CONTENT_REJECTED")
+    if ext in OFFICE_EXTS and sniffed == "application/octet-stream" and data[:4] == b"PK\x03\x04":
+        # some libmagic versions do not recognise valid Office files; _office_zip_ok below checks the real structure
+        sniffed = next(m for m in ALLOWED_TYPES[ext] if m != "application/zip")
     if sniffed not in ALLOWED_TYPES[ext]:
         raise AppError("File content does not match its extension", code="UPLOAD_CONTENT_MISMATCH", details={"detected": sniffed})
     if ext in {"docx", "xlsx", "pptx", "zip"} and not _office_zip_ok(data, ext):
@@ -144,6 +152,10 @@ def store_upload(
     scan = scan_bytes(data)
     if scan == ScanStatus.INFECTED:
         raise AppError("The file was rejected by the malware scanner", code="UPLOAD_MALWARE")
+    if scan != ScanStatus.CLEAN and scan_required():
+        # fail closed: a scanner that is down or gave no clear answer never lets a file through
+        log.warning("Upload refused: malware scan result %s", scan)
+        raise AppError("The file could not be checked for malware; please try again later", code="UPLOAD_SCAN_FAILED", status_code=503)
     now = utcnow()
     key = f"{purpose.lower()}/{now:%Y/%m}/{new_token(24)}"
     get_storage().put(key, data, "application/octet-stream")

@@ -108,13 +108,17 @@ def validate_promo(db: DB, code: str, *, user_id: int, service_id: int | None, s
         raise AppError("Promo code does not apply to this currency", code="PROMO_NOT_APPLICABLE")
     if subtotal_minor < promo.min_order_minor:
         raise AppError("Order total is below the promo code minimum", code="PROMO_MINIMUM")
+    check_promo_uses(db, promo, user_id)
+    return promo
+
+
+def check_promo_uses(db: DB, promo: PromoCode, user_id: int) -> None:
     total_uses = db.scalar(select(func.count()).select_from(PromoCodeUsage).where(PromoCodeUsage.promo_code_id == promo.id)) or 0
     if promo.max_uses is not None and total_uses >= promo.max_uses:
         raise AppError("Promo code usage limit reached", code="PROMO_EXHAUSTED")
     user_uses = db.scalar(select(func.count()).select_from(PromoCodeUsage).where(PromoCodeUsage.promo_code_id == promo.id, PromoCodeUsage.user_id == user_id)) or 0
     if user_uses >= promo.max_uses_per_user:
         raise AppError("You have already used this promo code", code="PROMO_EXHAUSTED")
-    return promo
 
 
 def promo_discount(promo: PromoCode, subtotal_minor: int) -> int:

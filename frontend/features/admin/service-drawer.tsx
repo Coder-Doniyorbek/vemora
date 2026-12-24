@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { Confirm, ErrorState, LoadingRows, Switch } from "@/components/ui/misc";
 import { PrettySelect } from "@/components/ui/pretty-select";
+import { LessonEditor } from "@/features/admin/lesson-editor";
 import type { PType } from "@/features/admin/price-editor";
 import { blankService, serviceBody, serviceFromApi, slugFrom, type Svc } from "@/features/admin/service-form";
 import { api, errorMessage } from "@/lib/api";
@@ -18,6 +19,7 @@ import { useI18n } from "@/lib/i18n/client";
 import type { Translatable } from "@/types/api";
 
 type Category = { id: number; name: Translatable };
+type Lesson = { lesson_video_id?: string | null; lesson?: { price_minor: number; minutes: number | null } | null };
 const spaced = (minor: number) => (minor ? String(Math.round(minor / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : "");
 const pill = (on: boolean) => cn("rounded-full border px-3.5 py-1.5 text-[13px] transition-colors", on ? "border-ink bg-ink text-ink-fg" : "border-border bg-surface hover:border-accent/50");
 
@@ -123,6 +125,10 @@ export function ServiceDrawer({ id, categories, slugs, canManage, onClose, onSav
                 <Field label={t.admin.shortDesc}>{(fid) => (
                   <Textarea id={fid} rows={3} className="min-h-[88px]" value={s.short_description[locale] ?? ""} placeholder={s.short_description.uz} onChange={(e) => edit({ short_description: { ...s.short_description, [locale]: e.target.value } })} />
                 )}</Field>
+                {!isNew && q.data && (
+                  <LessonEditor serviceId={Number(id)} canManage={canManage} videoId={(q.data as Lesson).lesson_video_id ?? null}
+                    price={(q.data as Lesson).lesson?.price_minor ?? null} minutes={(q.data as Lesson).lesson?.minutes ?? null} />
+                )}
                 <div className="border-y border-border">
                   <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="flex w-full items-center gap-3 py-3.5 text-left text-[14px] hover:text-accent">
                     <Settings2 className="h-[18px] w-[18px] text-muted" aria-hidden /><span className="flex-1">{S.more}</span><ChevronDown className={cn("h-4 w-4 text-muted transition-transform", more && "rotate-180")} aria-hidden />

@@ -18,6 +18,7 @@ from app.models import (
     Order,
     OrderCounter,
     OrderItem,
+    PromoCode,
     PromoCodeUsage,
     Quotation,
     Service,
@@ -29,7 +30,7 @@ from app.models.enums import AttachmentPurpose, ExecutionMethod, QuotationStatus
 from app.models.enums import OrderStatus as S
 from app.services import order_state
 from app.services.notifications import notify_admins, notify_customer
-from app.services.pricing import PriceResult, format_money, price_service
+from app.services.pricing import PriceResult, check_promo_uses, format_money, price_service
 from app.services.settings_service import get_setting
 
 CANCELLABLE_BY_CUSTOMER = {S.DRAFT, S.SUBMITTED, S.UNDER_REVIEW, S.QUOTATION_PENDING, S.DEPOSIT_PENDING}
@@ -250,6 +251,12 @@ def accept_quotation(db: DB, order: Order, quotation_id: int, customer: User, *,
     if q.valid_until and q.valid_until < utcnow():
         q.status = QuotationStatus.EXPIRED
         raise Conflict("This quotation has expired; please request a new one", code="QUOTATION_EXPIRED")
+    if q.promo_code_id:
+        # A use is counted on acceptance, so several open quotations may carry the same code: check the limits again
+        # under a lock, otherwise a one-time code could be accepted many times.
+        promo = db.scalar(select(PromoCode).where(PromoCode.id == q.promo_code_id).with_for_update())
+        if promo is not None:
+            check_promo_uses(db, promo, customer.id)
     order_state.transition(db, order, S.QUOTATION_ACCEPTED, actor_type=A.CUSTOMER, actor_id=customer.id, ip=ip, data={"quotation_id": q.id})
     q.status = QuotationStatus.ACCEPTED
     q.responded_at = utcnow()

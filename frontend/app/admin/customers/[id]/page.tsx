@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Activity, ArrowLeft, CreditCard, Package, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
+import { contactLine, telegramUrl } from "@/features/admin/contact";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { Card, Empty, Kpi, Pill, actionLabel } from "@/components/admin/kit";
@@ -16,7 +17,7 @@ import { date } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/client";
 import type { OrderSummary, Payment } from "@/types/api";
 
-type Detail = { id: number; email: string; full_name: string; is_active: boolean; email_verified: boolean; roles: string[]; created_at: string; last_login_at: string | null; phone: string | null; company: string | null; language: string; mfa_enabled: boolean;
+type Detail = { id: number; email: string; telegram_only?: boolean; telegram_username?: string | null; full_name: string; is_active: boolean; email_verified: boolean; roles: string[]; created_at: string; last_login_at: string | null; phone: string | null; company: string | null; language: string; mfa_enabled: boolean;
   orders: OrderSummary[]; payments?: Payment[]; activity: { action: string; ip: string | null; success: boolean; created_at: string }[] };
 
 export default function CustomerDetail() {
@@ -32,7 +33,7 @@ export default function CustomerDetail() {
   const c = q.data;
   const run = async (path: string, body: unknown = {}) => { try { await api(path, { body }); void q.refetch(); toast.success(t.common.saved); } catch (e) { toast.error(errorMessage(e, t)); } };
   const paid = (c.payments ?? []).filter((p) => p.status === "SUCCEEDED").reduce((a, p) => a + (p.currency === "UZS" ? p.amount_minor : 0), 0);
-  const initials = (c.full_name || c.email).split(/[\s@.]+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const initials = (c.full_name || contactLine(c)).split(/[\s@.]+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const staffRoles = c.roles.filter((r) => r !== "CUSTOMER");
   return (
     <>
@@ -40,8 +41,8 @@ export default function CustomerDetail() {
       <section className="mb-4 flex flex-wrap items-center gap-4 rounded-[20px] border border-border bg-surface p-5 shadow-[var(--shadow-soft)]">
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-accent text-[18px] font-semibold text-accent-fg">{initials}</span>
         <div className="min-w-0 flex-1">
-          <h1 className="display truncate text-[24px] leading-tight">{c.full_name || c.email}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">{c.email}
+          <h1 className="display truncate text-[24px] leading-tight">{c.full_name || contactLine(c)}</h1>
+          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">{telegramUrl(c) ? <a href={telegramUrl(c)!} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-4 hover:underline">{contactLine(c)}</a> : contactLine(c)}
             {staffRoles.map((r) => <Pill key={r} tone="info">{r}</Pill>)}
             {!c.is_active ? <Pill tone="danger">{t.admin.disabledLabel}</Pill> : c.email_verified ? <Pill tone="ok">✓ {t.admin.emailVerified}</Pill> : <Pill tone="warn">{t.admin.unverified}</Pill>}
           </p>
